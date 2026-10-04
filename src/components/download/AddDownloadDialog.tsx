@@ -1,0 +1,258 @@
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { X, Loader2, ChevronRight, ChevronLeft, Download } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { useSettingsStore } from "@/store/useSettingsStore";
+import { useQueueStore } from "@/store/useQueueStore";
+import { fetchMediaInfo, addToQueue } from "@/lib/tauri";
+import type { MediaInfo, DownloadConfig } from "@/types/download";
+import { defaultDownloadConfig } from "@/types/download";
+import { URLStep } from "./steps/URLStep";
+import { QualityStep } from "./steps/QualityStep";
+import { SubtitleStep } from "./steps/SubtitleStep";
+import { MetadataStep } from "./steps/MetadataStep";
+import { ReviewStep } from "./steps/ReviewStep";
+
+interface Props {
+  open: boolean;
+  onClose: () => void;
+  prefillUrl?: string;
+}
+
+const STEPS = ["url", "quality", "subtitles", "metadata", "review"] as const;
+type Step = typeof STEPS[number];
+
+export function AddDownloadDialog({ open, onClose, prefillUrl }: Props) {
+  const { t } = useTranslation();
+  const { settings } = useSettingsStore();
+  const { addJob } = useQueueStore();
+
+  const [step, setStep] = useState<Step>("url");
+  const [url, setUrl] = useState(prefillUrl ?? "");
+  const [fetching, setFetching] = useState(false);
+  const [fetchError, setFetchError] = useState<string | null>(null);
+  const [mediaInfo, setMediaInfo] = useState<MediaInfo | null>(null);
+  const [config, setConfig] = useState<DownloadConfig>(
+    defaultDownloadConfig(settings?.outputDir ?? "", settings?.defaultMetadata)
+  );
+  const [submitting, setSubmitting] = useState(false);
+
+  if (!open) return null;
+
+  const stepIndex = STEPS.indexOf(step);
+  const canGoBack = stepIndex > 0 && mediaInfo !== null;
+  const canGoNext = mediaInfo !== null;
+
+  const handleFetch = async () => {
+    if (!url.trim()) return;
+    setFetching(true);
+    setFetchError(null);
+    try {
+      const info = await fetchMediaInfo(url.trim());
+      setMediaInfo(info);
+      setConfig(defaultDownloadConfig(settings?.outputDir ?? "", settings?.defaultMetadata));
+      setStep("quality");
+    } catch (e: unknown) {
+      setFetchError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setFetching(false);
+    }
+  };
+
+  const handleNext = () => {
+    const nextIdx = stepIndex + 1;
+    if (nextIdx < STEPS.length) setStep(STEPS[nextIdx]);
+  };
+
+  const handleBack = () => {
+    const prevIdx = stepIndex - 1;
+    if (prevIdx >= 0) setStep(STEPS[prevIdx]);
+  };
+
+  const handleSubmit = async () => {
+    if (!mediaInfo) return;
+    setSubmitting(true);
+    try {
+      const jobId = await addToQueue(
+        url.trim(),
+        config,
+        mediaInfo.title,
+        mediaInfo.thumbnail,
+        mediaInfo.platform
+      );
+      // Optimistically add to store
+      addJob({
+        id: jobId,
+        url: url.trim(),
+        title: mediaInfo.title,
+        thumbnail: mediaInfo.thumbnail,
+        platform: mediaInfo.platform,
+        status: "queued",
+        progress: 0,
+        config,
+        createdAt: Date.now() / 1000,
+      });
+      onClose();
+      resetDialog();
+    } catch (e) {
+      console.error("Failed to queue download", e);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const resetDialog = () => {
+    setStep("url");
+    setUrl(prefillUrl ?? "");
+    setMediaInfo(null);
+    setFetchError(null);
+    setConfig(defaultDownloadConfig(settings?.outputDir ?? "", settings?.defaultMetadata));
+  };
+
+  const handleClose = () => {
+    onClose();
+    resetDialog();
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+      {/* Backdrop */}
+      <div
+        className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+        onClick={handleClose}
+      />
+
+      {/* Dialog */}
+      <div className="relative z-10 w-full max-w-2xl bg-zinc-900 border border-zinc-700/60 rounded-2xl shadow-2xl shadow-black/50 overflow-hidden flex flex-col max-h-[85vh]">
+        {/* Header */}
+        <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-800">
+          <div>
+            <h2 className="text-base font-semibold text-zinc-100">{t("download.add")}</h2>
+            {/* Step indicator */}
+            <div className="flex items-center gap-1 mt-1.5">
+              {STEPS.map((s, i) => (
+                <div key={s} className="flex items-center gap-1">
+                  <div className={cn(
+                    "w-1.5 h-1.5 rounded-full transition-colors",
+                    i <= stepIndex ? "bg-primary" : "bg-zinc-700"
+                  )} />
+                </div>
+              ))}
+              <span className="ml-2 text-[11px] text-zinc-500 capitalize">
+                {t(`download.steps.${step}`)}
+              </span>
+            </div>
+          </div>
+          <button
+            onClick={handleClose}
+            className="w-8 h-8 flex items-center justify-center rounded-lg text-zinc-500 hover:text-zinc-200 hover:bg-zinc-800 transition-colors"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        {/* Media info preview (when fetched) */}
+        {mediaInfo && step !== "url" && (
+          <div className="flex items-center gap-3 px-6 py-3 bg-zinc-800/30 border-b border-zinc-800/60">
+            <img
+              src={mediaInfo.thumbnail}
+              alt=""
+              className="w-12 h-8 rounded object-cover bg-zinc-700"
+            />
+            <div className="min-w-0">
+              <p className="text-sm font-medium text-zinc-200 line-clamp-1">{mediaInfo.title}</p>
+              <p className="text-[11px] text-zinc-500">{mediaInfo.uploader} · {mediaInfo.platform}</p>
+            </div>
+          </div>
+        )}
+
+        {/* Step content */}
+        <div className="flex-1 overflow-y-auto px-6 py-5">
+          {step === "url" && (
+            <URLStep
+              url={url}
+              setUrl={setUrl}
+              fetching={fetching}
+              error={fetchError}
+              onFetch={handleFetch}
+            />
+          )}
+          {step === "quality" && mediaInfo && (
+            <QualityStep
+              mediaInfo={mediaInfo}
+              config={config}
+              setConfig={setConfig}
+            />
+          )}
+          {step === "subtitles" && mediaInfo && (
+            <SubtitleStep
+              mediaInfo={mediaInfo}
+              config={config}
+              setConfig={setConfig}
+            />
+          )}
+          {step === "metadata" && (
+            <MetadataStep config={config} setConfig={setConfig} />
+          )}
+          {step === "review" && mediaInfo && (
+            <ReviewStep
+              mediaInfo={mediaInfo}
+              config={config}
+              url={url}
+            />
+          )}
+        </div>
+
+        {/* Footer nav */}
+        <div className="flex items-center justify-between px-6 py-4 border-t border-zinc-800 bg-zinc-900/80">
+          <button
+            onClick={handleBack}
+            disabled={!canGoBack}
+            className={cn(
+              "flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors",
+              canGoBack
+                ? "text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800"
+                : "text-zinc-700 cursor-not-allowed"
+            )}
+          >
+            <ChevronLeft className="w-4 h-4" />
+            {t("common.back")}
+          </button>
+
+          {step === "review" ? (
+            <button
+              onClick={handleSubmit}
+              disabled={submitting}
+              className="flex items-center gap-2 px-5 py-2 rounded-lg bg-primary hover:bg-primary text-white text-sm font-medium transition-all disabled:opacity-50"
+            >
+              {submitting ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <Download className="w-4 h-4" />
+              )}
+              {t("download.start")}
+            </button>
+          ) : step === "url" ? (
+            <button
+              onClick={handleFetch}
+              disabled={fetching || !url.trim()}
+              className="flex items-center gap-2 px-5 py-2 rounded-lg bg-primary hover:bg-primary text-white text-sm font-medium transition-all disabled:opacity-50"
+            >
+              {fetching && <Loader2 className="w-4 h-4 animate-spin" />}
+              {fetching ? t("download.fetching") : t("download.fetch")}
+            </button>
+          ) : (
+            <button
+              onClick={handleNext}
+              disabled={!canGoNext}
+              className="flex items-center gap-1.5 px-5 py-2 rounded-lg bg-primary hover:bg-primary text-white text-sm font-medium transition-all"
+            >
+              {t("common.next")}
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

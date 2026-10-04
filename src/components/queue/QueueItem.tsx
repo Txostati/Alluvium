@@ -1,0 +1,128 @@
+import { useTranslation } from "react-i18next";
+import { cn } from "@/lib/utils";
+import type { DownloadJob } from "@/types/download";
+import { useQueueStore } from "@/store/useQueueStore";
+import { X, FolderOpen, CheckCircle, XCircle, Loader2, Clock } from "lucide-react";
+import { platformIcon, platformColor } from "@/lib/utils";
+
+interface Props {
+  job: DownloadJob;
+}
+
+const STATUS_ICONS: Record<string, React.ElementType> = {
+  queued: Clock,
+  fetchingInfo: Loader2,
+  downloading: Loader2,
+  postProcessing: Loader2,
+  complete: CheckCircle,
+  failed: XCircle,
+  cancelled: XCircle,
+};
+
+export function QueueItem({ job }: Props) {
+  const { t } = useTranslation();
+  const { cancelJobAction, removeJob } = useQueueStore();
+
+  const isActive = ["queued", "fetchingInfo", "downloading", "postProcessing"].includes(job.status);
+  const Icon = STATUS_ICONS[job.status] ?? Clock;
+  const isSpinning = ["fetchingInfo", "downloading", "postProcessing"].includes(job.status);
+
+  return (
+    <div className={cn(
+      "group relative flex gap-3 p-3 rounded-xl border transition-all duration-200",
+      "bg-zinc-900/50 border-zinc-800/60 hover:border-zinc-700/60",
+      job.status === "complete" && "border-emerald-900/30 bg-emerald-950/10",
+      job.status === "failed" && "border-red-900/30 bg-red-950/10",
+    )}>
+      {/* Thumbnail */}
+      <div className="relative w-24 h-14 rounded-lg overflow-hidden bg-zinc-800 shrink-0">
+        {job.thumbnail ? (
+          <img src={job.thumbnail} alt="" className="w-full h-full object-cover" />
+        ) : (
+          <div className="w-full h-full flex items-center justify-center text-2xl">
+            {platformIcon(job.platform)}
+          </div>
+        )}
+      </div>
+
+      {/* Content */}
+      <div className="flex-1 min-w-0">
+        {/* Title row */}
+        <div className="flex items-start gap-2">
+          <p className="text-sm font-medium text-zinc-200 line-clamp-1 flex-1">{job.title}</p>
+          <span className={cn(
+            "shrink-0 text-[10px] font-semibold px-1.5 py-0.5 rounded-full capitalize",
+            `status-${job.status}`
+          )}>
+            {t(`queue.status.${job.status.replace("P", "_p").toLowerCase()}`)}
+          </span>
+        </div>
+
+        {/* Platform + meta */}
+        <div className="flex items-center gap-2 mt-0.5 text-[11px] text-zinc-500">
+          <span className={cn("capitalize font-medium", platformColor(job.platform))}>
+            {job.platform}
+          </span>
+          {job.speed && <span>· {job.speed}</span>}
+          {job.eta && <span>· ETA {job.eta}</span>}
+          {job.fileSize && <span>· {job.fileSize}</span>}
+        </div>
+
+        {/* Progress bar */}
+        {isActive && (
+          <div className="mt-2 progress-track">
+            <div
+              className="progress-fill"
+              style={{ width: `${Math.min(job.progress, 100)}%` }}
+            />
+          </div>
+        )}
+        {isActive && job.progress > 0 && (
+          <p className="text-[10px] text-zinc-600 mt-1">{job.progress.toFixed(1)}%</p>
+        )}
+
+        {/* Error */}
+        {job.error && (
+          <p className="text-[11px] text-red-400 mt-1 line-clamp-1">{job.error}</p>
+        )}
+      </div>
+
+      {/* Actions */}
+      <div className="flex flex-col gap-1 shrink-0">
+        {isActive ? (
+          <button
+            onClick={() => cancelJobAction(job.id)}
+            title={t("queue.actions.cancel")}
+            className="w-7 h-7 flex items-center justify-center rounded-md text-zinc-500 hover:text-red-400 hover:bg-red-950/30 transition-colors"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        ) : (
+          <button
+            onClick={() => removeJob(job.id)}
+            title={t("queue.actions.remove")}
+            className="w-7 h-7 flex items-center justify-center rounded-md text-zinc-600 hover:text-zinc-400 hover:bg-zinc-800 transition-colors opacity-0 group-hover:opacity-100"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        )}
+        {job.status === "complete" && job.outputPath && (
+          <button
+            onClick={() => {/* open folder via Tauri shell */}}
+            title={t("queue.actions.open_folder")}
+            className="w-7 h-7 flex items-center justify-center rounded-md text-zinc-500 hover:text-emerald-400 hover:bg-emerald-950/30 transition-colors"
+          >
+            <FolderOpen className="w-3.5 h-3.5" />
+          </button>
+        )}
+      </div>
+
+      {/* Spinning indicator on active */}
+      {isSpinning && (
+        <div className="absolute top-2 right-2">
+          <Icon className={cn("w-3.5 h-3.5 text-primary", isSpinning && "animate-spin")} />
+        </div>
+      )}
+    </div>
+  );
+}
