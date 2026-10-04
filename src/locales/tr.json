@@ -1,0 +1,374 @@
+{
+  "common": {
+    "cancel": "İptal",
+    "save": "Kaydet",
+    "close": "Kapat",
+    "add": "Ekle",
+    "remove": "Kaldır",
+    "edit": "Düzenle",
+    "delete": "Sil",
+    "confirm": "Onayla",
+    "loading": "Yükleniyor...",
+    "error": "Hata",
+    "success": "Başarılı",
+    "warning": "Uyarı",
+    "search": "Ara",
+    "clear": "Temizle",
+    "reset": "Sıfırla",
+    "apply": "Uygula",
+    "back": "Geri",
+    "next": "İleri",
+    "finish": "Bitir",
+    "retry": "Tekrar Dene",
+    "refresh": "Yenile",
+    "open": "Aç",
+    "browse": "Gözat",
+    "copy": "Kopyala",
+    "yes": "Evet",
+    "no": "Hayır",
+    "unknown": "Bilinmiyor",
+    "optional": "İsteğe bağlı",
+    "required": "Zorunlu",
+    "none": "Yok",
+    "best": "En İyi",
+    "auto": "Otomatik",
+    "all": "Tümü",
+    "enabled": "Etkin",
+    "disabled": "Devre Dışı"
+  },
+  "app": {
+    "name": "Alluvium",
+    "tagline": "Her Şeyi İndir. Yapay Zeka ile Güçlendirildi."
+  },
+  "titlebar": {
+    "minimize": "Küçült",
+    "maximize": "Büyüt",
+    "restore": "Geri Yükle",
+    "close": "Kapat"
+  },
+  "sidebar": {
+    "queue": "Kuyruk",
+    "history": "Geçmiş",
+    "settings": "Ayarlar",
+    "active_downloads": "{{count}} aktif",
+    "subtitle_generator": "Altyazı Oluşturucu"
+  },
+  "download": {
+    "add": "İndirme Ekle",
+    "add_subtitle": "İndirme Ekle",
+    "url_label": "URL",
+    "url_placeholder": "Herhangi bir video veya ses URL'si yapıştırın...",
+    "batch_urls_placeholder": "Birden fazla URL yapıştırın, her satıra bir tane...",
+    "fetch": "Bilgi Al",
+    "fetching": "Alınıyor...",
+    "configure": "Yapılandır & İndir",
+    "start": "İndirmeyi Başlat",
+    "steps": {
+      "url": "URL",
+      "quality": "Kalite",
+      "subtitles": "Altyazılar",
+      "metadata": "Meta Veri",
+      "review": "İncele"
+    },
+    "type": {
+      "label": "İndirme Türü",
+      "video": "Video",
+      "audio": "Yalnızca Ses",
+      "playlist": "Çalma Listesi"
+    },
+    "container": {
+      "label": "Kapsayıcı",
+      "mp4": "MP4",
+      "mkv": "MKV",
+      "webm": "WebM",
+      "mov": "MOV",
+      "mp3": "MP3",
+      "m4a": "M4A",
+      "opus": "Opus",
+      "flac": "FLAC",
+      "wav": "WAV"
+    },
+    "resolution": {
+      "label": "Çözünürlük",
+      "best": "Mevcut En İyi",
+      "4320p": "8K (4320p)",
+      "2160p": "4K (2160p)",
+      "1440p": "2K (1440p)",
+      "1080p": "1080p Full HD",
+      "720p": "720p HD",
+      "480p": "480p SD",
+      "360p": "360p"
+    },
+    "codec": {
+      "label": "Video Codec",
+      "best": "Mevcut En İyi",
+      "h264": "H.264 / AVC",
+      "vp9": "VP9",
+      "av1": "AV1",
+      "hevc": "H.265 / HEVC"
+    },
+    "fps": {
+      "label": "Kare Hızı",
+      "best": "Mevcut En İyi",
+      "60": "60 FPS",
+      "30": "30 FPS"
+    },
+    "audio_format": {
+      "label": "Ses Formatı",
+      "best": "Mevcut En İyi",
+      "mp3": "MP3",
+      "m4a": "M4A (AAC)",
+      "opus": "Opus",
+      "flac": "FLAC (Kayıpsız)",
+      "wav": "WAV (Kayıpsız)"
+    },
+    "audio_bitrate": {
+      "label": "Ses Bit Hızı",
+      "best": "En İyi (VBR)",
+      "320k": "320 kbps",
+      "256k": "256 kbps",
+      "192k": "192 kbps",
+      "128k": "128 kbps"
+    },
+    "subtitles": {
+      "label": "Altyazılar",
+      "enabled": "Altyazıları Etkinleştir",
+      "languages": "Diller",
+      "include_auto": "Otomatik Oluşturulan Altyazıları Dahil Et",
+      "mode": "Altyazı Modu",
+      "embed": "Göm (Yumuşak Altyazı)",
+      "burn_in": "Yak (Sabit Kodlu)",
+      "sidecar": "Ayrı Dosya Olarak Dışa Aktar",
+      "format": "Format",
+      "no_subtitles": "Bu medya için altyazı mevcut değil"
+    },
+    "metadata": {
+      "label": "Meta Veri & Küçük Resimler",
+      "embed_metadata": "Meta Veri Etiketlerini Göm",
+      "embed_chapters": "Bölümleri Göm",
+      "embed_thumbnail": "Küçük Resmi Kapak Resmi Olarak Göm",
+      "export_thumbnail": "Küçük Resmi Ayrı Dosya Olarak Kaydet",
+      "export_description": "Açıklamayı Kaydet (.description)",
+      "export_info_json": "Bilgi JSON'ını Kaydet (.info.json)",
+      "split_chapters": "Bölümlere Böl",
+      "split_chapters_hint": "Her bölüm için ayrı çıktı dosyaları oluşturur"
+    },
+    "trim": {
+      "label": "Zaman Dilimi Kırpma",
+      "enabled": "Kırpmayı Etkinleştir",
+      "start": "Başlangıç Zamanı",
+      "end": "Bitiş Zamanı",
+      "placeholder": "örn. 00:01:30 veya 90"
+    },
+    "sponsor_block": {
+      "label": "SponsorBlock",
+      "enabled": "SponsorBlock'u Etkinleştir",
+      "remove": "Segmentleri Kaldır",
+      "mark": "Segmentleri İşaretle",
+      "sponsor": "Sponsor",
+      "intro": "Giriş",
+      "outro": "Kapanış",
+      "selfpromo": "Kendi Tanıtımı",
+      "interaction": "Etkileşim",
+      "music_offtopic": "Müzik Dışı Konu",
+      "preview": "Önizleme",
+      "filler": "Dolgu"
+    },
+    "cookies": {
+      "label": "Kimlik Doğrulama / Çerezler",
+      "from_browser": "Tarayıcıdan İçe Aktar",
+      "from_file": "cookies.txt Yükle",
+      "browser_hint": "Yaşa kısıtlı veya özel içerik için gerekli"
+    },
+    "network": {
+      "proxy": "Proxy",
+      "speed_limit": "Hız Sınırı",
+      "aria2c": "aria2c Kullan (Çok Bağlantı)",
+      "fragments": "Parça Eşzamanlılığı"
+    },
+    "ai_subtitles_toggle": "İndirmeden Sonra Yapay Zeka ile Altyazı Oluştur",
+    "playlist": {
+      "title": "Çalma Listesi Öğelerini Seçin",
+      "select_all": "Tümünü Seç",
+      "deselect_all": "Tümünü Kaldır",
+      "selected": "{{total}} öğeden {{count}} seçildi"
+    }
+  },
+  "queue": {
+    "title": "İndirme Kuyruğu",
+    "empty": "Aktif indirme yok",
+    "empty_subtitle": "Başlamak için \"İndirme Ekle\"ye tıklayın",
+    "status": {
+      "queued": "Kuyrukta",
+      "fetching": "Bilgi Alınıyor",
+      "downloading": "İndiriliyor",
+      "postprocessing": "İşleniyor",
+      "complete": "Tamamlandı",
+      "failed": "Başarısız",
+      "cancelled": "İptal Edildi",
+      "paused": "Duraklatıldı"
+    },
+    "actions": {
+      "pause": "Duraklat",
+      "resume": "Devam Et",
+      "cancel": "İptal",
+      "retry": "Tekrar Dene",
+      "open_file": "Dosyayı Aç",
+      "open_folder": "Klasörü Aç",
+      "remove": "Kaldır"
+    }
+  },
+  "history": {
+    "title": "İndirme Geçmişi",
+    "empty": "Henüz indirme yok",
+    "empty_subtitle": "Tamamlanan indirmeleriniz burada görünecek",
+    "search_placeholder": "Geçmişte ara...",
+    "clear_all": "Geçmişi Temizle",
+    "clear_confirm": "Tüm indirme geçmişini silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.",
+    "redownload": "Tekrar İndir",
+    "completed": "{{date}} tarihinde tamamlandı"
+  },
+  "ai_discovery": {
+    "title": "Medya Bulucu",
+    "subtitle": "Doğal dilde aradığınızı tanımlayın",
+    "search_placeholder": "örn. \"Linus Torvalds'ın 2024'teki Linux'ta Rust hakkındaki röportajı\" veya \"Komik kedi videoları\"",
+    "search_button": "Medya Bul",
+    "searching": "Aranıyor...",
+    "provider_label": "Yapay Zeka Sağlayıcısı",
+    "no_provider": "Yapay zeka sağlayıcısı yapılandırılmadı. Ayarlar → Yapay Zeka Sağlayıcıları'na gidin.",
+    "results_found": "{{count}} sonuç bulundu",
+    "no_results": "Sonuç bulunamadı. Farklı bir açıklama deneyin.",
+    "download_this": "İndir",
+    "configure_download": "Yapılandır & İndir",
+    "platform": "Platform",
+    "channel": "Kanal",
+    "duration": "Süre"
+  },
+  "ai_subtitles": {
+    "title": "Yapay Zeka Altyazı Stüdyosu",
+    "subtitle": "Yapay zeka kullanarak altyazı oluşturun, çevirin ve gömin",
+    "drop_zone": "Bir video dosyasını buraya bırakın",
+    "drop_zone_subtitle": "veya gözatmak için tıklayın",
+    "or_from_queue": "Veya indirilen dosyalardan seçin",
+    "whisper_config": {
+      "label": "Transkripsiyon Motoru",
+      "mode": "Mod",
+      "local": "Yerel (Çevrimdışı)",
+      "cloud_groq": "Bulut — Groq (Hızlı)",
+      "cloud_openai": "Bulut — OpenAI",
+      "cloud_gemini": "Bulut — Gemini",
+      "model": "Whisper Modeli",
+      "tiny": "Tiny (en hızlı, daha az doğru)",
+      "base": "Base",
+      "small": "Small",
+      "medium": "Medium",
+      "large_v3": "Large v3",
+      "large_v3_turbo": "Large v3 Turbo (önerilen)",
+      "language": "Ses Dili",
+      "language_hint": "Otomatik algılama için boş bırakın"
+    },
+    "translation": {
+      "label": "Altyazı Çevirisi",
+      "enabled": "Başka bir dile çevir",
+      "target": "Hedef Dil",
+      "hint": "Bağlama duyarlı çeviri için yapılandırılmış yapay zeka sağlayıcısını kullanır"
+    },
+    "output": {
+      "label": "Çıktı Modu",
+      "sidecar": ".srt / .vtt dosyası olarak kaydet",
+      "embed": "Yumuşak altyazı parçası olarak göm",
+      "burn_in": "Videoya yak (kalıcı)"
+    },
+    "generate": "Altyazı Oluştur",
+    "generating": "Oluşturuluyor...",
+    "stages": {
+      "extracting_audio": "Ses çıkarılıyor...",
+      "transcribing": "Whisper ile transkribe ediliyor...",
+      "translating": "Çevriliyor...",
+      "embedding": "Altyazılar gömülüyor...",
+      "burning_in": "Altyazılar yakılıyor...",
+      "writing_output": "Çıktı dosyası yazılıyor...",
+      "complete": "Tamamlandı!"
+    }
+  },
+  "settings": {
+    "title": "Ayarlar",
+    "tabs": {
+      "general": "Genel",
+      "network": "Ağ",
+      "metadata": "Meta Veri ve Altyazılar",
+      "binaries": "İkili Dosyalar",
+      "ai_providers": "Yapay Zeka Sağlayıcıları",
+      "sponsorblock": "SponsorBlock"
+    },
+    "general": {
+      "output_dir": "Varsayılan İndirme Klasörü",
+      "output_dir_hint": "Dosyaların varsayılan olarak kaydedileceği yer",
+      "downloads_concurrency": "İndirmeler ve Eşzamanlılık",
+      "max_concurrent": "Maksimum Eşzamanlı İndirme",
+      "fragment_concurrency": "Parça Eşzamanlılığı (-N)",
+      "theme": "Tema",
+      "theme_dark": "Koyu",
+      "theme_light": "Açık",
+      "theme_system": "Sistem",
+      "accent_color": "Vurgu Rengi",
+      "language": "Dil",
+      "filename_template": "Dosya Adı Şablonu",
+      "filename_hint": "yt-dlp çıktı şablonu"
+    },
+    "network": {
+      "proxy": "Proxy URL",
+      "proxy_placeholder": "http://host:port",
+      "speed_limit": "Global Hız Sınırı",
+      "speed_limit_placeholder": "örn. 5M, 500K",
+      "rate_limit": "İstekleri Hız Sınırla"
+    },
+    "binaries": {
+      "ytdlp_path": "yt-dlp Yolu",
+      "ffmpeg_path": "ffmpeg Yolu",
+      "ffprobe_path": "ffprobe Yolu",
+      "whisper_path": "Whisper Yolu",
+      "binary_hint": "Sistem PATH'ini kullanmak için boş bırakın",
+      "check_versions": "Sürümleri Kontrol Et",
+      "update_ytdlp": "yt-dlp'yi Güncelle",
+      "version_ok": "✓ {{version}}",
+      "version_not_found": "Bulunamadı"
+    },
+    "ai_providers": {
+      "active_provider": "Aktif Sağlayıcı",
+      "gemini_key": "Google Gemini API Anahtarı",
+      "openai_key": "OpenAI API Anahtarı",
+      "anthropic_key": "Anthropic API Anahtarı",
+      "groq_key": "Groq API Anahtarı",
+      "ollama_endpoint": "Ollama Uç Noktası",
+      "ollama_model": "Ollama Modeli",
+      "key_hint": "API anahtarınız yerel olarak saklanır ve sunucularımıza gönderilmez",
+      "test_connection": "Bağlantıyı Test Et"
+    },
+    "sponsorblock": {
+      "description": "YouTube videolarındaki sponsorlu segmentleri otomatik olarak atlayın veya işaretleyin",
+      "categories": "Varsayılan Kategoriler",
+      "action_remove": "Kaldır (kes)",
+      "action_mark": "İşaretle (bölüm işareti)"
+    },
+    "colors": {
+      "turquoise": "Turkuaz",
+      "violet": "Mor",
+      "blue": "Mavi",
+      "emerald": "Zümrüt",
+      "amber": "Kehribar",
+      "rose": "Gül"
+    },
+    "saved": "Ayarlar kaydedildi"
+  },
+  "errors": {
+    "invalid_url": "Geçersiz veya desteklenmeyen URL",
+    "fetch_failed": "Medya bilgisi alınamadı",
+    "download_failed": "İndirme başarısız",
+    "binary_not_found": "İkili dosya bulunamadı: {{binary}}",
+    "no_ai_provider": "Yapay zeka sağlayıcısı yapılandırılmadı",
+    "network_error": "Ağ hatası",
+    "file_not_found": "Dosya bulunamadı",
+    "unknown": "Bilinmeyen bir hata oluştu"
+  }
+}
