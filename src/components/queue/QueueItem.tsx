@@ -30,12 +30,12 @@ export function QueueItem({ job }: Props) {
   return (
     <div className={cn(
       "group relative flex gap-3 p-3 rounded-xl border transition-all duration-200",
-      "bg-zinc-900/50 border-zinc-800/60 hover:border-zinc-700/60",
+      "bg-card border-border hover:border-primary/30",
       job.status === "complete" && "border-emerald-900/30 bg-emerald-950/10",
       job.status === "failed" && "border-red-900/30 bg-red-950/10",
     )}>
       {/* Thumbnail */}
-      <div className="relative w-24 h-14 rounded-lg overflow-hidden bg-zinc-800 shrink-0">
+      <div className="relative w-24 h-14 rounded-lg overflow-hidden bg-muted shrink-0">
         {job.thumbnail ? (
           <img src={job.thumbnail} alt="" className="w-full h-full object-cover" />
         ) : (
@@ -49,7 +49,7 @@ export function QueueItem({ job }: Props) {
       <div className="flex-1 min-w-0">
         {/* Title row */}
         <div className="flex items-start gap-2">
-          <p className="text-sm font-medium text-zinc-200 line-clamp-1 flex-1">{job.title}</p>
+          <p className="text-sm font-medium text-foreground line-clamp-1 flex-1">{job.title}</p>
           <span className={cn(
             "shrink-0 text-[10px] font-semibold px-1.5 py-0.5 rounded-full capitalize",
             `status-${job.status}`
@@ -59,7 +59,7 @@ export function QueueItem({ job }: Props) {
         </div>
 
         {/* Platform + meta */}
-        <div className="flex items-center gap-2 mt-0.5 text-[11px] text-zinc-500">
+        <div className="flex items-center gap-2 mt-0.5 text-[11px] text-muted-foreground">
           <span className={cn("capitalize font-medium", platformColor(job.platform))}>
             {job.platform}
           </span>
@@ -78,7 +78,7 @@ export function QueueItem({ job }: Props) {
           </div>
         )}
         {isActive && job.progress > 0 && (
-          <p className="text-[10px] text-zinc-600 mt-1">{job.progress.toFixed(1)}%</p>
+          <p className="text-[10px] text-muted-foreground/70 mt-1">{job.progress.toFixed(1)}%</p>
         )}
 
         {/* Error */}
@@ -93,7 +93,7 @@ export function QueueItem({ job }: Props) {
           <button
             onClick={() => cancelJobAction(job.id)}
             title={t("queue.actions.cancel")}
-            className="w-7 h-7 flex items-center justify-center rounded-md text-zinc-500 hover:text-red-400 hover:bg-red-950/30 transition-colors"
+            className="w-7 h-7 flex items-center justify-center rounded-md text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -101,7 +101,7 @@ export function QueueItem({ job }: Props) {
           <button
             onClick={() => removeJob(job.id)}
             title={t("queue.actions.remove")}
-            className="w-7 h-7 flex items-center justify-center rounded-md text-zinc-600 hover:text-zinc-400 hover:bg-zinc-800 transition-colors opacity-0 group-hover:opacity-100"
+            className="w-7 h-7 flex items-center justify-center rounded-md text-muted-foreground/70 hover:text-foreground hover:bg-muted transition-colors opacity-0 group-hover:opacity-100"
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -110,7 +110,7 @@ export function QueueItem({ job }: Props) {
           <button
             onClick={() => {/* open folder via Tauri shell */}}
             title={t("queue.actions.open_folder")}
-            className="w-7 h-7 flex items-center justify-center rounded-md text-zinc-500 hover:text-emerald-400 hover:bg-emerald-950/30 transition-colors"
+            className="w-7 h-7 flex items-center justify-center rounded-md text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors"
           >
             <FolderOpen className="w-3.5 h-3.5" />
           </button>

@@ -175,6 +175,7 @@ export interface AppSettings {
   proxy?: string;
   speedLimit?: string;
   sponsorBlockDefault?: SponsorBlockConfig;
+  cookies?: CookieConfig;
 
   writeFilenameTemplate: string;
   rateLimitRequests: boolean;
@@ -242,7 +243,12 @@ export const defaultMetadataConfig = (): MetadataConfig => ({
   splitChapters: false,
 });
 
-export const defaultDownloadConfig = (outputDir: string, defaultMetadata?: MetadataConfig): DownloadConfig => ({
+export const defaultDownloadConfig = (
+  outputDir: string, 
+  defaultMetadata?: MetadataConfig,
+  sponsorBlockDefault?: SponsorBlockConfig,
+  cookies?: CookieConfig
+): DownloadConfig => ({
   outputDir,
   downloadType: "video",
   container: "mp4",
@@ -252,6 +258,8 @@ export const defaultDownloadConfig = (outputDir: string, defaultMetadata?: Metad
   audioBitrate: "best",
   subtitles: defaultSubtitleConfig(),
   metadata: defaultMetadata ?? defaultMetadataConfig(),
+  sponsorBlock: sponsorBlockDefault,
+  cookies: cookies,
   aria2c: false,
 });
 

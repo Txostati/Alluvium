@@ -24,14 +24,19 @@ export function QueuePage() {
   return (
     <div className="flex flex-col h-full">
       {/* Header */}
-      <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-800/60">
-        <div>
-          <h1 className="text-lg font-semibold text-zinc-100">{t("queue.title")}</h1>
-          {jobs.length > 0 && (
-            <p className="text-xs text-zinc-500 mt-0.5">
-              {jobs.length} {jobs.length === 1 ? "download" : "downloads"}
-            </p>
-          )}
+      <div className="flex items-center justify-between px-8 h-[88px] shrink-0 border-b border-border">
+        <div className="flex items-center gap-3">
+          <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
+            <Download className="w-4 h-4 text-primary" />
+          </div>
+          <div>
+            <h1 className="text-xl font-semibold text-foreground">{t("queue.title")}</h1>
+            {jobs.length > 0 && (
+              <p className="text-xs text-muted-foreground mt-0.5">
+                {jobs.length} {jobs.length === 1 ? "download" : "downloads"}
+              </p>
+            )}
+          </div>
         </div>
         <button
           onClick={() => setDialogOpen(true)}
@@ -49,8 +54,8 @@ export function QueuePage() {
             <div className="w-16 h-16 rounded-2xl bg-primary/40 flex items-center justify-center mb-4 border border-primary/30">
               <Download className="w-8 h-8 text-primary/60" />
             </div>
-            <p className="text-zinc-400 font-medium">{t("queue.empty")}</p>
-            <p className="text-zinc-600 text-sm mt-1">{t("queue.empty_subtitle")}</p>
+            <p className="text-muted-foreground font-medium">{t("queue.empty")}</p>
+            <p className="text-muted-foreground/70 text-sm mt-1">{t("queue.empty_subtitle")}</p>
             <button
               onClick={() => setDialogOpen(true)}
               className="mt-6 px-5 py-2.5 rounded-lg bg-primary/20 hover:bg-primary/30 text-primary text-sm font-medium border border-primary/30 transition-colors"

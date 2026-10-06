@@ -33,7 +33,12 @@ export function AddDownloadDialog({ open, onClose, prefillUrl }: Props) {
   const [fetchError, setFetchError] = useState<string | null>(null);
   const [mediaInfo, setMediaInfo] = useState<MediaInfo | null>(null);
   const [config, setConfig] = useState<DownloadConfig>(
-    defaultDownloadConfig(settings?.outputDir ?? "", settings?.defaultMetadata)
+    defaultDownloadConfig(
+      settings?.outputDir ?? "", 
+      settings?.defaultMetadata,
+      settings?.sponsorBlockDefault,
+      settings?.cookies
+    )
   );
   const [submitting, setSubmitting] = useState(false);
 
@@ -50,7 +55,12 @@ export function AddDownloadDialog({ open, onClose, prefillUrl }: Props) {
     try {
       const info = await fetchMediaInfo(url.trim());
       setMediaInfo(info);
-      setConfig(defaultDownloadConfig(settings?.outputDir ?? "", settings?.defaultMetadata));
+      setConfig(defaultDownloadConfig(
+        settings?.outputDir ?? "", 
+        settings?.defaultMetadata,
+        settings?.sponsorBlockDefault,
+        settings?.cookies
+      ));
       setStep("quality");
     } catch (e: unknown) {
       setFetchError(e instanceof Error ? e.message : String(e));
@@ -123,11 +133,11 @@ export function AddDownloadDialog({ open, onClose, prefillUrl }: Props) {
       />
 
       {/* Dialog */}
-      <div className="relative z-10 w-full max-w-2xl bg-zinc-900 border border-zinc-700/60 rounded-2xl shadow-2xl shadow-black/50 overflow-hidden flex flex-col max-h-[85vh]">
+      <div className="relative z-10 w-full max-w-2xl bg-card border border-border rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-800">
           <div>
-            <h2 className="text-base font-semibold text-zinc-100">{t("download.add")}</h2>
+            <h2 className="text-base font-semibold text-foreground">{t("download.add")}</h2>
             {/* Step indicator */}
             <div className="flex items-center gap-1 mt-1.5">
               {STEPS.map((s, i) => (
@@ -138,14 +148,14 @@ export function AddDownloadDialog({ open, onClose, prefillUrl }: Props) {
                   )} />
                 </div>
               ))}
-              <span className="ml-2 text-[11px] text-zinc-500 capitalize">
+              <span className="ml-2 text-[11px] text-muted-foreground capitalize">
                 {t(`download.steps.${step}`)}
               </span>
             </div>
           </div>
           <button
             onClick={handleClose}
-            className="w-8 h-8 flex items-center justify-center rounded-lg text-zinc-500 hover:text-zinc-200 hover:bg-zinc-800 transition-colors"
+            className="w-8 h-8 flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -153,15 +163,15 @@ export function AddDownloadDialog({ open, onClose, prefillUrl }: Props) {
 
         {/* Media info preview (when fetched) */}
         {mediaInfo && step !== "url" && (
-          <div className="flex items-center gap-3 px-6 py-3 bg-zinc-800/30 border-b border-zinc-800/60">
+          <div className="flex items-center gap-3 px-6 py-3 bg-muted/30 border-b border-border">
             <img
               src={mediaInfo.thumbnail}
               alt=""
-              className="w-12 h-8 rounded object-cover bg-zinc-700"
+              className="w-12 h-8 rounded object-cover bg-muted"
             />
             <div className="min-w-0">
-              <p className="text-sm font-medium text-zinc-200 line-clamp-1">{mediaInfo.title}</p>
-              <p className="text-[11px] text-zinc-500">{mediaInfo.uploader} · {mediaInfo.platform}</p>
+              <p className="text-sm font-medium text-foreground line-clamp-1">{mediaInfo.title}</p>
+              <p className="text-[11px] text-muted-foreground">{mediaInfo.uploader} · {mediaInfo.platform}</p>
             </div>
           </div>
         )}
@@ -204,15 +214,15 @@ export function AddDownloadDialog({ open, onClose, prefillUrl }: Props) {
         </div>
 
         {/* Footer nav */}
-        <div className="flex items-center justify-between px-6 py-4 border-t border-zinc-800 bg-zinc-900/80">
+        <div className="flex items-center justify-between px-6 py-4 border-t border-border bg-card">
           <button
             onClick={handleBack}
             disabled={!canGoBack}
             className={cn(
               "flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors",
               canGoBack
-                ? "text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800"
-                : "text-zinc-700 cursor-not-allowed"
+                ? "text-muted-foreground hover:text-foreground hover:bg-muted"
+                : "text-muted-foreground/30 cursor-not-allowed"
             )}
           >
             <ChevronLeft className="w-4 h-4" />

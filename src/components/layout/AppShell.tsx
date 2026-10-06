@@ -24,14 +24,12 @@ export function AppShell({ view, setView }: Props) {
   return (
     <div className="flex flex-col h-screen bg-background select-none overflow-hidden">
       <TitleBar />
-      <div className="flex flex-1 overflow-hidden">
-        <Sidebar view={view} setView={setView} />
-        <main className="flex-1 overflow-y-auto overflow-x-hidden bg-background">
-          <div className="animate-fade-in">
-            {renderPage()}
-          </div>
-        </main>
-      </div>
+      <Sidebar view={view} setView={setView} />
+      <main className="flex-1 overflow-y-auto overflow-x-hidden bg-background">
+        <div className="animate-fade-in">
+          {renderPage()}
+        </div>
+      </main>
     </div>
   );
 }

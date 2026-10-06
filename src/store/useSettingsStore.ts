@@ -18,7 +18,7 @@ const DEFAULT_SETTINGS: AppSettings = {
 
   writeFilenameTemplate: "%(title)s.%(ext)s",
   rateLimitRequests: false,
-  accentColor: "turquoise",
+  accentColor: "blue",
   defaultMetadata: {
     embedMetadata: true,
     embedChapters: true,

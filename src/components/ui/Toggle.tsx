@@ -15,7 +15,7 @@ export function Toggle({ checked, onChange, className }: ToggleProps) {
       onClick={() => onChange(!checked)}
       className={cn(
         "relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-        checked ? "bg-primary" : "bg-zinc-700",
+        checked ? "bg-primary" : "bg-zinc-300 dark:bg-zinc-700",
         className
       )}
     >

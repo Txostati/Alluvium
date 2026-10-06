@@ -1,0 +1,374 @@
+{
+  "common": {
+    "cancel": "Cancel",
+    "save": "Save",
+    "close": "Close",
+    "add": "Add",
+    "remove": "Remove",
+    "edit": "Edit",
+    "delete": "Delete",
+    "confirm": "Confirm",
+    "loading": "Loading...",
+    "error": "Error",
+    "success": "Success",
+    "warning": "Warning",
+    "search": "Search",
+    "clear": "Clear",
+    "reset": "Reset",
+    "apply": "Apply",
+    "back": "Back",
+    "next": "Next",
+    "finish": "Finish",
+    "retry": "Retry",
+    "refresh": "Refresh",
+    "open": "Open",
+    "browse": "Browse",
+    "copy": "Copy",
+    "yes": "Yes",
+    "no": "No",
+    "unknown": "Unknown",
+    "optional": "Optional",
+    "required": "Required",
+    "none": "None",
+    "best": "Best",
+    "auto": "Auto",
+    "all": "All",
+    "enabled": "Enabled",
+    "disabled": "Disabled"
+  },
+  "app": {
+    "name": "Alluvium",
+    "tagline": "Download Anything. Powered by AI."
+  },
+  "titlebar": {
+    "minimize": "Minimize",
+    "maximize": "Maximize",
+    "restore": "Restore",
+    "close": "Close"
+  },
+  "sidebar": {
+    "queue": "Queue",
+    "history": "History",
+    "settings": "Settings",
+    "active_downloads": "{{count}} active",
+    "subtitle_generator": "Subtitle Generator"
+  },
+  "download": {
+    "add": "Add Download",
+    "add_subtitle": "Add Download",
+    "url_label": "URL",
+    "url_placeholder": "Paste any video or audio URL...",
+    "batch_urls_placeholder": "Paste multiple URLs, one per line...",
+    "fetch": "Fetch Info",
+    "fetching": "Fetching...",
+    "configure": "Configure & Download",
+    "start": "Start Download",
+    "steps": {
+      "url": "URL",
+      "quality": "Quality",
+      "subtitles": "Subtitles",
+      "metadata": "Metadata",
+      "review": "Review"
+    },
+    "type": {
+      "label": "Download Type",
+      "video": "Video",
+      "audio": "Audio Only",
+      "playlist": "Playlist"
+    },
+    "container": {
+      "label": "Container",
+      "mp4": "MP4",
+      "mkv": "MKV",
+      "webm": "WebM",
+      "mov": "MOV",
+      "mp3": "MP3",
+      "m4a": "M4A",
+      "opus": "Opus",
+      "flac": "FLAC",
+      "wav": "WAV"
+    },
+    "resolution": {
+      "label": "Resolution",
+      "best": "Best Available",
+      "4320p": "8K (4320p)",
+      "2160p": "4K (2160p)",
+      "1440p": "2K (1440p)",
+      "1080p": "1080p Full HD",
+      "720p": "720p HD",
+      "480p": "480p SD",
+      "360p": "360p"
+    },
+    "codec": {
+      "label": "Video Codec",
+      "best": "Best Available",
+      "h264": "H.264 / AVC",
+      "vp9": "VP9",
+      "av1": "AV1",
+      "hevc": "H.265 / HEVC"
+    },
+    "fps": {
+      "label": "Frame Rate",
+      "best": "Best Available",
+      "60": "60 FPS",
+      "30": "30 FPS"
+    },
+    "audio_format": {
+      "label": "Audio Format",
+      "best": "Best Available",
+      "mp3": "MP3",
+      "m4a": "M4A (AAC)",
+      "opus": "Opus",
+      "flac": "FLAC (Lossless)",
+      "wav": "WAV (Lossless)"
+    },
+    "audio_bitrate": {
+      "label": "Audio Bitrate",
+      "best": "Best (VBR)",
+      "320k": "320 kbps",
+      "256k": "256 kbps",
+      "192k": "192 kbps",
+      "128k": "128 kbps"
+    },
+    "subtitles": {
+      "label": "Subtitles",
+      "enabled": "Enable Subtitles",
+      "languages": "Languages",
+      "include_auto": "Include Auto-Generated Captions",
+      "mode": "Subtitle Mode",
+      "embed": "Embed (Soft Subtitles)",
+      "burn_in": "Burn-In (Hardcoded)",
+      "sidecar": "Export as Sidecar File",
+      "format": "Format",
+      "no_subtitles": "No subtitles available for this media"
+    },
+    "metadata": {
+      "label": "Metadata & Thumbnails",
+      "embed_metadata": "Embed Metadata Tags",
+      "embed_chapters": "Embed Chapters",
+      "embed_thumbnail": "Embed Thumbnail as Cover Art",
+      "export_thumbnail": "Save Thumbnail as Separate File",
+      "export_description": "Save Description (.description)",
+      "export_info_json": "Save Info JSON (.info.json)",
+      "split_chapters": "Split into Chapters",
+      "split_chapters_hint": "Separate output files for each chapter"
+    },
+    "trim": {
+      "label": "Timeframe Trim",
+      "enabled": "Enable Trimming",
+      "start": "Start Time",
+      "end": "End Time",
+      "placeholder": "e.g. 00:01:30 or 90"
+    },
+    "sponsor_block": {
+      "label": "SponsorBlock",
+      "enabled": "Enable SponsorBlock",
+      "remove": "Remove Segments",
+      "mark": "Mark Segments",
+      "sponsor": "Sponsor",
+      "intro": "Intro",
+      "outro": "Outro",
+      "selfpromo": "Self-Promo",
+      "interaction": "Interaction",
+      "music_offtopic": "Music Off-Topic",
+      "preview": "Preview",
+      "filler": "Filler"
+    },
+    "cookies": {
+      "label": "Authentication / Cookies",
+      "from_browser": "Import from Browser",
+      "from_file": "Load cookies.txt",
+      "browser_hint": "Required for age-restricted or private content"
+    },
+    "network": {
+      "proxy": "Proxy",
+      "speed_limit": "Speed Limit",
+      "aria2c": "Use aria2c (Multi-connection)",
+      "fragments": "Fragment Concurrency"
+    },
+    "ai_subtitles_toggle": "Generate AI Subtitles After Download",
+    "playlist": {
+      "title": "Select Playlist Items",
+      "select_all": "Select All",
+      "deselect_all": "Deselect All",
+      "selected": "{{count}} of {{total}} selected"
+    }
+  },
+  "queue": {
+    "title": "Download Queue",
+    "empty": "No active downloads",
+    "empty_subtitle": "Click \"Add Download\" to get started",
+    "status": {
+      "queued": "Queued",
+      "fetching": "Fetching Info",
+      "downloading": "Downloading",
+      "postprocessing": "Processing",
+      "complete": "Complete",
+      "failed": "Failed",
+      "cancelled": "Cancelled",
+      "paused": "Paused"
+    },
+    "actions": {
+      "pause": "Pause",
+      "resume": "Resume",
+      "cancel": "Cancel",
+      "retry": "Retry",
+      "open_file": "Open File",
+      "open_folder": "Open Folder",
+      "remove": "Remove"
+    }
+  },
+  "history": {
+    "title": "Download History",
+    "empty": "No downloads yet",
+    "empty_subtitle": "Your completed downloads will appear here",
+    "search_placeholder": "Search history...",
+    "clear_all": "Clear History",
+    "clear_confirm": "Are you sure you want to clear all download history? This cannot be undone.",
+    "redownload": "Download Again",
+    "completed": "Completed {{date}}"
+  },
+  "ai_discovery": {
+    "title": "Media Finder",
+    "subtitle": "Describe what you're looking for in natural language",
+    "search_placeholder": "e.g. \"The 2024 Linus Torvalds interview about Rust in Linux\" or \"Funny cat compilation short clips\"",
+    "search_button": "Find Media",
+    "searching": "Searching...",
+    "provider_label": "AI Provider",
+    "no_provider": "No AI provider configured. Go to Settings → AI Providers.",
+    "results_found": "{{count}} results found",
+    "no_results": "No results found. Try a different description.",
+    "download_this": "Download",
+    "configure_download": "Configure & Download",
+    "platform": "Platform",
+    "channel": "Channel",
+    "duration": "Duration"
+  },
+  "ai_subtitles": {
+    "title": "AI Subtitle Studio",
+    "subtitle": "Generate, translate, and embed subtitles using AI",
+    "drop_zone": "Drop a video file here",
+    "drop_zone_subtitle": "or click to browse",
+    "or_from_queue": "Or select from downloaded files",
+    "whisper_config": {
+      "label": "Transcription Engine",
+      "mode": "Mode",
+      "local": "Local (Offline)",
+      "cloud_groq": "Cloud — Groq (Fast)",
+      "cloud_openai": "Cloud — OpenAI",
+      "cloud_gemini": "Cloud — Gemini",
+      "model": "Whisper Model",
+      "tiny": "Tiny (fastest, less accurate)",
+      "base": "Base",
+      "small": "Small",
+      "medium": "Medium",
+      "large_v3": "Large v3",
+      "large_v3_turbo": "Large v3 Turbo (recommended)",
+      "language": "Audio Language",
+      "language_hint": "Leave blank for auto-detection"
+    },
+    "translation": {
+      "label": "Subtitle Translation",
+      "enabled": "Translate to another language",
+      "target": "Target Language",
+      "hint": "Uses your configured AI provider for context-aware translation"
+    },
+    "output": {
+      "label": "Output Mode",
+      "sidecar": "Save as .srt / .vtt file",
+      "embed": "Embed as soft subtitle track",
+      "burn_in": "Burn into video (permanent)"
+    },
+    "generate": "Generate Subtitles",
+    "generating": "Generating...",
+    "stages": {
+      "extracting_audio": "Extracting audio...",
+      "transcribing": "Transcribing with Whisper...",
+      "translating": "Translating...",
+      "embedding": "Embedding subtitles...",
+      "burning_in": "Burning in subtitles...",
+      "writing_output": "Writing output file...",
+      "complete": "Complete!"
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "tabs": {
+      "general": "General",
+      "network": "Network",
+      "metadata": "Metadata & Subtitles",
+      "binaries": "Binaries",
+      "ai_providers": "AI Providers",
+      "sponsorblock": "SponsorBlock"
+    },
+    "general": {
+      "output_dir": "Default Download Folder",
+      "output_dir_hint": "Where files are saved by default",
+      "downloads_concurrency": "Downloads & Concurrency",
+      "max_concurrent": "Max Concurrent Downloads",
+      "fragment_concurrency": "Fragment Concurrency (-N)",
+      "theme": "Theme",
+      "theme_dark": "Dark",
+      "theme_light": "Light",
+      "theme_system": "System",
+      "accent_color": "Accent Color",
+      "language": "Language",
+      "filename_template": "Filename Template",
+      "filename_hint": "yt-dlp output template"
+    },
+    "network": {
+      "proxy": "Proxy URL",
+      "proxy_placeholder": "http://host:port",
+      "speed_limit": "Global Speed Limit",
+      "speed_limit_placeholder": "e.g. 5M, 500K",
+      "rate_limit": "Rate Limit Requests"
+    },
+    "binaries": {
+      "ytdlp_path": "yt-dlp Path",
+      "ffmpeg_path": "ffmpeg Path",
+      "ffprobe_path": "ffprobe Path",
+      "whisper_path": "Whisper Path",
+      "binary_hint": "Leave blank to use system PATH",
+      "check_versions": "Check Versions",
+      "update_ytdlp": "Update yt-dlp",
+      "version_ok": "✓ {{version}}",
+      "version_not_found": "Not found"
+    },
+    "ai_providers": {
+      "active_provider": "Active Provider",
+      "gemini_key": "Google Gemini API Key",
+      "openai_key": "OpenAI API Key",
+      "anthropic_key": "Anthropic API Key",
+      "groq_key": "Groq API Key",
+      "ollama_endpoint": "Ollama Endpoint",
+      "ollama_model": "Ollama Model",
+      "key_hint": "Your API key is stored locally and never sent to our servers",
+      "test_connection": "Test Connection"
+    },
+    "sponsorblock": {
+      "description": "Automatically skip or mark sponsored segments in YouTube videos",
+      "categories": "Default Categories",
+      "action_remove": "Remove (cut out)",
+      "action_mark": "Mark (chapter marker)"
+    },
+    "colors": {
+      "turquoise": "Turquoise",
+      "violet": "Violet",
+      "blue": "Blue",
+      "emerald": "Emerald",
+      "amber": "Amber",
+      "rose": "Rose"
+    },
+    "saved": "Settings saved"
+  },
+  "errors": {
+    "invalid_url": "Invalid or unsupported URL",
+    "fetch_failed": "Failed to fetch media info",
+    "download_failed": "Download failed",
+    "binary_not_found": "Binary not found: {{binary}}",
+    "no_ai_provider": "No AI provider configured",
+    "network_error": "Network error",
+    "file_not_found": "File not found",
+    "unknown": "An unknown error occurred"
+  }
+}

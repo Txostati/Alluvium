@@ -33,15 +33,18 @@ export function HistoryPage() {
 
   return (
     <div className="flex flex-col h-full">
-      <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-800/60">
-        <div className="flex items-center gap-2">
-          <History className="w-5 h-5 text-zinc-400" />
-          <h1 className="text-lg font-semibold text-zinc-100">{t("history.title")}</h1>
+      {/* Header */}
+      <div className="flex items-center justify-between px-8 h-[88px] shrink-0 border-b border-border">
+        <div className="flex items-center gap-3">
+          <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
+            <History className="w-4 h-4 text-primary" />
+          </div>
+          <h1 className="text-xl font-semibold text-foreground">{t("history.title")}</h1>
         </div>
         {items.length > 0 && (
           <button
             onClick={handleClear}
-            className="flex items-center gap-1.5 text-xs text-zinc-500 hover:text-red-400 transition-colors"
+            className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-red-400 transition-colors"
           >
             <Trash2 className="w-3.5 h-3.5" />
             {t("history.clear_all")}
@@ -50,15 +53,15 @@ export function HistoryPage() {
       </div>
 
       {/* Search */}
-      <div className="px-6 py-3 border-b border-zinc-800/40">
+      <div className="px-6 py-3">
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t("history.search_placeholder")}
-            className="w-full pl-10 pr-4 py-2 bg-zinc-800/60 border border-zinc-700/60 rounded-lg text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-primary/50 transition-colors"
+            className="w-full pl-10 pr-4 py-2 bg-background border border-input rounded-lg text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/50 transition-colors"
           />
         </div>
       </div>
@@ -71,13 +74,13 @@ export function HistoryPage() {
         ) : items.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 text-center">
             <History className="w-10 h-10 text-zinc-700 mb-3" />
-            <p className="text-zinc-400 text-sm">{t("history.empty")}</p>
-            <p className="text-zinc-600 text-xs mt-1">{t("history.empty_subtitle")}</p>
+            <p className="text-muted-foreground text-sm">{t("history.empty")}</p>
+            <p className="text-muted-foreground/70 text-xs mt-1">{t("history.empty_subtitle")}</p>
           </div>
         ) : (
           items.map((item) => (
-            <div key={item.id} className="flex gap-3 p-3 rounded-xl bg-zinc-900/50 border border-zinc-800/50 hover:border-zinc-700/50 transition-all group">
-              <div className="w-16 h-10 rounded-md overflow-hidden bg-zinc-800 shrink-0">
+            <div key={item.id} className="flex gap-3 p-3 rounded-xl bg-card border border-border hover:border-primary/30 transition-all group">
+              <div className="w-16 h-10 rounded-md overflow-hidden bg-muted shrink-0">
                 {item.thumbnail ? (
                   <img src={item.thumbnail} alt="" className="w-full h-full object-cover" />
                 ) : (
@@ -87,8 +90,8 @@ export function HistoryPage() {
                 )}
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-zinc-200 line-clamp-1">{item.title}</p>
-                <div className="flex items-center gap-2 text-[11px] text-zinc-500 mt-0.5">
+                <p className="text-sm font-medium text-foreground line-clamp-1">{item.title}</p>
+                <div className="flex items-center gap-2 text-[11px] text-muted-foreground mt-0.5">
                   <span className={platformColor(item.platform)}>{item.platform}</span>
                   <span>· {relativeTime(item.completedAt)}</span>
                   {item.duration && <span>· {formatDuration(item.duration)}</span>}

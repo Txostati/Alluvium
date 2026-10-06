@@ -1,9 +1,11 @@
 import { useState, useEffect } from "react";
 
 import { MessageSquare, Upload, Play, CheckCircle2, Loader2, AlertCircle } from "lucide-react";
+import { invoke } from "@tauri-apps/api/core";
 import { generateLocalSubtitles, onSubtitleProgress, onSubtitleComplete } from "@/lib/tauri";
 import { open } from "@tauri-apps/plugin-dialog";
 import { cn } from "@/lib/utils";
+import { Select } from "@/components/ui/Select";
 export function SubtitleGeneratorPage() {
   const [videoPath, setVideoPath] = useState<string | null>(null);
   const [model, setModel] = useState("base");
@@ -62,6 +64,11 @@ export function SubtitleGeneratorPage() {
       setErrorMsg("");
       setSrtPath(null);
       setPercent(null);
+      
+      setStage(`Downloading/verifying model 'ggml-${model}.bin'...`);
+      await invoke("download_whisper_model", { model });
+      
+      setStage("Starting local Whisper...");
       await generateLocalSubtitles(videoPath, model, language || undefined);
     } catch (e: any) {
       setStatus("error");
@@ -71,7 +78,7 @@ export function SubtitleGeneratorPage() {
 
   return (
     <div className="flex flex-col h-full bg-background">
-      <div className="flex items-center gap-3 px-8 py-5 border-b border-border">
+      <div className="flex items-center gap-3 px-8 h-[88px] shrink-0 border-b border-border">
         <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
           <MessageSquare className="w-4 h-4 text-primary" />
         </div>
@@ -84,7 +91,7 @@ export function SubtitleGeneratorPage() {
           <div className="bg-card border border-border rounded-xl p-6 shadow-sm space-y-6">
             
             <div>
-              <label className="block text-sm font-medium text-zinc-300 mb-2">Video File</label>
+              <label className="block text-sm font-medium text-foreground mb-2">Video File</label>
               <div className="flex gap-2">
                 <input 
                   type="text" 
@@ -105,23 +112,23 @@ export function SubtitleGeneratorPage() {
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-zinc-300 mb-2">Whisper Model</label>
-                <select 
-                  value={model} 
-                  onChange={(e) => setModel(e.target.value)}
-                  className="field-input w-full"
+                <label className="block text-sm font-medium text-foreground mb-2">Whisper Model</label>
+                <Select
+                  value={model}
+                  onChange={(val) => setModel(val)}
                   disabled={status === "running"}
-                >
-                  <option value="tiny">Tiny (Fastest, lowest accuracy)</option>
-                  <option value="base">Base</option>
-                  <option value="small">Small</option>
-                  <option value="medium">Medium</option>
-                  <option value="large">Large (Slowest, highest accuracy)</option>
-                </select>
+                  options={[
+                    { value: "tiny", label: "Tiny (Fastest, lowest accuracy)" },
+                    { value: "base", label: "Base" },
+                    { value: "small", label: "Small" },
+                    { value: "medium", label: "Medium" },
+                    { value: "large-v3", label: "Large (Slowest, highest accuracy)" }
+                  ]}
+                />
               </div>
               
               <div>
-                <label className="block text-sm font-medium text-zinc-300 mb-2">Language (Optional)</label>
+                <label className="block text-sm font-medium text-foreground mb-2">Language (Optional)</label>
                 <input 
                   type="text" 
                   value={language}
@@ -130,7 +137,7 @@ export function SubtitleGeneratorPage() {
                   className="field-input w-full"
                   disabled={status === "running"}
                 />
-                <p className="text-xs text-zinc-500 mt-1">Leave empty to auto-detect</p>
+                <p className="text-xs text-muted-foreground mt-1">Leave empty to auto-detect</p>
               </div>
             </div>
 
@@ -140,7 +147,7 @@ export function SubtitleGeneratorPage() {
               className={cn(
                 "w-full py-3 rounded-lg font-medium flex items-center justify-center gap-2 transition-all",
                 !videoPath || status === "running"
-                  ? "bg-zinc-800 text-zinc-500 cursor-not-allowed"
+                  ? "bg-muted text-muted-foreground cursor-not-allowed"
                   : "bg-primary text-primary-foreground hover:bg-primary/90"
               )}
             >

@@ -1,5 +1,5 @@
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { Minus, Square, X, Wind } from "lucide-react";
+import { Minus, Square, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 export function TitleBar() {
@@ -9,12 +9,12 @@ export function TitleBar() {
   return (
     <div
       data-tauri-drag-region
-      className="flex items-center justify-between h-10 px-4 bg-surface-950/80 border-b border-zinc-800/60 shrink-0"
+      className="flex items-center justify-between h-10 px-4 bg-background shrink-0"
     >
       {/* Left: App name + icon */}
-      <div className="flex items-center gap-2 pointer-events-none">
-        <Wind className="w-4 h-4 text-primary" />
-        <span className="text-sm font-semibold gradient-text">Alluvium</span>
+      <div className="flex items-center gap-2.5 pointer-events-none pl-1">
+        <img src="/logo.svg" alt="Alluvium Logo" className="w-7 h-7 rounded-xl drop-shadow-md border border-white/5" />
+        <span className="text-base font-bold tracking-tight gradient-text">Alluvium</span>
       </div>
 
       {/* Center: drag region */}

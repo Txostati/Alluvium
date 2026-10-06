@@ -34,7 +34,7 @@ export function Sidebar({ view, setView }: Props) {
   const activeCount = useQueueStore((s) => s.activeCount());
 
   return (
-    <nav className="flex flex-col w-56 shrink-0 sidebar-glow bg-background py-3 px-2 gap-0.5">
+    <nav className="flex flex-row w-full shrink-0 bg-background px-4 pb-3 pt-1 gap-2 items-center">
       {NAV_ITEMS.map((item) => {
         const Icon = item.icon;
         const isActive = view === item.id;
@@ -44,12 +44,12 @@ export function Sidebar({ view, setView }: Props) {
           <button
             key={item.id}
             onClick={() => setView(item.id)}
-            className={cn("nav-item w-full", isActive && "active")}
+            className={cn("nav-item !py-2", isActive && "active")}
           >
             <Icon className={cn("w-4 h-4 shrink-0", isActive ? "text-primary" : "text-muted-foreground")} />
-            <span className="flex-1 text-left text-[13px]">{t(item.labelKey)}</span>
+            <span className="text-[13px]">{t(item.labelKey)}</span>
             {showBadge && (
-              <span className="ml-auto text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-primary text-primary-foreground min-w-[18px] text-center leading-tight">
+              <span className="ml-1 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-primary text-primary-foreground min-w-[18px] text-center leading-tight">
                 {activeCount}
               </span>
             )}
@@ -57,11 +57,11 @@ export function Sidebar({ view, setView }: Props) {
         );
       })}
 
-      {/* Version at bottom */}
-      <div className="mt-auto pt-3 px-3">
-        <div className="flex items-center gap-1.5 text-muted-foreground text-[11px]">
+      {/* Version on the far right */}
+      <div className="ml-auto">
+        <div className="flex items-center gap-1.5 text-muted-foreground/60 text-[11px] pr-2">
           <BadgeCheck className="w-3 h-3" />
-          <span>Alluvium v0.1.0</span>
+          <span>v0.1.0</span>
         </div>
       </div>
     </nav>
