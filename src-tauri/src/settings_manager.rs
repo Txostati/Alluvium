@@ -2,7 +2,7 @@
 // Persists AppSettings to JSON in the user's app config directory.
 
 use crate::error::AppError;
-use crate::types::{AppSettings, SponsorBlockConfig, Theme};
+use crate::types::{AppSettings, Theme};
 use std::fs;
 use std::path::PathBuf;
 use tauri::Manager;
@@ -30,6 +30,7 @@ impl Default for AppSettings {
             proxy: None,
             speed_limit: None,
             sponsor_block_default: None,
+            cookies: None,
 
             write_filename_template: "%(title)s.%(ext)s".to_string(),
             rate_limit_requests: false,

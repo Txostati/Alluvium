@@ -3,7 +3,6 @@
 // pause/resume, retry, and event emission.
 
 use crate::error::AppError;
-use crate::ffmpeg_processor;
 use crate::history_manager;
 use crate::types::{
     DownloadCompleteEvent, DownloadConfig, DownloadErrorEvent, DownloadJob,
@@ -47,17 +46,6 @@ impl QueueManager {
         if let Ok(mut jobs) = self.jobs.lock() {
             if let Some(job) = jobs.get_mut(id) {
                 job.status = status;
-            }
-        }
-    }
-
-    fn update_job_progress(&self, id: &str, event: &DownloadProgressEvent) {
-        if let Ok(mut jobs) = self.jobs.lock() {
-            if let Some(job) = jobs.get_mut(id) {
-                job.progress = event.percent;
-                job.speed = event.speed.clone();
-                job.eta = event.eta.clone();
-                job.file_size = event.file_size.clone();
             }
         }
     }
@@ -139,7 +127,7 @@ impl QueueManager {
             }
 
             // Get settings from app state
-            let (ytdlp_path, ffmpeg_path) = {
+            let (ytdlp_path, _ffmpeg_path) = {
                 let state = app_handle.state::<crate::state::AppState>();
                 let settings = state.settings.read().unwrap();
                 (

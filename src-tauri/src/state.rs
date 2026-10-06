@@ -7,7 +7,6 @@ use crate::settings_manager;
 use crate::types::AppSettings;
 use rusqlite::Connection;
 use std::sync::{Arc, Mutex, RwLock};
-use tauri::Manager;
 
 pub struct AppState {
     pub settings: Arc<RwLock<AppSettings>>,

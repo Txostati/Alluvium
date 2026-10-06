@@ -4,7 +4,6 @@
 use crate::error::AppError;
 use crate::types::HistoryItem;
 use rusqlite::{params, Connection};
-use std::path::Path;
 use tauri::Manager;
 
 pub fn open_db(app_handle: &tauri::AppHandle) -> Result<Connection, AppError> {

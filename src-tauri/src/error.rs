@@ -1,7 +1,6 @@
 // Alluvium — error.rs
 // Unified error type for all backend operations, serializable over IPC.
 
-use serde::Serialize;
 use thiserror::Error;
 
 #[derive(Debug, Error, Clone)]

@@ -9,9 +9,10 @@ use std::process::Command;
 
 fn run_ffmpeg(
     ffmpeg_path: Option<&str>,
+    local_dir: Option<&Path>,
     args: &[&str],
 ) -> Result<(), AppError> {
-    let binary = get_ffmpeg_path(ffmpeg_path)
+    let binary = get_ffmpeg_path(ffmpeg_path, local_dir)
         .ok_or_else(|| AppError::BinaryNotFound("ffmpeg".to_string()))?;
 
     let output = Command::new(&binary)
@@ -29,6 +30,7 @@ fn run_ffmpeg(
 /// Produces a new output file with subtitles permanently baked in.
 pub fn burn_subtitles(
     ffmpeg_path: Option<&str>,
+    local_dir: Option<&Path>,
     input_video: &str,
     srt_path: &str,
     output_path: &str,
@@ -38,6 +40,7 @@ pub fn burn_subtitles(
     let vf = format!("subtitles='{escaped}'");
     run_ffmpeg(
         ffmpeg_path,
+        local_dir,
         &[
             "-i", input_video,
             "-vf", &vf,
@@ -55,11 +58,13 @@ pub fn burn_subtitles(
 /// Uses stream copy when possible (no re-encoding).
 pub fn convert_container(
     ffmpeg_path: Option<&str>,
+    local_dir: Option<&Path>,
     input: &str,
     output: &str,
 ) -> Result<(), AppError> {
     run_ffmpeg(
         ffmpeg_path,
+        local_dir,
         &[
             "-i", input,
             "-c", "copy",
@@ -73,6 +78,7 @@ pub fn convert_container(
 /// Times are in HH:MM:SS or seconds format.
 pub fn trim_video(
     ffmpeg_path: Option<&str>,
+    local_dir: Option<&Path>,
     input: &str,
     start_time: Option<&str>,
     end_time: Option<&str>,
@@ -86,17 +92,19 @@ pub fn trim_video(
         args.extend_from_slice(&["-to", end]);
     }
     args.extend_from_slice(&["-c", "copy", "-y", output]);
-    run_ffmpeg(ffmpeg_path, &args)
+    run_ffmpeg(ffmpeg_path, local_dir, &args)
 }
 
 /// Extract 16kHz mono WAV audio from a video file for Whisper STT.
 pub fn extract_audio_mono(
     ffmpeg_path: Option<&str>,
+    local_dir: Option<&Path>,
     input: &str,
     output: &str,
 ) -> Result<(), AppError> {
     run_ffmpeg(
         ffmpeg_path,
+        local_dir,
         &[
             "-i", input,
             "-vn",
@@ -112,12 +120,14 @@ pub fn extract_audio_mono(
 /// Embed a thumbnail image as cover art into a video/audio file.
 pub fn embed_thumbnail(
     ffmpeg_path: Option<&str>,
+    local_dir: Option<&Path>,
     input: &str,
     thumbnail: &str,
     output: &str,
 ) -> Result<(), AppError> {
     run_ffmpeg(
         ffmpeg_path,
+        local_dir,
         &[
             "-i", input,
             "-i", thumbnail,
@@ -134,6 +144,7 @@ pub fn embed_thumbnail(
 /// Embed a .srt subtitle file as a soft subtitle track into an MP4/MKV.
 pub fn embed_subtitle_track(
     ffmpeg_path: Option<&str>,
+    local_dir: Option<&Path>,
     input_video: &str,
     srt_path: &str,
     language: Option<&str>,
@@ -142,6 +153,7 @@ pub fn embed_subtitle_track(
     let lang = language.unwrap_or("und");
     run_ffmpeg(
         ffmpeg_path,
+        local_dir,
         &[
             "-i", input_video,
             "-i", srt_path,
@@ -158,11 +170,13 @@ pub fn embed_subtitle_track(
 /// Convert a thumbnail to JPG format (needed for certain containers).
 pub fn convert_thumbnail_to_jpg(
     ffmpeg_path: Option<&str>,
+    local_dir: Option<&Path>,
     input: &str,
     output: &str,
 ) -> Result<(), AppError> {
     run_ffmpeg(
         ffmpeg_path,
+        local_dir,
         &[
             "-i", input,
             "-vf", "scale=640:-1",

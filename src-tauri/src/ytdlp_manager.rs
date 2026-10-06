@@ -34,8 +34,8 @@ static FRAG_RE: once_cell::sync::Lazy<Regex> = once_cell::sync::Lazy::new(|| {
 
 // ─── Metadata Fetching ─────────────────────────────────────────────────────────
 
-pub fn fetch_media_info(url: &str, ytdlp_path: Option<&str>) -> Result<MediaInfo, AppError> {
-    let binary = get_ytdlp_path(ytdlp_path)
+pub fn fetch_media_info(url: &str, ytdlp_path: Option<&str>, local_dir: Option<&std::path::Path>) -> Result<MediaInfo, AppError> {
+    let binary = get_ytdlp_path(ytdlp_path, local_dir)
         .ok_or_else(|| AppError::BinaryNotFound("yt-dlp".to_string()))?;
 
     let output = Command::new(&binary)
@@ -60,8 +60,9 @@ pub fn fetch_media_info(url: &str, ytdlp_path: Option<&str>) -> Result<MediaInfo
 pub fn fetch_playlist_info(
     url: &str,
     ytdlp_path: Option<&str>,
+    local_dir: Option<&std::path::Path>,
 ) -> Result<Vec<PlaylistEntry>, AppError> {
-    let binary = get_ytdlp_path(ytdlp_path)
+    let binary = get_ytdlp_path(ytdlp_path, local_dir)
         .ok_or_else(|| AppError::BinaryNotFound("yt-dlp".to_string()))?;
 
     let output = Command::new(&binary)
@@ -202,7 +203,7 @@ fn parse_chapters(json: &Value) -> Option<Vec<crate::types::Chapter>> {
 pub fn build_download_args(
     url: &str,
     config: &DownloadConfig,
-    job_id: &str,
+    _job_id: &str,
 ) -> Vec<String> {
     let mut args: Vec<String> = Vec::new();
 
@@ -409,7 +410,8 @@ pub fn spawn_download(
     app_handle: AppHandle,
     cancel_rx: oneshot::Receiver<()>,
 ) -> Result<SpawnedDownload, AppError> {
-    let binary = get_ytdlp_path(ytdlp_path)
+    let local_dir = crate::downloader::get_binaries_dir(&app_handle);
+    let binary = get_ytdlp_path(ytdlp_path, Some(&local_dir))
         .ok_or_else(|| AppError::BinaryNotFound("yt-dlp".to_string()))?;
 
     let args = build_download_args(url, config, &job_id);
@@ -422,7 +424,7 @@ pub fn spawn_download(
 
     let stdout = child.stdout.take().expect("Failed to capture stdout");
     let child_arc = Arc::new(Mutex::new(child));
-    let child_clone = child_arc.clone();
+    let _child_clone = child_arc.clone();
     let job_id_clone = job_id.clone();
 
     // Spawn reader thread

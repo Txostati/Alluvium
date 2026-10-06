@@ -13,6 +13,7 @@ pub mod settings_manager;
 pub mod state;
 pub mod types;
 pub mod ytdlp_manager;
+pub mod downloader;
 
 
 
@@ -20,7 +21,6 @@ use crate::error::AppError;
 use crate::state::AppState;
 use crate::types::*;
 use tauri::{AppHandle, Manager, State};
-use uuid::Uuid;
 
 // ─── Media Info Commands ───────────────────────────────────────────────────────
 
@@ -28,13 +28,15 @@ use uuid::Uuid;
 async fn fetch_media_info(
     url: String,
     state: State<'_, AppState>,
+    app: AppHandle,
 ) -> Result<MediaInfo, AppError> {
+    let local_dir = crate::downloader::get_binaries_dir(&app);
     let ytdlp_path = {
         let s = state.settings.read().unwrap();
         s.ytdlp_path.clone()
     };
     tokio::task::spawn_blocking(move || {
-        ytdlp_manager::fetch_media_info(&url, ytdlp_path.as_deref())
+        ytdlp_manager::fetch_media_info(&url, ytdlp_path.as_deref(), Some(&local_dir))
     })
     .await
     .map_err(|e| AppError::Unknown(e.to_string()))?
@@ -44,13 +46,15 @@ async fn fetch_media_info(
 async fn fetch_playlist_info(
     url: String,
     state: State<'_, AppState>,
+    app: AppHandle,
 ) -> Result<Vec<PlaylistEntry>, AppError> {
+    let local_dir = crate::downloader::get_binaries_dir(&app);
     let ytdlp_path = {
         let s = state.settings.read().unwrap();
         s.ytdlp_path.clone()
     };
     tokio::task::spawn_blocking(move || {
-        ytdlp_manager::fetch_playlist_info(&url, ytdlp_path.as_deref())
+        ytdlp_manager::fetch_playlist_info(&url, ytdlp_path.as_deref(), Some(&local_dir))
     })
     .await
     .map_err(|e| AppError::Unknown(e.to_string()))?
@@ -141,23 +145,26 @@ fn save_settings(
 // ─── Binary Commands ───────────────────────────────────────────────────────────
 
 #[tauri::command]
-fn check_binary_versions(state: State<'_, AppState>) -> BinaryVersions {
+fn check_binary_versions(state: State<'_, AppState>, app: AppHandle) -> BinaryVersions {
     let s = state.settings.read().unwrap();
+    let local_dir = crate::downloader::get_binaries_dir(&app);
     binary_manager::check_binary_versions(
         s.ytdlp_path.as_deref(),
         s.ffmpeg_path.as_deref(),
         s.ffprobe_path.as_deref(),
         s.whisper_path.as_deref(),
+        Some(&local_dir),
     )
 }
 
 #[tauri::command]
-async fn update_ytdlp(state: State<'_, AppState>) -> Result<(), AppError> {
+async fn update_ytdlp(state: State<'_, AppState>, app: AppHandle) -> Result<(), AppError> {
     let ytdlp_path = {
         let s = state.settings.read().unwrap();
         s.ytdlp_path.clone()
     };
-    let binary = binary_manager::get_ytdlp_path(ytdlp_path.as_deref())
+    let local_dir = crate::downloader::get_binaries_dir(&app);
+    let binary = binary_manager::get_ytdlp_path(ytdlp_path.as_deref(), Some(&local_dir))
         .ok_or_else(|| AppError::BinaryNotFound("yt-dlp".to_string()))?;
     tokio::task::spawn_blocking(move || {
         std::process::Command::new(&binary)
@@ -205,6 +212,10 @@ pub fn run() {
             // Binaries
             check_binary_versions,
             update_ytdlp,
+            downloader::download_ytdlp,
+            downloader::download_whisper_cpp,
+            downloader::download_ffmpeg,
+            downloader::download_whisper_model,
             
             // Subtitles
             subtitle_generator::generate_local_subtitles,

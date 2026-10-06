@@ -292,6 +292,7 @@ pub struct AppSettings {
     pub proxy: Option<String>,
     pub speed_limit: Option<String>,
     pub sponsor_block_default: Option<SponsorBlockConfig>,
+    pub cookies: Option<CookieConfig>,
 
     pub write_filename_template: String,
     pub rate_limit_requests: bool,

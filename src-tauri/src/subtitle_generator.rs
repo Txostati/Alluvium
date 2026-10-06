@@ -3,8 +3,8 @@ use crate::state::AppState;
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
-use tauri::{AppHandle, Emitter, Manager, State};
-use tokio::io::{AsyncBufReadExt, BufReader};
+use tauri::{AppHandle, Emitter, State};
+use tokio::io::AsyncBufReadExt;
 use tokio::process::Command;
 use uuid::Uuid;
 
@@ -64,8 +64,8 @@ fn parse_timestamp(line: &str) -> Option<f64> {
     None
 }
 
-fn get_video_duration(video_path: &str, ffprobe_path: Option<&str>) -> f64 {
-    let ffprobe_bin = crate::binary_manager::get_ffprobe_path(ffprobe_path).unwrap_or_else(|| "ffprobe".to_string());
+fn get_video_duration(video_path: &str, ffprobe_path: Option<&str>, local_dir: Option<&std::path::Path>) -> f64 {
+    let ffprobe_bin = crate::binary_manager::get_ffprobe_path(ffprobe_path, local_dir).unwrap_or_else(|| "ffprobe".to_string());
     let output = std::process::Command::new(ffprobe_bin)
         .args(&[
             "-v", "error",
@@ -87,57 +87,94 @@ impl GeneratorPipeline {
     pub async fn run(&self) -> Result<(), AppError> {
         self.emit_progress("Preparing", None);
         
-        let whisper_bin = crate::binary_manager::get_whisper_path(self.whisper_path.as_deref())
+        let local_dir = crate::downloader::get_binaries_dir(&self.app_handle);
+        let whisper_bin = crate::binary_manager::get_whisper_path(self.whisper_path.as_deref(), Some(&local_dir))
             .ok_or_else(|| AppError::BinaryNotFound("whisper".to_string()))?;
 
         let video_path = Path::new(&self.video_path);
         let out_dir = video_path.parent().unwrap_or(Path::new(".")).to_string_lossy().to_string();
-
-        let mut args = vec![
-            self.video_path.clone(),
-            "--model".to_string(),
-            self.model.clone(),
-            "--output_dir".to_string(),
-            out_dir.clone(),
-            "--output_format".to_string(),
-            "srt".to_string(),
-            "--device".to_string(),
-            "cpu".to_string(),
-            "--verbose".to_string(),
-            "True".to_string(),
-        ];
+        // We detect if it's faster-whisper (python) or whisper.cpp
+        let is_cpp = whisper_bin.ends_with("whisper") || whisper_bin.ends_with("main") || whisper_bin.ends_with("whisper.cpp") || whisper_bin.ends_with("whisper-cli");
         
-        if let Some(lang) = &self.language {
-            args.push("--language".to_string());
-            args.push(lang.clone());
-        }
-
-        self.emit_progress("Generating subtitles (this may take a while...)", Some(0.0));
-
-        let total_duration = get_video_duration(&self.video_path, self.ffprobe_path.as_deref());
-
+        let total_duration = get_video_duration(&self.video_path, self.ffprobe_path.as_deref(), Some(&local_dir));
+        
         let mut whisper_cmd = whisper_bin.clone();
-        let mut final_args = args.clone();
+        let mut final_args;
         
-        if let Ok(content) = std::fs::read_to_string(&whisper_bin) {
-            if content.starts_with("#!") && content.contains("python") {
-                if let Some(first_line) = content.lines().next() {
-                    if let Some(python_path) = first_line[2..].split_whitespace().next() {
-                        whisper_cmd = python_path.to_string();
-                        final_args.insert(0, "-u".to_string());
-                        final_args.insert(1, whisper_bin.clone());
+        let mut child = if is_cpp {
+            // whisper.cpp needs a temporary wav file
+            let wav_path = out_dir.clone() + "/temp_audio.wav";
+            self.emit_progress("Extracting audio...", Some(0.0));
+            crate::ffmpeg_processor::extract_audio_mono(self.ffprobe_path.as_deref(), Some(&local_dir), &self.video_path, &wav_path)
+                .map_err(|e| AppError::Unknown(format!("Failed to extract audio: {}", e)))?;
+                
+            let model_path = local_dir.join(format!("ggml-{}.bin", self.model));
+            
+            final_args = vec![
+                "-m".to_string(),
+                model_path.to_string_lossy().to_string(),
+                "-f".to_string(),
+                wav_path.clone(),
+                "-osrt".to_string(),
+                "-of".to_string(),
+                out_dir.clone() + "/temp_audio",
+                "-p".to_string(), "1".to_string(),
+            ];
+            
+            if let Some(lang) = &self.language {
+                final_args.push("-l".to_string());
+                final_args.push(lang.clone());
+            }
+            
+            self.emit_progress("Generating subtitles (this may take a while...)", Some(0.0));
+            Command::new(&whisper_cmd)
+                .args(&final_args)
+                .stdout(Stdio::piped())
+                .stderr(Stdio::piped())
+                .spawn()
+                .map_err(|e| AppError::Io(e.to_string()))?
+        } else {
+            // faster-whisper (python) or purfview binary
+            final_args = vec![
+                self.video_path.clone(),
+                "--model".to_string(),
+                self.model.clone(),
+                "--output_dir".to_string(),
+                out_dir.clone(),
+                "--output_format".to_string(),
+                "srt".to_string(),
+                "--device".to_string(),
+                "cpu".to_string(),
+                "--verbose".to_string(),
+                "True".to_string(),
+            ];
+            
+            if let Some(lang) = &self.language {
+                final_args.push("--language".to_string());
+                final_args.push(lang.clone());
+            }
+            
+            if let Ok(content) = std::fs::read_to_string(&whisper_bin) {
+                if content.starts_with("#!") && content.contains("python") {
+                    if let Some(first_line) = content.lines().next() {
+                        if let Some(python_path) = first_line[2..].split_whitespace().next() {
+                            whisper_cmd = python_path.to_string();
+                            final_args.insert(0, "-u".to_string());
+                            final_args.insert(1, whisper_bin.clone());
+                        }
                     }
                 }
             }
-        }
-
-        let mut child = Command::new(&whisper_cmd)
-            .env("PYTHONUNBUFFERED", "1")
-            .args(&final_args)
-            .stdout(Stdio::piped())
-            .stderr(Stdio::piped())
-            .spawn()
-            .map_err(|e| AppError::Io(e.to_string()))?;
+            
+            self.emit_progress("Generating subtitles (this may take a while...)", Some(0.0));
+            Command::new(&whisper_cmd)
+                .env("PYTHONUNBUFFERED", "1")
+                .args(&final_args)
+                .stdout(Stdio::piped())
+                .stderr(Stdio::piped())
+                .spawn()
+                .map_err(|e| AppError::Io(e.to_string()))?
+        };
 
         let stdout = child.stdout.take().unwrap();
         let stderr = child.stderr.take().unwrap();
@@ -192,15 +229,31 @@ impl GeneratorPipeline {
         }
 
         let status = child.wait().await.map_err(|e| AppError::Io(e.to_string()))?;
+        
+        let is_cpp = whisper_bin.ends_with("whisper") || whisper_bin.ends_with("main") || whisper_bin.ends_with("whisper.cpp") || whisper_bin.ends_with("whisper-cli");
+        if is_cpp {
+            let wav_path = out_dir.clone() + "/temp_audio.wav";
+            std::fs::remove_file(&wav_path).ok();
+        }
+        
         if !status.success() {
             return Err(AppError::Unknown("Whisper process failed".to_string()));
         }
 
-        let base_name = video_path.file_stem().unwrap().to_string_lossy();
-        let expected_srt = PathBuf::from(&out_dir).join(format!("{}.srt", base_name));
-
+        let expected_srt = if is_cpp {
+            PathBuf::from(&out_dir).join("temp_audio.srt")
+        } else {
+            let base_name = video_path.file_stem().unwrap().to_string_lossy();
+            PathBuf::from(&out_dir).join(format!("{}.srt", base_name))
+        };
+        
+        let final_srt = PathBuf::from(&out_dir).join(format!("{}.srt", video_path.file_stem().unwrap().to_string_lossy()));
+        
         if expected_srt.exists() {
-            self.emit_complete(expected_srt.to_string_lossy().to_string());
+            if is_cpp {
+                std::fs::rename(&expected_srt, &final_srt).ok();
+            }
+            self.emit_complete(final_srt.to_string_lossy().to_string());
         } else {
             let log_text = logs.into_iter().collect::<Vec<_>>().join("\n");
             let error_msg = if log_text.is_empty() {
@@ -260,7 +313,8 @@ pub async fn generate_local_subtitles(
     };
     
     // Fail immediately if whisper is not found
-    let _ = crate::binary_manager::get_whisper_path(whisper_path.as_deref())
+    let local_dir = crate::downloader::get_binaries_dir(&app_handle);
+    let _ = crate::binary_manager::get_whisper_path(whisper_path.as_deref(), Some(&local_dir))
         .ok_or_else(|| AppError::BinaryNotFound("whisper".to_string()))?;
     
     let job_id = Uuid::new_v4().to_string();
