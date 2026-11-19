@@ -9,6 +9,7 @@ import type {
   HistoryItem,
   AppSettings,
   BinaryVersions,
+  BinaryUpdateInfo,
   DownloadProgressEvent,
   DownloadCompleteEvent,
   DownloadErrorEvent,
@@ -55,11 +56,22 @@ export const getSettings = () => invoke<AppSettings>("get_settings");
 export const saveSettings = (settings: AppSettings) =>
   invoke<void>("save_settings", { settings });
 
+export const openFolder = (path: string) =>
+  invoke<void>("open_folder", { path });
+
 // ─── Binaries ──────────────────────────────────────────────────────────────────
 export const checkBinaryVersions = () =>
   invoke<BinaryVersions>("check_binary_versions");
 
+export const checkBinaryUpdates = () =>
+  invoke<BinaryUpdateInfo[]>("check_binary_updates");
+
 export const updateYtdlp = () => invoke<void>("update_ytdlp");
+
+export const downloadYtdlp = () => invoke<string>("download_ytdlp");
+export const downloadFfmpeg = () => invoke<string>("download_ffmpeg");
+export const downloadAria2c = () => invoke<string>("download_aria2c");
+export const downloadWhisperCpp = () => invoke<string>("download_whisper_cpp");
 
 // ─── AI Subtitles ──────────────────────────────────────────────────────────────
 export const generateLocalSubtitles = (videoPath: string, model: string, language?: string) =>

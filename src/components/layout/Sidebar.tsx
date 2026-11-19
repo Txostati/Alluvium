@@ -58,7 +58,7 @@ export function Sidebar({ view, setView }: Props) {
       })}
 
       {/* Version on the far right */}
-      <div className="ml-auto">
+      <div className="ml-auto hidden sm:flex">
         <div className="flex items-center gap-1.5 text-muted-foreground/60 text-[11px] pr-2">
           <BadgeCheck className="w-3 h-3" />
           <span>v0.1.0</span>

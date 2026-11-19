@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 import type { DownloadJob } from "@/types/download";
 import { useQueueStore } from "@/store/useQueueStore";
+import { openFolder } from "@/lib/tauri";
 import { X, FolderOpen, CheckCircle, XCircle, Loader2, Clock } from "lucide-react";
 import { platformIcon, platformColor } from "@/lib/utils";
 
@@ -70,20 +71,38 @@ export function QueueItem({ job }: Props) {
 
         {/* Progress bar */}
         {isActive && (
-          <div className="mt-2 progress-track">
-            <div
-              className="progress-fill"
-              style={{ width: `${Math.min(job.progress, 100)}%` }}
-            />
+          <div className="mt-2.5 progress-track">
+            {job.progress > 0 ? (
+              <div
+                className="progress-fill"
+                style={{ width: `${Math.min(job.progress, 100)}%` }}
+              />
+            ) : (
+              <div className="progress-indeterminate" />
+            )}
           </div>
         )}
-        {isActive && job.progress > 0 && (
-          <p className="text-[10px] text-muted-foreground/70 mt-1">{job.progress.toFixed(1)}%</p>
+        {isActive && (
+          <div className="flex items-center justify-between text-[11px] text-muted-foreground/90 mt-1.5 font-medium">
+            <span className={cn(job.progress === 0 && "text-teal-400 font-medium")}>
+              {job.progress > 0
+                ? `${job.progress.toFixed(1)}%${job.fileSize ? ` of ${job.fileSize}` : ""}`
+                : (job.config.downloadType === "torrent" ? (job.speed || "Connecting to swarm & discovering peers...") : "Starting download...")
+              }
+            </span>
+            {job.progress > 0 && job.speed && (
+              <span className="font-mono text-xs text-foreground/90 font-semibold px-1.5 py-0.5 rounded bg-white/5 border border-white/5">
+                {job.speed}
+              </span>
+            )}
+          </div>
         )}
 
         {/* Error */}
         {job.error && (
-          <p className="text-[11px] text-red-400 mt-1 line-clamp-1">{job.error}</p>
+          <p className="text-[11px] text-red-400 mt-1.5 p-1.5 rounded bg-red-950/20 border border-red-900/30 line-clamp-2">
+            {job.error}
+          </p>
         )}
       </div>
 
@@ -106,9 +125,12 @@ export function QueueItem({ job }: Props) {
             <X className="w-3.5 h-3.5" />
           </button>
         )}
-        {job.status === "complete" && job.outputPath && (
+        {job.status === "complete" && (job.outputPath || job.config?.outputDir) && (
           <button
-            onClick={() => {/* open folder via Tauri shell */}}
+            onClick={() => {
+              const target = job.outputPath || job.config?.outputDir;
+              if (target) openFolder(target);
+            }}
             title={t("queue.actions.open_folder")}
             className="w-7 h-7 flex items-center justify-center rounded-md text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors"
           >

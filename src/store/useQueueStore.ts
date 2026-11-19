@@ -58,6 +58,9 @@ export const useQueueStore = create<QueueStore>()(
       set((state) => {
         const job = state.jobs[event.id];
         if (!job) return state;
+        if (job.status === "cancelled" || job.status === "complete" || job.status === "failed") {
+          return state;
+        }
         return {
           jobs: {
             ...state.jobs,
@@ -113,18 +116,19 @@ export const useQueueStore = create<QueueStore>()(
       })),
 
     cancelJobAction: async (id) => {
+      // Optimistically mark cancelled immediately so UI updates instantly
+      set((state) => {
+        const job = state.jobs[id];
+        if (!job) return state;
+        return {
+          jobs: {
+            ...state.jobs,
+            [id]: { ...job, status: "cancelled", speed: undefined, eta: undefined },
+          },
+        };
+      });
       try {
         await cancelJob(id);
-        set((state) => {
-          const job = state.jobs[id];
-          if (!job) return state;
-          return {
-            jobs: {
-              ...state.jobs,
-              [id]: { ...job, status: "cancelled" },
-            },
-          };
-        });
       } catch (e) {
         console.error("Failed to cancel job", e);
       }

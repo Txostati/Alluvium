@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { History, Search, Trash2, RotateCcw } from "lucide-react";
-import { getHistory, clearHistory, searchHistoryItems } from "@/lib/tauri";
+import { History, Search, Trash2, RotateCcw, FolderOpen } from "lucide-react";
+import { getHistory, clearHistory, searchHistoryItems, openFolder } from "@/lib/tauri";
 import type { HistoryItem } from "@/types/download";
 import { formatDuration } from "@/types/download";
 import { platformIcon, platformColor, relativeTime } from "@/lib/utils";
@@ -34,12 +34,12 @@ export function HistoryPage() {
   return (
     <div className="flex flex-col h-full">
       {/* Header */}
-      <div className="flex items-center justify-between px-8 h-[88px] shrink-0 border-b border-border">
+      <div className="flex items-center justify-between px-6 h-16 shrink-0 border-b border-border">
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
             <History className="w-4 h-4 text-primary" />
           </div>
-          <h1 className="text-xl font-semibold text-foreground">{t("history.title")}</h1>
+          <h1 className="text-lg font-semibold text-foreground">{t("history.title")}</h1>
         </div>
         {items.length > 0 && (
           <button
@@ -97,12 +97,23 @@ export function HistoryPage() {
                   {item.duration && <span>· {formatDuration(item.duration)}</span>}
                 </div>
               </div>
-              <button
-                className="opacity-0 group-hover:opacity-100 text-zinc-600 hover:text-primary transition-all"
-                title={t("history.redownload")}
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-              </button>
+              <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                {item.outputPath && (
+                  <button
+                    onClick={() => openFolder(item.outputPath)}
+                    className="p-1.5 rounded-md text-muted-foreground hover:text-primary hover:bg-muted transition-colors"
+                    title={t("queue.actions.open_folder")}
+                  >
+                    <FolderOpen className="w-3.5 h-3.5" />
+                  </button>
+                )}
+                <button
+                  className="p-1.5 rounded-md text-muted-foreground hover:text-primary hover:bg-muted transition-colors"
+                  title={t("history.redownload")}
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                </button>
+              </div>
             </div>
           ))
         )}

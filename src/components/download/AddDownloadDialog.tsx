@@ -6,7 +6,7 @@ import { useSettingsStore } from "@/store/useSettingsStore";
 import { useQueueStore } from "@/store/useQueueStore";
 import { fetchMediaInfo, addToQueue } from "@/lib/tauri";
 import type { MediaInfo, DownloadConfig } from "@/types/download";
-import { defaultDownloadConfig } from "@/types/download";
+import { defaultDownloadConfig, isTorrentSource, extractTorrentTitle } from "@/types/download";
 import { URLStep } from "./steps/URLStep";
 import { QualityStep } from "./steps/QualityStep";
 import { SubtitleStep } from "./steps/SubtitleStep";
@@ -37,7 +37,8 @@ export function AddDownloadDialog({ open, onClose, prefillUrl }: Props) {
       settings?.outputDir ?? "", 
       settings?.defaultMetadata,
       settings?.sponsorBlockDefault,
-      settings?.cookies
+      settings?.cookies,
+      settings ?? undefined
     )
   );
   const [submitting, setSubmitting] = useState(false);
@@ -45,21 +46,60 @@ export function AddDownloadDialog({ open, onClose, prefillUrl }: Props) {
   if (!open) return null;
 
   const stepIndex = STEPS.indexOf(step);
-  const canGoBack = stepIndex > 0 && mediaInfo !== null;
+  const isTorrent = config.downloadType === "torrent";
+  const displaySteps = isTorrent ? (["url", "review"] as const) : STEPS;
+  const displayIndex = displaySteps.indexOf(step as any);
+
+  const canGoBack = step !== "url" && mediaInfo !== null;
   const canGoNext = mediaInfo !== null;
 
-  const handleFetch = async () => {
-    if (!url.trim()) return;
+  const handleFetch = async (targetUrl?: string) => {
+    const rawUrl = (typeof targetUrl === "string" ? targetUrl : url).trim();
+    if (!rawUrl) return;
     setFetching(true);
     setFetchError(null);
+
+    // Check if it's a torrent or magnet link
+    if (isTorrentSource(rawUrl)) {
+      const torrentTitle = extractTorrentTitle(rawUrl);
+      const torrentInfo: MediaInfo = {
+        id: "torrent-" + Date.now(),
+        url: rawUrl,
+        title: torrentTitle,
+        thumbnail: "",
+        uploader: "BitTorrent",
+        platform: "bittorrent",
+        formats: [],
+        subtitles: {},
+        autoSubtitles: {},
+        isPlaylist: false,
+      };
+
+      setMediaInfo(torrentInfo);
+      setConfig({
+        ...defaultDownloadConfig(
+          settings?.outputDir ?? "", 
+          settings?.defaultMetadata,
+          settings?.sponsorBlockDefault,
+          settings?.cookies,
+          settings ?? undefined
+        ),
+        downloadType: "torrent",
+      });
+      setStep("review");
+      setFetching(false);
+      return;
+    }
+
     try {
-      const info = await fetchMediaInfo(url.trim());
+      const info = await fetchMediaInfo(rawUrl);
       setMediaInfo(info);
       setConfig(defaultDownloadConfig(
         settings?.outputDir ?? "", 
         settings?.defaultMetadata,
         settings?.sponsorBlockDefault,
-        settings?.cookies
+        settings?.cookies,
+        settings ?? undefined
       ));
       setStep("quality");
     } catch (e: unknown) {
@@ -70,11 +110,19 @@ export function AddDownloadDialog({ open, onClose, prefillUrl }: Props) {
   };
 
   const handleNext = () => {
+    if (isTorrent) {
+      setStep("review");
+      return;
+    }
     const nextIdx = stepIndex + 1;
     if (nextIdx < STEPS.length) setStep(STEPS[nextIdx]);
   };
 
   const handleBack = () => {
+    if (isTorrent) {
+      setStep("url");
+      return;
+    }
     const prevIdx = stepIndex - 1;
     if (prevIdx >= 0) setStep(STEPS[prevIdx]);
   };
@@ -82,9 +130,10 @@ export function AddDownloadDialog({ open, onClose, prefillUrl }: Props) {
   const handleSubmit = async () => {
     if (!mediaInfo) return;
     setSubmitting(true);
+    const downloadUrl = (mediaInfo.url || url).trim();
     try {
       const jobId = await addToQueue(
-        url.trim(),
+        downloadUrl,
         config,
         mediaInfo.title,
         mediaInfo.thumbnail,
@@ -93,7 +142,7 @@ export function AddDownloadDialog({ open, onClose, prefillUrl }: Props) {
       // Optimistically add to store
       addJob({
         id: jobId,
-        url: url.trim(),
+        url: downloadUrl,
         title: mediaInfo.title,
         thumbnail: mediaInfo.thumbnail,
         platform: mediaInfo.platform,
@@ -140,11 +189,11 @@ export function AddDownloadDialog({ open, onClose, prefillUrl }: Props) {
             <h2 className="text-base font-semibold text-foreground">{t("download.add")}</h2>
             {/* Step indicator */}
             <div className="flex items-center gap-1 mt-1.5">
-              {STEPS.map((s, i) => (
+              {displaySteps.map((s, i) => (
                 <div key={s} className="flex items-center gap-1">
                   <div className={cn(
                     "w-1.5 h-1.5 rounded-full transition-colors",
-                    i <= stepIndex ? "bg-primary" : "bg-zinc-700"
+                    i <= displayIndex ? "bg-primary" : "bg-zinc-700"
                   )} />
                 </div>
               ))}
@@ -164,11 +213,17 @@ export function AddDownloadDialog({ open, onClose, prefillUrl }: Props) {
         {/* Media info preview (when fetched) */}
         {mediaInfo && step !== "url" && (
           <div className="flex items-center gap-3 px-6 py-3 bg-muted/30 border-b border-border">
-            <img
-              src={mediaInfo.thumbnail}
-              alt=""
-              className="w-12 h-8 rounded object-cover bg-muted"
-            />
+            {mediaInfo.thumbnail ? (
+              <img
+                src={mediaInfo.thumbnail}
+                alt=""
+                className="w-12 h-8 rounded object-cover bg-muted shrink-0"
+              />
+            ) : (
+              <div className="w-12 h-8 rounded bg-teal-500/10 border border-teal-500/20 flex items-center justify-center text-sm shrink-0">
+                🧲
+              </div>
+            )}
             <div className="min-w-0">
               <p className="text-sm font-medium text-foreground line-clamp-1">{mediaInfo.title}</p>
               <p className="text-[11px] text-muted-foreground">{mediaInfo.uploader} · {mediaInfo.platform}</p>
@@ -244,7 +299,7 @@ export function AddDownloadDialog({ open, onClose, prefillUrl }: Props) {
             </button>
           ) : step === "url" ? (
             <button
-              onClick={handleFetch}
+              onClick={() => handleFetch()}
               disabled={fetching || !url.trim()}
               className="flex items-center gap-2 px-5 py-2 rounded-lg bg-primary hover:bg-primary text-white text-sm font-medium transition-all disabled:opacity-50"
             >

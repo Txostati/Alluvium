@@ -2,7 +2,8 @@ import { useState, useEffect } from "react";
 
 import { MessageSquare, Upload, Play, CheckCircle2, Loader2, AlertCircle } from "lucide-react";
 import { invoke } from "@tauri-apps/api/core";
-import { generateLocalSubtitles, onSubtitleProgress, onSubtitleComplete } from "@/lib/tauri";
+import { listen } from "@tauri-apps/api/event";
+import { checkBinaryVersions, downloadWhisperCpp, generateLocalSubtitles, onSubtitleProgress, onSubtitleComplete } from "@/lib/tauri";
 import { open } from "@tauri-apps/plugin-dialog";
 import { cn } from "@/lib/utils";
 import { Select } from "@/components/ui/Select";
@@ -28,13 +29,10 @@ export function SubtitleGeneratorPage() {
     });
     
     // Listen for error events
-    const unsubError = (async () => {
-      const { listen } = await import("@tauri-apps/api/event");
-      return listen<any>("subtitle_generator:error", (e) => {
-        setStatus("error");
-        setErrorMsg(e.payload.error || "An unknown error occurred");
-      });
-    })();
+    const unsubError = listen<any>("subtitle_generator:error", (e) => {
+      setStatus("error");
+      setErrorMsg(e.payload.error || "An unknown error occurred");
+    });
     return () => {
       unsubProgress.then(fn => fn());
       unsubComplete.then(fn => fn());
@@ -60,10 +58,16 @@ export function SubtitleGeneratorPage() {
     if (!videoPath) return;
     try {
       setStatus("running");
-      setStage("Starting local Whisper...");
+      setStage("Checking local Whisper engine...");
       setErrorMsg("");
       setSrtPath(null);
       setPercent(null);
+
+      const versions = await checkBinaryVersions();
+      if (!versions.whisper) {
+        setStage("Installing Whisper.cpp engine (first-time setup)...");
+        await downloadWhisperCpp();
+      }
       
       setStage(`Downloading/verifying model 'ggml-${model}.bin'...`);
       await invoke("download_whisper_model", { model });
@@ -78,15 +82,15 @@ export function SubtitleGeneratorPage() {
 
   return (
     <div className="flex flex-col h-full bg-background">
-      <div className="flex items-center gap-3 px-8 h-[88px] shrink-0 border-b border-border">
+      <div className="flex items-center gap-3 px-6 h-16 shrink-0 border-b border-border">
         <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
           <MessageSquare className="w-4 h-4 text-primary" />
         </div>
-        <h1 className="text-xl font-semibold text-foreground">Subtitle Generator</h1>
+        <h1 className="text-lg font-semibold text-foreground">Subtitle Generator</h1>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-10 flex justify-center">
-        <div className="max-w-xl w-full space-y-8">
+      <div className="flex-1 overflow-y-auto p-6 flex justify-center">
+        <div className="max-w-xl w-full space-y-6">
           
           <div className="bg-card border border-border rounded-xl p-6 shadow-sm space-y-6">
             

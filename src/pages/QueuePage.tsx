@@ -24,15 +24,15 @@ export function QueuePage() {
   return (
     <div className="flex flex-col h-full">
       {/* Header */}
-      <div className="flex items-center justify-between px-8 h-[88px] shrink-0 border-b border-border">
+      <div className="flex items-center justify-between px-6 h-16 shrink-0 border-b border-border">
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
             <Download className="w-4 h-4 text-primary" />
           </div>
           <div>
-            <h1 className="text-xl font-semibold text-foreground">{t("queue.title")}</h1>
+            <h1 className="text-lg font-semibold text-foreground">{t("queue.title")}</h1>
             {jobs.length > 0 && (
-              <p className="text-xs text-muted-foreground mt-0.5">
+              <p className="text-[11px] text-muted-foreground">
                 {jobs.length} {jobs.length === 1 ? "download" : "downloads"}
               </p>
             )}
@@ -40,9 +40,9 @@ export function QueuePage() {
         </div>
         <button
           onClick={() => setDialogOpen(true)}
-          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary hover:bg-primary text-white text-sm font-medium transition-all duration-150 hover:shadow-lg hover:shadow-primary/20 active:scale-95"
+          className="flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-primary hover:bg-primary/90 text-white text-xs font-medium transition-all duration-150 hover:shadow-lg hover:shadow-primary/20 active:scale-95"
         >
-          <Plus className="w-4 h-4" />
+          <Plus className="w-3.5 h-3.5" />
           {t("download.add")}
         </button>
       </div>

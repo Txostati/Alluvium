@@ -16,6 +16,9 @@ export function platformIcon(platform: string): string {
     twitch: "🎮",
     vimeo: "🎥",
     soundcloud: "🎧",
+    bittorrent: "🧲",
+    torrent: "🧲",
+    magnet: "🧲",
   };
   return map[platform.toLowerCase()] ?? "🌐";
 }
@@ -31,6 +34,9 @@ export function platformColor(platform: string): string {
     twitch: "text-primary",
     vimeo: "text-cyan-400",
     soundcloud: "text-orange-400",
+    bittorrent: "text-teal-400",
+    torrent: "text-teal-400",
+    magnet: "text-teal-400",
   };
   return map[platform.toLowerCase()] ?? "text-zinc-400";
 }

@@ -9,8 +9,15 @@ interface Props {
 }
 
 export function ReviewStep({ mediaInfo, config }: Props) {
+  const isTorrent = config.downloadType === "torrent";
 
-  const rows: { label: string; value: string }[] = [
+  const rows: { label: string; value: string }[] = isTorrent ? [
+    { label: "Type", value: "BitTorrent" },
+    { label: "Engine", value: "aria2c (DHT / PEX / LPD enabled)" },
+    { label: "Source", value: mediaInfo.url.startsWith("magnet:") ? "Magnet Link" : "Torrent File" },
+    { label: "Max Connections", value: String(config.aria2cMaxConnections ?? 16) },
+    { label: "Output", value: config.outputDir },
+  ] : [
     { label: "Type", value: config.downloadType },
     { label: "Container", value: config.container.toUpperCase() },
     ...(config.downloadType === "video" ? [
@@ -38,11 +45,17 @@ export function ReviewStep({ mediaInfo, config }: Props) {
     <div className="space-y-4">
       {/* Media preview */}
       <div className="flex gap-3 p-3 rounded-xl bg-zinc-800/30 border border-zinc-700/30">
-        <img
-          src={mediaInfo.thumbnail}
-          alt=""
-          className="w-20 h-14 rounded-lg object-cover bg-zinc-700 shrink-0"
-        />
+        {mediaInfo.thumbnail ? (
+          <img
+            src={mediaInfo.thumbnail}
+            alt=""
+            className="w-20 h-14 rounded-lg object-cover bg-zinc-700 shrink-0"
+          />
+        ) : (
+          <div className="w-20 h-14 rounded-lg bg-teal-500/10 border border-teal-500/20 flex flex-col items-center justify-center shrink-0">
+            <span className="text-2xl">🧲</span>
+          </div>
+        )}
         <div className="min-w-0">
           <p className="text-sm font-semibold text-zinc-100 line-clamp-2">{mediaInfo.title}</p>
           <p className="text-xs text-zinc-500 mt-0.5">
