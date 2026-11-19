@@ -295,11 +295,12 @@
     "title": "Ayarlar",
     "tabs": {
       "general": "Genel",
-      "network": "Ağ",
-      "metadata": "Meta Veri ve Altyazılar",
+      "downloads": "İndirmeler",
+      "connection": "Bağlantı",
+      "converter": "Dönüştürücü",
+      "sponsorblock": "SponsorBlock",
       "binaries": "İkili Dosyalar",
-      "ai_providers": "Yapay Zeka Sağlayıcıları",
-      "sponsorblock": "SponsorBlock"
+      "ai_providers": "Yapay Zeka Sağlayıcıları"
     },
     "general": {
       "output_dir": "Varsayılan İndirme Klasörü",
@@ -314,7 +315,69 @@
       "accent_color": "Vurgu Rengi",
       "language": "Dil",
       "filename_template": "Dosya Adı Şablonu",
-      "filename_hint": "yt-dlp çıktı şablonu"
+      "filename_hint": "yt-dlp çıktı şablonu",
+      "prevent_suspend": "Uykuyu Önle",
+      "prevent_suspend_hint": "İndirmeler devam ederken bilgisayarın uyku moduna geçmesini önle",
+      "history_retention": "İndirme Geçmişi Süresi",
+      "history_retention_hint": "Geçmiş indirmelerin geçmişte tutulacağı süre",
+      "receive_preview": "Önizleme Güncellemelerini Al",
+      "receive_preview_hint": "yt-dlp gibi bağımlılıkları beta sürümlerine güncelle"
+    },
+    "history_retention_options": {
+      "oneDay": "1 Gün",
+      "oneWeek": "1 Hafta",
+      "oneMonth": "1 Ay",
+      "threeMonths": "3 Ay",
+      "sixMonths": "6 Ay",
+      "oneYear": "1 Yıl",
+      "forever": "Sonsuza Kadar"
+    },
+    "downloads": {
+      "file_handling": "Dosya Yönetimi",
+      "overwrite_existing": "Mevcut Dosyaların Üzerine Yaz",
+      "limit_filename": "Dosya Adı Karakterlerini Sınırla",
+      "limit_filename_hint": "Dosya adlarındaki karakterleri yalnızca Windows tarafından desteklenenlerle sınırla",
+      "include_media_id": "Başlığa Medya Kimliğini (ID) Ekle",
+      "include_media_id_hint": "Varsayılan başlığa medyanın kimlik numarasını ekle",
+      "use_part_files": "Parça (.part) Dosyalarını Kullan",
+      "use_part_files_hint": "Medyayı doğrudan çıktı dosyasına yazmak yerine ayrı .part dosyalarına indir",
+      "default_preferences": "Varsayılan Tercihler",
+      "preferred_video_codec": "Tercih Edilen Video Kodeği",
+      "preferred_video_codec_hint": "İndirilebilir video formatları ayrıştırılırken bu kodeği tercih et",
+      "preferred_audio_codec": "Tercih Edilen Ses Kodeği",
+      "preferred_audio_codec_hint": "İndirilebilir ses formatları ayrıştırılırken bu kodeği tercih et",
+      "preferred_subtitle_format": "Tercih Edilen Altyazı Formatı",
+      "preferred_subtitle_format_hint": "İndirme sırasında bu altyazı dosyası formatını tercih et",
+      "preferred_frame_rate": "Tercih Edilen Kare Hızı",
+      "preferred_frame_rate_hint": "İndirilebilir video formatları ayrıştırılırken bu kare hızını tercih et",
+      "include_auto_subs": "Otomatik Oluşturulan Altyazıları Dahil Et",
+      "include_auto_subs_hint": "Mevcut altyazılara ek olarak otomatik oluşturulan altyazıları da göster",
+      "include_super_resolution": "Süper Çözünürlük Formatlarını Dahil Et",
+      "include_super_resolution_hint": "Normal formatlara ek olarak süper (yapay zeka ile ölçeklendirilmiş) çözünürlük formatlarını da göster",
+      "any": "Herhangi Biri"
+    },
+    "connection": {
+      "description": "Bağlantı ve Ağ Ayarları",
+      "use_aria2c": "aria2c Kullan",
+      "aria2c_description": "yt-dlp'nin yerel indiricisine kıyasla bazı bölgelerde daha hızlı olabilecek alternatif bir indirici",
+      "aria2c_max_connections": "Sunucu Başına Maksimum Bağlantı (-x)",
+      "aria2c_min_split_size": "Minimum Bölme Boyutu (-k)",
+      "aria2c_min_split_size_hint": "Bir dosyanın bölüneceği minimum boyut (MiB cinsinden)",
+      "advanced": "Gelişmiş",
+      "advanced_description": "yt-dlp'ye iletilecek ek argümanları belirtin",
+      "discovery_args": "yt-dlp Keşif (Discovery) Argümanları",
+      "download_args": "yt-dlp İndirme (Download) Argümanları"
+    },
+    "converter": {
+      "description": "Dönüştürücü ve Son İşleme",
+      "remove_source_data": "Kaynak Verilerini Kaldır",
+      "remove_source_data_hint": "İndirme bilgilerini içeren meta veri alanlarını temizle",
+      "crop_audio_thumbnails": "Ses Küçük Resimlerini Kırp",
+      "crop_audio_thumbnails_hint": "Ses dosyalarının küçük resimlerini kare olacak şekilde kırp",
+      "embed_subtitles": "Altyazıları Göm",
+      "embed_subtitles_hint": "Devre dışıysa veya gömme desteklenmiyorsa, indirilen altyazılar ayrı dosyalar olarak kaydedilir",
+      "ffmpeg_threads": "FFmpeg İş Parçacığı (Threads)",
+      "ffmpeg_threads_hint": "FFmpeg tarafından kullanılan iş parçacığı sayısını sınırla (0 = otomatik)"
     },
     "network": {
       "proxy": "Proxy URL",
@@ -332,7 +395,8 @@
       "check_versions": "Sürümleri Kontrol Et",
       "update_ytdlp": "yt-dlp'yi Güncelle",
       "version_ok": "✓ {{version}}",
-      "version_not_found": "Bulunamadı"
+      "version_not_found": "Bulunamadı",
+      "aria2c_path": "aria2c Yolu"
     },
     "ai_providers": {
       "active_provider": "Aktif Sağlayıcı",
@@ -370,5 +434,16 @@
     "network_error": "Ağ hatası",
     "file_not_found": "Dosya bulunamadı",
     "unknown": "Bilinmeyen bir hata oluştu"
+  },
+  "updates": {
+    "available_title": "Bileşen Güncellemesi Mevcut",
+    "update_now": "Şimdi Güncelle",
+    "later": "Sonra",
+    "install": "Kur",
+    "check_updates": "Güncellemeleri Kontrol Et",
+    "all_up_to_date": "Tüm bileşenler güncel!",
+    "setup_complete": "Temel bileşenler kuruldu ve hazır!",
+    "update_success": "En son sürüme güncellendi!",
+    "updated_single": "{{name}} hazır!"
   }
 }

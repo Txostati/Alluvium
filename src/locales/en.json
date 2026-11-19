@@ -295,11 +295,12 @@
     "title": "Settings",
     "tabs": {
       "general": "General",
-      "network": "Network",
-      "metadata": "Metadata & Subtitles",
+      "downloads": "Downloads",
+      "connection": "Connection",
+      "converter": "Converter",
+      "sponsorblock": "SponsorBlock",
       "binaries": "Binaries",
-      "ai_providers": "AI Providers",
-      "sponsorblock": "SponsorBlock"
+      "ai_providers": "AI Providers"
     },
     "general": {
       "output_dir": "Default Download Folder",
@@ -314,7 +315,69 @@
       "accent_color": "Accent Color",
       "language": "Language",
       "filename_template": "Filename Template",
-      "filename_hint": "yt-dlp output template"
+      "filename_hint": "yt-dlp output template",
+      "prevent_suspend": "Prevent Suspend",
+      "prevent_suspend_hint": "Prevent the computer from sleeping while downloads are running",
+      "history_retention": "Download History Length",
+      "history_retention_hint": "The amount of time to keep past downloads in the app's history",
+      "receive_preview": "Receive Preview Updates",
+      "receive_preview_hint": "Update dependencies, such as yt-dlp, to beta versions"
+    },
+    "history_retention_options": {
+      "oneDay": "1 Day",
+      "oneWeek": "1 Week",
+      "oneMonth": "1 Month",
+      "threeMonths": "3 Months",
+      "sixMonths": "6 Months",
+      "oneYear": "1 Year",
+      "forever": "Forever"
+    },
+    "downloads": {
+      "file_handling": "File Handling",
+      "overwrite_existing": "Overwrite Existing Files",
+      "limit_filename": "Limit Filename Characters",
+      "limit_filename_hint": "Restrict characters in filenames to those supported only by Windows",
+      "include_media_id": "Include Media ID in Title",
+      "include_media_id_hint": "Add the media's ID to its default title",
+      "use_part_files": "Use Part Files",
+      "use_part_files_hint": "Download media in separate .part files instead of directly into the output file",
+      "default_preferences": "Default Preferences",
+      "preferred_video_codec": "Preferred Video Codec",
+      "preferred_video_codec_hint": "Prefer this codec when parsing video formats to show available to download",
+      "preferred_audio_codec": "Preferred Audio Codec",
+      "preferred_audio_codec_hint": "Prefer this codec when parsing audio formats to show available to download",
+      "preferred_subtitle_format": "Preferred Subtitle Format",
+      "preferred_subtitle_format_hint": "Prefer this subtitle file format when downloading",
+      "preferred_frame_rate": "Preferred Frame Rate",
+      "preferred_frame_rate_hint": "Prefer this frame rate when parsing video formats to show available to download",
+      "include_auto_subs": "Include Auto-Generated Subtitles",
+      "include_auto_subs_hint": "Show auto-generated subtitles to download in addition to available subtitles",
+      "include_super_resolution": "Include Super Resolution Formats",
+      "include_super_resolution_hint": "Show super (AI-scaled) resolution formats to download in addition to regular formats",
+      "any": "Any"
+    },
+    "connection": {
+      "description": "Connection & Network Settings",
+      "use_aria2c": "Use aria2c",
+      "aria2c_description": "An alternative downloader that may be faster in some regions compared to yt-dlp's native downloader",
+      "aria2c_max_connections": "Max Connections Per Server (-x)",
+      "aria2c_min_split_size": "Minimum Split Size (-k)",
+      "aria2c_min_split_size_hint": "The minimum size of which to split a file (in MiB)",
+      "advanced": "Advanced",
+      "advanced_description": "Specify extra arguments to pass to yt-dlp",
+      "discovery_args": "yt-dlp Discovery Arguments",
+      "download_args": "yt-dlp Download Arguments"
+    },
+    "converter": {
+      "description": "Converter & Post-Processing",
+      "remove_source_data": "Remove Source Data",
+      "remove_source_data_hint": "Clear metadata fields containing identifying download information",
+      "crop_audio_thumbnails": "Crop Audio Thumbnails",
+      "crop_audio_thumbnails_hint": "Crop thumbnails of audio files to squares",
+      "embed_subtitles": "Embed Subtitles",
+      "embed_subtitles_hint": "If disabled or if embedding is not supported, downloaded subtitles will be saved to separate files",
+      "ffmpeg_threads": "FFmpeg Threads",
+      "ffmpeg_threads_hint": "Limit the number of threads used by ffmpeg"
     },
     "network": {
       "proxy": "Proxy URL",
@@ -332,7 +395,8 @@
       "check_versions": "Check Versions",
       "update_ytdlp": "Update yt-dlp",
       "version_ok": "✓ {{version}}",
-      "version_not_found": "Not found"
+      "version_not_found": "Not found",
+      "aria2c_path": "aria2c Path"
     },
     "ai_providers": {
       "active_provider": "Active Provider",
@@ -370,5 +434,16 @@
     "network_error": "Network error",
     "file_not_found": "File not found",
     "unknown": "An unknown error occurred"
+  },
+  "updates": {
+    "available_title": "Component Update Available",
+    "update_now": "Update Now",
+    "later": "Later",
+    "install": "Install",
+    "check_updates": "Check for Updates",
+    "all_up_to_date": "All components are up to date!",
+    "setup_complete": "Core components installed and ready!",
+    "update_success": "Updated to the latest version!",
+    "updated_single": "{{name}} is ready!"
   }
 }
