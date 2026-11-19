@@ -6,7 +6,7 @@ use crate::error::AppError;
 use crate::history_manager;
 use crate::types::{
     DownloadCompleteEvent, DownloadConfig, DownloadErrorEvent, DownloadJob,
-    DownloadProgressEvent, HistoryItem, JobStatus, SubtitleMode,
+    DownloadType, HistoryItem, JobStatus, SubtitleMode,
 };
 use crate::ytdlp_manager;
 use chrono::Utc;
@@ -127,12 +127,13 @@ impl QueueManager {
             }
 
             // Get settings from app state
-            let (ytdlp_path, _ffmpeg_path) = {
+            let (ytdlp_path, _ffmpeg_path, aria2c_path) = {
                 let state = app_handle.state::<crate::state::AppState>();
                 let settings = state.settings.read().unwrap();
                 (
                     settings.ytdlp_path.clone(),
                     settings.ffmpeg_path.clone(),
+                    settings.aria2c_path.clone(),
                 )
             };
 
@@ -143,16 +144,28 @@ impl QueueManager {
                 let job_id_inner = job_id_clone.clone();
                 let app_inner = app_handle.clone();
                 let yt_path = ytdlp_path.clone();
+                let a2_path = aria2c_path.clone();
 
                 move || {
-                    ytdlp_manager::spawn_download(
-                        &url_clone,
-                        &config_clone,
-                        job_id_inner,
-                        yt_path.as_deref(),
-                        app_inner,
-                        cancel_rx,
-                    )
+                    if config_clone.download_type == DownloadType::Torrent {
+                        crate::torrent_manager::spawn_torrent_download(
+                            &url_clone,
+                            &config_clone,
+                            job_id_inner,
+                            a2_path.as_deref(),
+                            app_inner,
+                            cancel_rx,
+                        )
+                    } else {
+                        ytdlp_manager::spawn_download(
+                            &url_clone,
+                            &config_clone,
+                            job_id_inner,
+                            yt_path.as_deref(),
+                            app_inner,
+                            cancel_rx,
+                        )
+                    }
                 }
             }).await;
 
@@ -165,10 +178,23 @@ impl QueueManager {
 
                     match exit_status {
                         Ok(Ok(status)) if status.success() => {
-                            // Post-process: burn subtitles if needed
+                            // Determine output path from detected path or job output_dir
+                            let output_path = {
+                                let detected = spawned.detected_output_path.lock().unwrap().clone();
+                                if let Some(p) = detected {
+                                    p
+                                } else {
+                                    let job_snapshot = manager.get_job(&job_id_clone);
+                                    job_snapshot
+                                        .and_then(|j| j.output_path)
+                                        .filter(|p| !p.is_empty())
+                                        .unwrap_or_else(|| config.output_dir.clone())
+                                }
+                            };
+
+                            // Subtitle burn-in post-process if requested
                             let job_snapshot = manager.get_job(&job_id_clone);
-                            let output_path = if let Some(job) = &job_snapshot {
-                                // Subtitle burn-in post-process
+                            if let Some(job) = &job_snapshot {
                                 if job.config.subtitles.enabled
                                     && job.config.subtitles.mode == SubtitleMode::BurnIn
                                 {
@@ -176,12 +202,8 @@ impl QueueManager {
                                         &job_id_clone,
                                         JobStatus::PostProcessing,
                                     );
-                                    // Actual burn-in handled separately
                                 }
-                                job.output_path.clone().unwrap_or_default()
-                            } else {
-                                String::new()
-                            };
+                            }
 
                             manager.set_job_complete(&job_id_clone, &output_path);
 
@@ -228,7 +250,13 @@ impl QueueManager {
                                     .unwrap_or(false)
                             };
                             if !cancelled {
-                                let err = "yt-dlp exited with non-zero status".to_string();
+                                let err = if config.download_type == DownloadType::Torrent {
+                                    "aria2c exited with non-zero status".to_string()
+                                } else if let Some(msg) = spawned.last_error_line.lock().unwrap().clone() {
+                                    msg
+                                } else {
+                                    "yt-dlp exited with non-zero status".to_string()
+                                };
                                 manager.set_job_error(&job_id_clone, &err);
                                 let _ = app_handle.emit(
                                     "download:error",

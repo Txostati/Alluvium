@@ -13,10 +13,10 @@
     "windows": [
       {
         "title": "Alluvium",
-        "width": 1280,
-        "height": 820,
-        "minWidth": 900,
-        "minHeight": 640,
+        "width": 800,
+        "height": 580,
+        "minWidth": 480,
+        "minHeight": 420,
         "decorations": false,
         "transparent": true,
         "resizable": true,

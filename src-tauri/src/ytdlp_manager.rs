@@ -12,20 +12,92 @@ use crate::types::{
 use regex::Regex;
 use serde_json::Value;
 use std::collections::HashMap;
-use std::io::{BufRead, BufReader};
+use std::io::Read;
 use std::process::{Child, Command, Stdio};
 use std::sync::{Arc, Mutex};
 use tauri::{AppHandle, Emitter};
 use tokio::sync::oneshot;
 
 // ─── Progress Regex ────────────────────────────────────────────────────────────
-// Matches: [download]  45.3% of ~  123.45MiB at  3.50MiB/s ETA 00:32
+// Matches standard progress and completion lines:
+// [download]  45.3% of ~  123.45MiB at  3.50MiB/s ETA 00:32
+// [download] 100% of  147.86KiB in 00:00:02 at 51.91KiB/s
+// [download] 100% of  147.86KiB in 00:00:02
+// [download] 100%
 static PROGRESS_RE: once_cell::sync::Lazy<Regex> = once_cell::sync::Lazy::new(|| {
     Regex::new(
-        r"\[download\]\s+(\d+\.?\d*)%\s+of\s+~?\s*([\d.]+\w+)\s+at\s+([\d.]+\w+/s)\s+ETA\s+(\S+)",
+        r"\[download\]\s+(\d+\.?\d*)%(?:\s+of\s+~?\s*([\d.]+\w+))?(?:\s+at\s+([\d.]+\w+/s))?(?:.*?(?:ETA\s+(\S+)|in\s+(\S+)))?",
     )
     .unwrap()
 });
+
+// Destination file pattern: [download] Destination: /path/to/file or [Merger] Merging formats into "/path/to/file"
+static DEST_RE: once_cell::sync::Lazy<Regex> = once_cell::sync::Lazy::new(|| {
+    Regex::new(r#"\[(?:download|Merger|ExtractAudio)\]\s+(?:Destination:\s+|Merging formats into\s+"?)([^"\r\n]+)"?"#).unwrap()
+});
+
+// Matches ffmpeg progress in stderr (used during section trimming and transcoding):
+static FFMPEG_TIME_RE: once_cell::sync::Lazy<Regex> = once_cell::sync::Lazy::new(|| {
+    Regex::new(r"time=(\d+:\d+:\d+\.?\d*|\d+\.?\d*)").unwrap()
+});
+
+static FFMPEG_SPEED_RE: once_cell::sync::Lazy<Regex> = once_cell::sync::Lazy::new(|| {
+    Regex::new(r"speed=\s*([\d.]+x)").unwrap()
+});
+
+static FFMPEG_SIZE_RE: once_cell::sync::Lazy<Regex> = once_cell::sync::Lazy::new(|| {
+    Regex::new(r"L?size=\s*([\d.]+\w+)").unwrap()
+});
+
+fn parse_time_to_seconds(s: &str) -> Option<f64> {
+    let s = s.trim();
+    if s.is_empty() {
+        return None;
+    }
+    if let Ok(sec) = s.parse::<f64>() {
+        return Some(sec);
+    }
+    let parts: Vec<&str> = s.split(':').collect();
+    if parts.len() == 3 {
+        let h: f64 = parts[0].parse().ok()?;
+        let m: f64 = parts[1].parse().ok()?;
+        let sec: f64 = parts[2].parse().ok()?;
+        return Some(h * 3600.0 + m * 60.0 + sec);
+    } else if parts.len() == 2 {
+        let m: f64 = parts[0].parse().ok()?;
+        let sec: f64 = parts[1].parse().ok()?;
+        return Some(m * 60.0 + sec);
+    }
+    None
+}
+
+/// Reads from any `Read` stream, splitting chunks on BOTH `\r` and `\n` without buffering deadlocks.
+fn read_lines_cr_lf<R: Read, F: FnMut(&str)>(mut reader: R, mut on_line: F) {
+    let mut buf = [0u8; 512];
+    let mut line_bytes = Vec::with_capacity(256);
+
+    while let Ok(n) = reader.read(&mut buf) {
+        if n == 0 {
+            break;
+        }
+        for &b in &buf[..n] {
+            if b == b'\r' || b == b'\n' {
+                if !line_bytes.is_empty() {
+                    let line = String::from_utf8_lossy(&line_bytes);
+                    on_line(line.trim());
+                    line_bytes.clear();
+                }
+            } else {
+                line_bytes.push(b);
+            }
+        }
+    }
+
+    if !line_bytes.is_empty() {
+        let line = String::from_utf8_lossy(&line_bytes);
+        on_line(line.trim());
+    }
+}
 
 // Fragment progress: [download] Destination: frag 12/48
 static FRAG_RE: once_cell::sync::Lazy<Regex> = once_cell::sync::Lazy::new(|| {
@@ -209,10 +281,19 @@ pub fn build_download_args(
 
     // Output template
     args.push("-o".to_string());
-    args.push(format!(
-        "{}/%(title).100s [%(id)s].%(ext)s",
-        config.output_dir
-    ));
+    if let Some(ref tmpl) = config.filename_template {
+        args.push(format!("{}/{}", config.output_dir, tmpl));
+    } else if config.include_media_id {
+        args.push(format!(
+            "{}/%(title).100s [%(id)s].%(ext)s",
+            config.output_dir
+        ));
+    } else {
+        args.push(format!(
+            "{}/%(title).100s.%(ext)s",
+            config.output_dir
+        ));
+    }
 
     // Format selection
     match &config.download_type {
@@ -322,12 +403,12 @@ pub fn build_download_args(
 
     // Trim
     if let Some(trim) = &config.trim {
-        if trim.start_time.is_some() || trim.end_time.is_some() {
-            let start = trim.start_time.as_deref().unwrap_or("0");
-            let end = trim.end_time.as_deref().unwrap_or("inf");
+        let start = trim.start_time.as_deref().map(str::trim).filter(|s| !s.is_empty()).unwrap_or("0");
+        let end = trim.end_time.as_deref().map(str::trim).filter(|s| !s.is_empty()).unwrap_or("inf");
+        let is_full = (start == "0" || start == "00:00" || start == "00:00:00") && (end == "inf" || end.is_empty());
+        if !is_full {
             args.push("--download-sections".to_string());
             args.push(format!("*{start}-{end}"));
-            args.push("--force-keyframes-at-cuts".to_string());
         }
     }
 
@@ -371,8 +452,10 @@ pub fn build_download_args(
     if config.aria2c {
         args.push("--downloader".to_string());
         args.push("aria2c".to_string());
+        let x = config.aria2c_max_connections.unwrap_or(16);
+        let k = config.aria2c_min_split_size.unwrap_or(20);
         args.push("--downloader-args".to_string());
-        args.push("aria2c:-x16 -s16 -k1M".to_string());
+        args.push(format!("aria2c:-x{} -s{} -k{}M", x, x, k));
     } else if let Some(n) = config.fragment_concurrency {
         args.push("-N".to_string());
         args.push(n.to_string());
@@ -384,6 +467,44 @@ pub fn build_download_args(
             let item_str: Vec<String> = items.iter().map(|i| i.to_string()).collect();
             args.push("--playlist-items".to_string());
             args.push(item_str.join(","));
+        }
+    }
+
+    // File handling
+    if config.overwrite_existing {
+        args.push("--force-overwrites".to_string());
+    } else {
+        args.push("--no-force-overwrites".to_string());
+    }
+    if config.limit_filename_characters {
+        args.push("--windows-filenames".to_string());
+    }
+    if config.use_part_files {
+        args.push("--part".to_string());
+    } else {
+        args.push("--no-part".to_string());
+    }
+
+    // Post-processing
+    if config.crop_audio_thumbnails {
+        args.push("--ppa".to_string());
+        args.push("ThumbnailsConvertor+FFmpeg_o:-c:v mjpeg -vf crop=\"'if(gt(ih,iw),iw,ih)':'if(gt(iw,ih),ih,iw)'\"".to_string());
+    }
+    if config.remove_source_data {
+        args.push("--parse-metadata".to_string());
+        args.push(":%(meta_comment)s".to_string());
+        args.push("--parse-metadata".to_string());
+        args.push(":%(meta_purl)s".to_string());
+    }
+    if config.ffmpeg_threads > 0 {
+        args.push("--ppa".to_string());
+        args.push(format!("FFmpeg:-threads {}", config.ffmpeg_threads));
+    }
+
+    // Extra custom arguments
+    if let Some(ref extra) = config.extra_download_args {
+        for arg in extra.split_whitespace() {
+            args.push(arg.to_string());
         }
     }
 
@@ -400,6 +521,8 @@ pub fn build_download_args(
 
 pub struct SpawnedDownload {
     pub child: Arc<Mutex<Child>>,
+    pub detected_output_path: Arc<Mutex<Option<String>>>,
+    pub last_error_line: Arc<Mutex<Option<String>>>,
 }
 
 pub fn spawn_download(
@@ -423,39 +546,57 @@ pub fn spawn_download(
         .spawn()?;
 
     let stdout = child.stdout.take().expect("Failed to capture stdout");
+    let stderr = child.stderr.take();
     let child_arc = Arc::new(Mutex::new(child));
-    let _child_clone = child_arc.clone();
-    let job_id_clone = job_id.clone();
+    let detected_path = Arc::new(Mutex::new(None));
+    let detected_path_clone = detected_path.clone();
+    let last_err = Arc::new(Mutex::new(None));
+    let last_err_clone = last_err.clone();
 
-    // Spawn reader thread
+    // Spawn reader thread for stdout (handles both \r and \n)
+    let app_handle_stdout = app_handle.clone();
+    let job_id_stdout = job_id.clone();
     std::thread::spawn(move || {
-        let reader = BufReader::new(stdout);
-        for line in reader.lines().map_while(Result::ok) {
+        read_lines_cr_lf(stdout, |line| {
+            if line.is_empty() {
+                return;
+            }
+
+            // Check for destination/output path
+            if let Some(caps) = DEST_RE.captures(line) {
+                if let Some(m) = caps.get(1) {
+                    let path = m.as_str().trim().trim_matches('"').to_string();
+                    if !path.ends_with(".part") && !path.ends_with(".ytdl") {
+                        *detected_path_clone.lock().unwrap() = Some(path);
+                    }
+                }
+            }
+
             // Parse progress
-            if let Some(caps) = PROGRESS_RE.captures(&line) {
+            if let Some(caps) = PROGRESS_RE.captures(line) {
                 let percent: f64 = caps[1].parse().unwrap_or(0.0);
-                let file_size = caps[2].to_string();
-                let speed = caps[3].to_string();
-                let eta = caps[4].to_string();
+                let file_size = caps.get(2).map(|m| m.as_str().to_string());
+                let speed = caps.get(3).map(|m| m.as_str().to_string());
+                let eta = caps.get(4).map(|m| m.as_str().to_string());
 
                 let event = DownloadProgressEvent {
-                    id: job_id_clone.clone(),
+                    id: job_id_stdout.clone(),
                     percent,
-                    speed: Some(speed),
-                    eta: Some(eta),
-                    file_size: Some(file_size),
+                    speed,
+                    eta,
+                    file_size,
                     fragment_index: None,
                     fragment_count: None,
                 };
-                let _ = app_handle.emit("download:progress", event);
+                let _ = app_handle_stdout.emit("download:progress", event);
             }
 
             // Fragment progress
-            if let Some(caps) = FRAG_RE.captures(&line) {
+            if let Some(caps) = FRAG_RE.captures(line) {
                 let frag_idx: u32 = caps[1].parse().unwrap_or(0);
                 let frag_total: u32 = caps[2].parse().unwrap_or(0);
                 let event = DownloadProgressEvent {
-                    id: job_id_clone.clone(),
+                    id: job_id_stdout.clone(),
                     percent: if frag_total > 0 {
                         (frag_idx as f64 / frag_total as f64) * 100.0
                     } else { 0.0 },
@@ -465,10 +606,90 @@ pub fn spawn_download(
                     fragment_index: Some(frag_idx),
                     fragment_count: Some(frag_total),
                 };
-                let _ = app_handle.emit("download:progress", event);
+                let _ = app_handle_stdout.emit("download:progress", event);
             }
-        }
+        });
     });
+
+    let trim_duration_sec: Option<f64> = if let Some(trim) = &config.trim {
+        let start_sec = trim.start_time.as_deref().and_then(parse_time_to_seconds).unwrap_or(0.0);
+        let end_sec = trim.end_time.as_deref().and_then(parse_time_to_seconds);
+        end_sec.and_then(|e| if e > start_sec { Some(e - start_sec) } else { None })
+    } else {
+        None
+    };
+
+    // Spawn reader thread for stderr to continuously drain pipe and track ffmpeg progress during trimming
+    // Uses read_lines_cr_lf because ffmpeg progress updates are delimited by \r, not \n!
+    if let Some(err_pipe) = stderr {
+        let app_handle_stderr = app_handle.clone();
+        let job_id_stderr = job_id.clone();
+        std::thread::spawn(move || {
+            read_lines_cr_lf(err_pipe, |line| {
+                if line.is_empty() {
+                    return;
+                }
+
+                if line.starts_with("ERROR:") || line.starts_with("error:") {
+                    *last_err_clone.lock().unwrap() = Some(line.to_string());
+                    return;
+                }
+
+                // Check for ffmpeg progress
+                if let Some(t_cap) = FFMPEG_TIME_RE.captures(line) {
+                    if let Some(time_str) = t_cap.get(1).map(|m| m.as_str()) {
+                        if let Some(current_sec) = parse_time_to_seconds(time_str) {
+                            let percent = if let Some(total_dur) = trim_duration_sec {
+                                ((current_sec / total_dur) * 100.0).clamp(0.0, 99.5)
+                            } else {
+                                (current_sec / (current_sec + 20.0) * 100.0).clamp(1.0, 95.0)
+                            };
+
+                            let speed = FFMPEG_SPEED_RE
+                                .captures(line)
+                                .and_then(|c| c.get(1).map(|m| m.as_str().to_string()));
+
+                            let speed_num = speed.as_ref().and_then(|s| {
+                                s.trim_end_matches('x').parse::<f64>().ok()
+                            });
+
+                            let eta = if let (Some(total_dur), Some(spd)) = (trim_duration_sec, speed_num) {
+                                if spd > 0.05 {
+                                    let remaining_secs = (total_dur - current_sec).max(0.0) / spd;
+                                    let mins = (remaining_secs / 60.0).floor() as u64;
+                                    let secs = (remaining_secs % 60.0).round() as u64;
+                                    if mins > 0 {
+                                        Some(format!("{:02}:{:02}", mins, secs))
+                                    } else {
+                                        Some(format!("00:{:02}", secs))
+                                    }
+                                } else {
+                                    None
+                                }
+                            } else {
+                                None
+                            };
+
+                            let file_size = FFMPEG_SIZE_RE
+                                .captures(line)
+                                .and_then(|c| c.get(1).map(|m| m.as_str().to_string()));
+
+                            let event = DownloadProgressEvent {
+                                id: job_id_stderr.clone(),
+                                percent,
+                                speed,
+                                eta,
+                                file_size,
+                                fragment_index: None,
+                                fragment_count: None,
+                            };
+                            let _ = app_handle_stderr.emit("download:progress", event);
+                        }
+                    }
+                }
+            });
+        });
+    }
 
     // Cancel handler
     let cancel_child = child_arc.clone();
@@ -480,5 +701,9 @@ pub fn spawn_download(
         }
     });
 
-    Ok(SpawnedDownload { child: child_arc })
+    Ok(SpawnedDownload {
+        child: child_arc,
+        detected_output_path: detected_path,
+        last_error_line: last_err,
+    })
 }

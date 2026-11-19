@@ -13,6 +13,7 @@ pub mod settings_manager;
 pub mod state;
 pub mod types;
 pub mod ytdlp_manager;
+pub mod torrent_manager;
 pub mod downloader;
 
 
@@ -126,6 +127,64 @@ fn search_history(query: String, state: State<'_, AppState>) -> Result<Vec<Histo
 // ─── Settings Commands ─────────────────────────────────────────────────────────
 
 #[tauri::command]
+fn open_folder(path: String) -> Result<(), AppError> {
+    let p = std::path::Path::new(&path);
+    let target_dir = if p.is_dir() {
+        p.to_path_buf()
+    } else if let Some(parent) = p.parent() {
+        if parent.exists() {
+            parent.to_path_buf()
+        } else {
+            p.to_path_buf()
+        }
+    } else {
+        p.to_path_buf()
+    };
+
+    #[cfg(target_os = "windows")]
+    {
+        if p.is_file() {
+            std::process::Command::new("explorer")
+                .arg(format!("/select,\"{}\"", p.display()))
+                .spawn()
+                .map_err(|e| AppError::Io(e.to_string()))?;
+            return Ok(());
+        }
+        std::process::Command::new("explorer")
+            .arg(&target_dir)
+            .spawn()
+            .map_err(|e| AppError::Io(e.to_string()))?;
+        return Ok(());
+    }
+
+    #[cfg(target_os = "macos")]
+    {
+        if p.is_file() {
+            std::process::Command::new("open")
+                .arg("-R")
+                .arg(p)
+                .spawn()
+                .map_err(|e| AppError::Io(e.to_string()))?;
+            return Ok(());
+        }
+        std::process::Command::new("open")
+            .arg(&target_dir)
+            .spawn()
+            .map_err(|e| AppError::Io(e.to_string()))?;
+        return Ok(());
+    }
+
+    #[cfg(not(any(target_os = "windows", target_os = "macos")))]
+    {
+        std::process::Command::new("xdg-open")
+            .arg(&target_dir)
+            .spawn()
+            .map_err(|e| AppError::Io(e.to_string()))?;
+        Ok(())
+    }
+}
+
+#[tauri::command]
 fn get_settings(state: State<'_, AppState>) -> AppSettings {
     state.settings.read().unwrap().clone()
 }
@@ -153,27 +212,41 @@ fn check_binary_versions(state: State<'_, AppState>, app: AppHandle) -> BinaryVe
         s.ffmpeg_path.as_deref(),
         s.ffprobe_path.as_deref(),
         s.whisper_path.as_deref(),
+        s.aria2c_path.as_deref(),
         Some(&local_dir),
     )
 }
 
 #[tauri::command]
 async fn update_ytdlp(state: State<'_, AppState>, app: AppHandle) -> Result<(), AppError> {
-    let ytdlp_path = {
+    let custom_ytdlp_path = {
         let s = state.settings.read().unwrap();
         s.ytdlp_path.clone()
     };
-    let local_dir = crate::downloader::get_binaries_dir(&app);
-    let binary = binary_manager::get_ytdlp_path(ytdlp_path.as_deref(), Some(&local_dir))
-        .ok_or_else(|| AppError::BinaryNotFound("yt-dlp".to_string()))?;
-    tokio::task::spawn_blocking(move || {
-        std::process::Command::new(&binary)
-            .arg("-U")
-            .output()
-            .map_err(|e| AppError::Io(e.to_string()))
-    })
-    .await
-    .map_err(|e| AppError::Unknown(e.to_string()))??;
+
+    if let Some(ref custom_path) = custom_ytdlp_path {
+        if !custom_path.trim().is_empty() {
+            let local_dir = crate::downloader::get_binaries_dir(&app);
+            if let Some(binary) = binary_manager::get_ytdlp_path(Some(custom_path), Some(&local_dir)) {
+                let res = tokio::task::spawn_blocking(move || {
+                    std::process::Command::new(&binary)
+                        .arg("-U")
+                        .output()
+                        .map_err(|e| AppError::Io(e.to_string()))
+                })
+                .await
+                .map_err(|e| AppError::Unknown(e.to_string()))?;
+                if let Ok(out) = res {
+                    if out.status.success() {
+                        return Ok(());
+                    }
+                }
+            }
+        }
+    }
+
+    // Download the latest official yt-dlp release directly into Alluvium's managed binaries folder
+    downloader::download_ytdlp(app).await?;
     Ok(())
 }
 
@@ -209,13 +282,16 @@ pub fn run() {
             // Settings
             get_settings,
             save_settings,
+            open_folder,
             // Binaries
             check_binary_versions,
             update_ytdlp,
+            downloader::check_binary_updates,
             downloader::download_ytdlp,
             downloader::download_whisper_cpp,
             downloader::download_ffmpeg,
             downloader::download_whisper_model,
+            downloader::download_aria2c,
             
             // Subtitles
             subtitle_generator::generate_local_subtitles,

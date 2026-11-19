@@ -62,6 +62,30 @@ pub struct DownloadConfig {
     pub aria2c: bool,
     pub fragment_concurrency: Option<u32>,
     pub playlist_items: Option<Vec<u32>>,
+
+    // Global settings passed through to download
+    #[serde(default = "default_true")]
+    pub overwrite_existing: bool,
+    #[serde(default)]
+    pub limit_filename_characters: bool,
+    #[serde(default = "default_true")]
+    pub include_media_id: bool,
+    #[serde(default)]
+    pub filename_template: Option<String>,
+    #[serde(default = "default_true")]
+    pub use_part_files: bool,
+    #[serde(default)]
+    pub crop_audio_thumbnails: bool,
+    #[serde(default)]
+    pub remove_source_data: bool,
+    #[serde(default)]
+    pub ffmpeg_threads: u32,
+    #[serde(default)]
+    pub aria2c_max_connections: Option<u32>,
+    #[serde(default)]
+    pub aria2c_min_split_size: Option<u32>,
+    #[serde(default)]
+    pub extra_download_args: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -70,6 +94,7 @@ pub enum DownloadType {
     Video,
     Audio,
     Playlist,
+    Torrent,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -288,6 +313,8 @@ pub struct AppSettings {
     pub ffmpeg_path: Option<String>,
     pub ffprobe_path: Option<String>,
     pub whisper_path: Option<String>,
+    #[serde(default)]
+    pub aria2c_path: Option<String>,
 
     pub proxy: Option<String>,
     pub speed_limit: Option<String>,
@@ -300,6 +327,62 @@ pub struct AppSettings {
     pub accent_color: String,
     #[serde(default = "default_metadata_config")]
     pub default_metadata: MetadataConfig,
+
+    // System
+    #[serde(default)]
+    pub prevent_suspend: bool,
+    #[serde(default = "default_history_retention")]
+    pub history_retention: HistoryRetention,
+    #[serde(default)]
+    pub receive_preview_updates: bool,
+
+    // File Handling
+    #[serde(default = "default_true")]
+    pub overwrite_existing: bool,
+    #[serde(default)]
+    pub limit_filename_characters: bool,
+    #[serde(default = "default_true")]
+    pub include_media_id: bool,
+    #[serde(default = "default_true")]
+    pub use_part_files: bool,
+
+    // Default Download Preferences
+    #[serde(default)]
+    pub include_auto_generated_subs: bool,
+    #[serde(default)]
+    pub include_super_resolution: bool,
+    #[serde(default)]
+    pub preferred_video_codec: Option<String>,
+    #[serde(default)]
+    pub preferred_audio_codec: Option<String>,
+    #[serde(default)]
+    pub preferred_subtitle_format: Option<String>,
+    #[serde(default)]
+    pub preferred_frame_rate: Option<String>,
+
+    // Downloader / aria2c
+    #[serde(default)]
+    pub use_aria2c: bool,
+    #[serde(default = "default_aria2c_connections")]
+    pub aria2c_max_connections: u32,
+    #[serde(default = "default_aria2c_split_size")]
+    pub aria2c_min_split_size: u32,
+
+    // Converter / Post-processing
+    #[serde(default)]
+    pub crop_audio_thumbnails: bool,
+    #[serde(default)]
+    pub remove_source_data: bool,
+    #[serde(default = "default_true")]
+    pub embed_subtitles_default: bool,
+    #[serde(default)]
+    pub ffmpeg_threads: u32,
+
+    // Advanced yt-dlp arguments
+    #[serde(default)]
+    pub ytdlp_discovery_args: Option<String>,
+    #[serde(default)]
+    pub ytdlp_download_args: Option<String>,
 }
 
 fn default_accent_color() -> String { "turquoise".into() }
@@ -314,6 +397,26 @@ fn default_metadata_config() -> MetadataConfig {
         export_info_json: false,
         split_chapters: false,
     }
+}
+
+fn default_true() -> bool { true }
+
+fn default_history_retention() -> HistoryRetention { HistoryRetention::OneWeek }
+
+fn default_aria2c_connections() -> u32 { 16 }
+
+fn default_aria2c_split_size() -> u32 { 20 }
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub enum HistoryRetention {
+    OneDay,
+    OneWeek,
+    OneMonth,
+    ThreeMonths,
+    SixMonths,
+    OneYear,
+    Forever,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -351,7 +454,19 @@ pub struct BinaryVersions {
     pub ffmpeg: Option<String>,
     pub ffprobe: Option<String>,
     pub whisper: Option<String>,
+    pub aria2c: Option<String>,
+}
 
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BinaryUpdateInfo {
+    pub id: String,
+    pub name: String,
+    pub current_version: Option<String>,
+    pub latest_version: Option<String>,
+    pub update_available: bool,
+    pub is_missing: bool,
+    pub is_required: bool,
 }
 
 // ─── Progress Events ───────────────────────────────────────────────────────────

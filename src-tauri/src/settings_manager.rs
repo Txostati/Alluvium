@@ -27,6 +27,7 @@ impl Default for AppSettings {
             ffmpeg_path: None,
             ffprobe_path: None,
             whisper_path: None,
+            aria2c_path: None,
             proxy: None,
             speed_limit: None,
             sponsor_block_default: None,
@@ -44,6 +45,40 @@ impl Default for AppSettings {
                 export_info_json: false,
                 split_chapters: false,
             },
+
+            // System
+            prevent_suspend: false,
+            history_retention: crate::types::HistoryRetention::OneWeek,
+            receive_preview_updates: false,
+
+            // File Handling
+            overwrite_existing: true,
+            limit_filename_characters: false,
+            include_media_id: true,
+            use_part_files: true,
+
+            // Default Download Preferences
+            include_auto_generated_subs: false,
+            include_super_resolution: false,
+            preferred_video_codec: None,
+            preferred_audio_codec: None,
+            preferred_subtitle_format: None,
+            preferred_frame_rate: None,
+
+            // Downloader / aria2c
+            use_aria2c: false,
+            aria2c_max_connections: 16,
+            aria2c_min_split_size: 20,
+
+            // Converter / Post-processing
+            crop_audio_thumbnails: false,
+            remove_source_data: false,
+            embed_subtitles_default: true,
+            ffmpeg_threads: 0,
+
+            // Advanced
+            ytdlp_discovery_args: None,
+            ytdlp_download_args: None,
         }
     }
 }
