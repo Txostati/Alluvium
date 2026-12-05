@@ -313,6 +313,12 @@
       "theme_light": "Light",
       "theme_system": "System",
       "accent_color": "Accent Color",
+      "nav_layout": "Navigation Layout",
+      "nav_layout_hint": "Choose between top horizontal tabs or a vertical left sidebar",
+      "nav_horizontal": "Top Bar (Horizontal)",
+      "nav_vertical": "Left Sidebar (Vertical)",
+      "switch_to_horizontal": "Switch to top tabs",
+      "switch_to_vertical": "Switch to left sidebar",
       "language": "Language",
       "filename_template": "Filename Template",
       "filename_hint": "yt-dlp output template",
@@ -445,5 +451,16 @@
     "setup_complete": "Core components installed and ready!",
     "update_success": "Updated to the latest version!",
     "updated_single": "{{name}} is ready!"
+  },
+  "categories": {
+    "all": "All",
+    "video": "Video",
+    "audio": "Audio",
+    "torrent": "Torrent",
+    "filter_queue": "Filter queue by category",
+    "filter_history": "Filter history by category",
+    "empty_category": "No {{category}} items in queue",
+    "empty_history": "No {{category}} items in history",
+    "show_all": "Show All"
   }
 }

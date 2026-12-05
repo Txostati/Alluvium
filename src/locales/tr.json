@@ -313,6 +313,12 @@
       "theme_light": "Açık",
       "theme_system": "Sistem",
       "accent_color": "Vurgu Rengi",
+      "nav_layout": "Gezinme Düzeni",
+      "nav_layout_hint": "Üst yatay sekmeler veya dikey sol kenar çubuğu arasında seçim yapın",
+      "nav_horizontal": "Üst Çubuk (Yatay)",
+      "nav_vertical": "Sol Kenar Çubuğu (Dikey)",
+      "switch_to_horizontal": "Üst sekmelere geç",
+      "switch_to_vertical": "Sol kenar çubuğuna geç",
       "language": "Dil",
       "filename_template": "Dosya Adı Şablonu",
       "filename_hint": "yt-dlp çıktı şablonu",
@@ -445,5 +451,16 @@
     "setup_complete": "Temel bileşenler kuruldu ve hazır!",
     "update_success": "En son sürüme güncellendi!",
     "updated_single": "{{name}} hazır!"
+  },
+  "categories": {
+    "all": "Tümü",
+    "video": "Video",
+    "audio": "Ses",
+    "torrent": "Torrent",
+    "filter_queue": "Kuyruğu kategoriye göre filtrele",
+    "filter_history": "Geçmişi kategoriye göre filtrele",
+    "empty_category": "Kuyrukta {{category}} öğesi yok",
+    "empty_history": "Geçmişte {{category}} öğesi yok",
+    "show_all": "Tümünü Göster"
   }
 }
