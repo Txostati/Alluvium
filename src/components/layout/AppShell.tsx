@@ -5,6 +5,8 @@ import { QueuePage } from "@/pages/QueuePage";
 import { HistoryPage } from "@/pages/HistoryPage";
 import { SettingsPage } from "@/pages/SettingsPage";
 import { SubtitleGeneratorPage } from "@/pages/SubtitleGeneratorPage";
+import { useSettingsStore } from "@/store/useSettingsStore";
+import { cn } from "@/lib/utils";
 
 interface Props {
   view: View;
@@ -12,24 +14,34 @@ interface Props {
 }
 
 export function AppShell({ view, setView }: Props) {
+  const navLayout = useSettingsStore((s) => s.settings?.navLayout ?? "horizontal");
+  const isVertical = navLayout === "vertical";
+
   return (
     <div className="flex flex-col h-screen bg-background select-none overflow-hidden">
       <TitleBar />
-      <Sidebar view={view} setView={setView} />
-      <main className="flex-1 overflow-hidden bg-background relative">
-        <div className={view === "queue" ? "h-full animate-fade-in" : "hidden"}>
-          <QueuePage />
-        </div>
-        <div className={view === "history" ? "h-full animate-fade-in" : "hidden"}>
-          <HistoryPage />
-        </div>
-        <div className={view === "subtitle-generator" ? "h-full animate-fade-in" : "hidden"}>
-          <SubtitleGeneratorPage />
-        </div>
-        <div className={view === "settings" ? "h-full animate-fade-in" : "hidden"}>
-          <SettingsPage />
-        </div>
-      </main>
+      <div
+        className={cn(
+          "flex flex-1 min-h-0 overflow-hidden",
+          isVertical ? "flex-row" : "flex-col"
+        )}
+      >
+        <Sidebar view={view} setView={setView} layout={navLayout} />
+        <main className="flex-1 min-w-0 min-h-0 overflow-hidden bg-background relative">
+          <div className={view === "queue" ? "h-full animate-fade-in" : "hidden"}>
+            <QueuePage />
+          </div>
+          <div className={view === "history" ? "h-full animate-fade-in" : "hidden"}>
+            <HistoryPage />
+          </div>
+          <div className={view === "subtitle-generator" ? "h-full animate-fade-in" : "hidden"}>
+            <SubtitleGeneratorPage />
+          </div>
+          <div className={view === "settings" ? "h-full animate-fade-in" : "hidden"}>
+            <SettingsPage />
+          </div>
+        </main>
+      </div>
     </div>
   );
 }

@@ -97,7 +97,7 @@ export function SubtitleGeneratorPage() {
 
   return (
     <div className="flex flex-col h-full bg-background">
-      <div className="flex items-center gap-3 px-6 h-16 shrink-0 border-b border-border">
+      <div className="flex items-center gap-3 px-6 h-14 shrink-0">
         <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
           <MessageSquare className="w-4 h-4 text-primary" />
         </div>

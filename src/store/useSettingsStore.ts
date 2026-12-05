@@ -19,6 +19,7 @@ const DEFAULT_SETTINGS: AppSettings = {
   writeFilenameTemplate: "%(title)s.%(ext)s",
   rateLimitRequests: false,
   accentColor: "blue",
+  navLayout: "horizontal",
   defaultMetadata: {
     embedMetadata: true,
     embedChapters: true,

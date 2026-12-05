@@ -66,7 +66,7 @@ export function SettingsPage() {
   return (
     <div className="flex flex-col h-full bg-background">
       {/* Header */}
-      <div className="flex items-center justify-between px-6 h-16 shrink-0 border-b border-border">
+      <div className="flex items-center justify-between px-6 h-14 shrink-0">
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
             <Settings className="w-4 h-4 text-primary" />
@@ -74,40 +74,52 @@ export function SettingsPage() {
           <h1 className="text-lg font-semibold text-foreground">{t("settings.title")}</h1>
         </div>
         <button
+          type="button"
           onClick={handleSave}
-          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-medium transition-all shadow-sm"
+          className="flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-medium transition-all shadow-sm"
         >
-          {saved ? <CheckCircle className="w-4 h-4" /> : <Save className="w-4 h-4" />}
+          {saved ? <CheckCircle className="w-3.5 h-3.5" /> : <Save className="w-3.5 h-3.5" />}
           {saved ? t("settings.saved") : t("common.save")}
         </button>
       </div>
 
-      <div className="flex flex-1 overflow-hidden">
-        {/* Sidebar */}
-        <div className="w-52 shrink-0 border-r border-border p-3 space-y-1">
-          {tabs.map(({ id, label, icon: Icon }) => (
+      {/* Horizontal Settings Sub-Tabs (eliminates double-sidebar squeeze) */}
+      <div
+        role="tablist"
+        aria-label={t("settings.title")}
+        className="flex items-center gap-1 px-6 pb-2 pt-0.5 shrink-0 flex-nowrap overflow-x-auto no-scrollbar"
+      >
+        {tabs.map(({ id, label, icon: Icon }) => {
+          const isSelected = tab === id;
+          return (
             <button
               key={id}
-              onClick={() => setTab(id)}
+              type="button"
+              role="tab"
+              aria-selected={isSelected}
+              onClick={(e) => {
+                setTab(id);
+                e.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" });
+              }}
               className={cn(
-                "w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-200 select-none",
-                tab === id
-                  ? "bg-primary text-primary-foreground shadow-sm"
-                  : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
+                "filter-tab shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors select-none",
+                "text-muted-foreground hover:text-foreground hover:bg-muted/50",
+                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               )}
             >
-              <Icon className={cn("w-4 h-4 shrink-0")} />
-              <span className="truncate">{label}</span>
+              <Icon aria-hidden="true" className={cn("w-3.5 h-3.5 shrink-0", isSelected ? "text-primary" : "text-muted-foreground")} />
+              <span>{label}</span>
             </button>
-          ))}
-        </div>
+          );
+        })}
+      </div>
 
-        {/* Content Area */}
-        <div className="flex-1 overflow-y-auto px-6 py-6 bg-background">
-          <div className="max-w-3xl w-full grid">
-            
+      {/* Full-Width Content Area */}
+      <div className="flex-1 overflow-y-auto px-6 py-4 bg-background">
+        <div className="max-w-3xl w-full mx-auto">
+
             {/* ═══ GENERAL TAB ═══ */}
-            <div className={cn("col-start-1 row-start-1 space-y-8 transition-opacity duration-200", tab === "general" ? "opacity-100 z-10" : "opacity-0 z-0 pointer-events-none")}>
+            <div className={cn("space-y-6", tab === "general" ? "block animate-fade-in" : "hidden")}>
               <Section title={t("settings.tabs.general")}>
                 <SettingRow label={t("settings.general.output_dir")} hint={t("settings.general.output_dir_hint")}>
                   <div className="flex gap-2 max-w-[280px] w-full">
@@ -179,6 +191,20 @@ export function SettingsPage() {
                     ]}
                   />
                 </SettingRow>
+                <SettingRow
+                  label={t("settings.general.nav_layout", "Navigation Layout")}
+                  hint={t("settings.general.nav_layout_hint", "Choose between top horizontal tabs or a vertical left sidebar")}
+                >
+                  <Select
+                    value={settings.navLayout || "horizontal"}
+                    onChange={(val) => patch({ navLayout: val as "horizontal" | "vertical" })}
+                    className="w-56"
+                    options={[
+                      { value: "horizontal", label: t("settings.general.nav_horizontal", "Top Bar (Horizontal)") },
+                      { value: "vertical", label: t("settings.general.nav_vertical", "Left Sidebar (Vertical)") }
+                    ]}
+                  />
+                </SettingRow>
                 <SettingRow label={t("settings.general.prevent_suspend")} hint={t("settings.general.prevent_suspend_hint")}>
                   <Toggle checked={settings.preventSuspend ?? false} onChange={(checked) => patch({ preventSuspend: checked })} />
                 </SettingRow>
@@ -216,7 +242,7 @@ export function SettingsPage() {
             </div>
 
             {/* ═══ DOWNLOADS TAB ═══ */}
-            <div className={cn("col-start-1 row-start-1 space-y-8 transition-opacity duration-200", tab === "downloads" ? "opacity-100 z-10" : "opacity-0 z-0 pointer-events-none")}>
+            <div className={cn("space-y-6", tab === "downloads" ? "block animate-fade-in" : "hidden")}>
               <Section title={t("settings.downloads.file_handling")}>
                 <SettingRow label={t("settings.downloads.overwrite_existing")}>
                   <Toggle checked={settings.overwriteExisting ?? true} onChange={(checked) => patch({ overwriteExisting: checked })} />
@@ -284,7 +310,7 @@ export function SettingsPage() {
             </div>
 
             {/* ═══ CONNECTION TAB ═══ */}
-            <div className={cn("col-start-1 row-start-1 space-y-8 transition-opacity duration-200", tab === "connection" ? "opacity-100 z-10" : "opacity-0 z-0 pointer-events-none")}>
+            <div className={cn("space-y-6", tab === "connection" ? "block animate-fade-in" : "hidden")}>
               <Section title={t("settings.connection.description")}>
                 <SettingRow label={t("settings.network.proxy")} hint={t("settings.network.proxy_placeholder")}>
                   <input value={settings.proxy ?? ""} onChange={(e) => patch({ proxy: e.target.value || undefined })} placeholder="http://host:port" className="field-input max-w-[280px] w-full" />
@@ -351,7 +377,7 @@ export function SettingsPage() {
             </div>
 
             {/* ═══ CONVERTER TAB ═══ */}
-            <div className={cn("col-start-1 row-start-1 space-y-8 transition-opacity duration-200", tab === "converter" ? "opacity-100 z-10" : "opacity-0 z-0 pointer-events-none")}>
+            <div className={cn("space-y-6", tab === "converter" ? "block animate-fade-in" : "hidden")}>
               <Section title={t("settings.converter.description")}>
                 <SettingRow label={t("download.metadata.embed_metadata")}>
                   <Toggle checked={settings.defaultMetadata?.embedMetadata ?? true} onChange={(checked) => patch({ defaultMetadata: { ...settings.defaultMetadata, embedMetadata: checked } })} />
@@ -384,7 +410,7 @@ export function SettingsPage() {
             </div>
 
             {/* ═══ SPONSORBLOCK TAB ═══ */}
-            <div className={cn("col-start-1 row-start-1 space-y-8 transition-opacity duration-200", tab === "sponsorblock" ? "opacity-100 z-10" : "opacity-0 z-0 pointer-events-none")}>
+            <div className={cn("space-y-6", tab === "sponsorblock" ? "block animate-fade-in" : "hidden")}>
               <Section title={t("settings.sponsorblock.description")}>
                 <div className="space-y-3">
                   {["sponsor","intro","outro","selfpromo","interaction","music_offtopic","preview","filler"].map((category) => {
@@ -418,7 +444,7 @@ export function SettingsPage() {
             </div>
 
             {/* ═══ BINARIES TAB ═══ */}
-            <div className={cn("col-start-1 row-start-1 space-y-8 transition-opacity duration-200", tab === "binaries" ? "opacity-100 z-10" : "opacity-0 z-0 pointer-events-none")}>
+            <div className={cn("space-y-6", tab === "binaries" ? "block animate-fade-in" : "hidden")}>
               <Section title={t("settings.tabs.binaries")}>
                 <div className="p-4 mb-2 bg-primary/5 border-b border-border/50 text-sm text-foreground/80 leading-relaxed">
                   Alluvium <strong>automatically downloads and manages</strong> all required components (yt-dlp, FFmpeg, Whisper, aria2c) out of the box.
@@ -512,7 +538,6 @@ export function SettingsPage() {
               </Section>
             </div>
 
-          </div>
         </div>
       </div>
     </div>
@@ -521,8 +546,8 @@ export function SettingsPage() {
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="mb-10">
-      <h2 className="text-sm font-semibold text-primary mb-4 uppercase tracking-wider">{title}</h2>
+    <section className="mb-6">
+      <h2 className="text-xs font-semibold text-primary mb-3 uppercase tracking-wider">{title}</h2>
       <div className="bg-card border border-border rounded-xl shadow-sm">{children}</div>
     </section>
   );
@@ -530,10 +555,10 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 function SettingRow({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (
-    <div className="flex items-center justify-between p-4 border-b border-border last:border-0 hover:bg-muted/10 transition-colors first:rounded-t-xl last:rounded-b-xl">
-      <div className="flex flex-col gap-1 pr-6 flex-1">
+    <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 p-3.5 border-b border-border/50 last:border-0 hover:bg-muted/10 transition-colors first:rounded-t-xl last:rounded-b-xl">
+      <div className="flex flex-col gap-0.5 min-w-0 flex-1">
         <label className="text-sm font-medium text-foreground">{label}</label>
-        {hint && <p className="text-[12px] text-muted-foreground">{hint}</p>}
+        {hint && <p className="text-[12px] text-muted-foreground leading-snug">{hint}</p>}
       </div>
       <div className="shrink-0 flex items-center justify-end">{children}</div>
     </div>

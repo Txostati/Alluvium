@@ -194,6 +194,7 @@ export interface AppSettings {
   writeFilenameTemplate: string;
   rateLimitRequests: boolean;
   accentColor: string;
+  navLayout?: "horizontal" | "vertical";
   defaultMetadata: MetadataConfig;
 
   // System

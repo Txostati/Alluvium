@@ -14,9 +14,24 @@ import {
   cancelJob,
 } from "@/lib/tauri";
 
+export type DownloadCategory = "all" | "video" | "audio" | "torrent";
+
+export interface CategoryCountMap {
+  all: number;
+  video: number;
+  audio: number;
+  torrent: number;
+}
+
 interface QueueStore {
   jobs: Record<string, DownloadJob>;
   initialized: boolean;
+  categoryFilter: DownloadCategory;
+  setCategoryFilter: (category: DownloadCategory) => void;
+  historyCategoryFilter: DownloadCategory;
+  setHistoryCategoryFilter: (category: DownloadCategory) => void;
+  historyCategoryCounts: CategoryCountMap;
+  setHistoryCategoryCounts: (counts: CategoryCountMap) => void;
   initListeners: () => Promise<() => void>;
   syncFromBackend: () => Promise<void>;
   updateProgress: (event: DownloadProgressEvent) => void;
@@ -25,6 +40,7 @@ interface QueueStore {
   addJob: (job: DownloadJob) => void;
   cancelJobAction: (id: string) => Promise<void>;
   removeJob: (id: string) => void;
+  clearCompletedJobs: () => void;
   activeCount: () => number;
 }
 
@@ -32,6 +48,13 @@ export const useQueueStore = create<QueueStore>()(
   subscribeWithSelector((set, get) => ({
     jobs: {},
     initialized: false,
+    categoryFilter: "all",
+    historyCategoryFilter: "all",
+    historyCategoryCounts: { all: 0, video: 0, audio: 0, torrent: 0 },
+
+    setCategoryFilter: (categoryFilter) => set({ categoryFilter }),
+    setHistoryCategoryFilter: (historyCategoryFilter) => set({ historyCategoryFilter }),
+    setHistoryCategoryCounts: (historyCategoryCounts) => set({ historyCategoryCounts }),
 
     initListeners: async () => {
       const unlisteners = await Promise.all([
@@ -138,6 +161,17 @@ export const useQueueStore = create<QueueStore>()(
       set((state) => {
         const { [id]: _, ...rest } = state.jobs;
         return { jobs: rest };
+      }),
+
+    clearCompletedJobs: () =>
+      set((state) => {
+        const remaining: Record<string, DownloadJob> = {};
+        for (const [id, job] of Object.entries(state.jobs)) {
+          if (!["complete", "failed", "cancelled"].includes(job.status)) {
+            remaining[id] = job;
+          }
+        }
+        return { jobs: remaining };
       }),
 
     activeCount: () => {

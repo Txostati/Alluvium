@@ -59,6 +59,14 @@ export const saveSettings = (settings: AppSettings) =>
 export const openFolder = (path: string) =>
   invoke<void>("open_folder", { path });
 
+export interface PlatformInfo {
+  os: "windows" | "macos" | "linux" | string;
+  desktop?: string | null;
+}
+
+export const getPlatformInfo = () =>
+  invoke<PlatformInfo>("get_platform_info");
+
 // ─── Binaries ──────────────────────────────────────────────────────────────────
 export const checkBinaryVersions = () =>
   invoke<BinaryVersions>("check_binary_versions");
