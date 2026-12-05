@@ -267,6 +267,29 @@ async fn update_ytdlp(state: State<'_, AppState>, app: AppHandle) -> Result<(), 
 }
 
 
+// ─── Platform Info ─────────────────────────────────────────────────────────────
+
+#[derive(serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+struct PlatformInfo {
+    os: String,
+    desktop: Option<String>,
+}
+
+#[tauri::command]
+fn get_platform_info() -> PlatformInfo {
+    let os = std::env::consts::OS.to_string();
+    let desktop = if os == "linux" {
+        std::env::var("XDG_CURRENT_DESKTOP")
+            .or_else(|_| std::env::var("DESKTOP_SESSION"))
+            .ok()
+            .map(|s| s.to_lowercase())
+    } else {
+        None
+    };
+    PlatformInfo { os, desktop }
+}
+
 // ─── App Builder ───────────────────────────────────────────────────────────────
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -304,6 +327,7 @@ pub fn run() {
             get_settings,
             save_settings,
             open_folder,
+            get_platform_info,
             // Binaries
             check_binary_versions,
             update_ytdlp,

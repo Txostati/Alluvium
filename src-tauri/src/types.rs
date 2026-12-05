@@ -325,6 +325,8 @@ pub struct AppSettings {
     pub rate_limit_requests: bool,
     #[serde(default = "default_accent_color")]
     pub accent_color: String,
+    #[serde(default = "default_nav_layout")]
+    pub nav_layout: String,
     #[serde(default = "default_metadata_config")]
     pub default_metadata: MetadataConfig,
 
@@ -386,6 +388,8 @@ pub struct AppSettings {
 }
 
 fn default_accent_color() -> String { "blue".into() }
+
+fn default_nav_layout() -> String { "horizontal".into() }
 
 fn default_metadata_config() -> MetadataConfig {
     MetadataConfig {

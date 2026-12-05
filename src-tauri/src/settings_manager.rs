@@ -41,6 +41,7 @@ impl Default for AppSettings {
             write_filename_template: "%(title)s.%(ext)s".to_string(),
             rate_limit_requests: false,
             accent_color: "blue".into(),
+            nav_layout: "horizontal".to_string(),
             default_metadata: crate::types::MetadataConfig {
                 embed_metadata: true,
                 embed_chapters: true,
