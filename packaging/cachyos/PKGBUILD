@@ -2,9 +2,9 @@
 pkgname=alluvium
 pkgver=0.1.0
 pkgrel=2
-pkgdesc="Alluvium — Next-Gen Media Downloader & AI Processing Suite"
+pkgdesc="Download Everything in One App"
 arch=('x86_64')
-url="https://github.com/alluvium/alluvium"
+url="https://github.com/CanerTos/Alluvium"
 license=('MIT')
 depends=('webkit2gtk-4.1' 'gtk3' 'libsoup3' 'hicolor-icon-theme')
 optdepends=(
@@ -30,17 +30,6 @@ package() {
   install -Dm644 "${repo_root}/src-tauri/icons/icon.png" "${pkgdir}/usr/share/icons/hicolor/512x512/apps/alluvium.png"
   install -Dm644 "${repo_root}/src-tauri/icons/128x128.png" "${pkgdir}/usr/share/pixmaps/alluvium.png"
 
-  # Install desktop entry (and Wayland app_id alias)
-  install -dm755 "${pkgdir}/usr/share/applications"
-  cat > "${pkgdir}/usr/share/applications/alluvium.desktop" <<EOF
-[Desktop Entry]
-Name=Alluvium
-Comment=Next-Gen Media Downloader & AI Processing Suite
-Exec=/usr/bin/alluvium
-Icon=alluvium
-Terminal=false
-Type=Application
-Categories=Utility;Network;AudioVideo;
-StartupWMClass=alluvium
-EOF
+  # Install desktop entry directly from repo root alluvium.desktop
+  install -Dm644 "${repo_root}/alluvium.desktop" "${pkgdir}/usr/share/applications/alluvium.desktop"
 }

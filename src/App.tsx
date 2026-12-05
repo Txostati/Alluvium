@@ -16,37 +16,57 @@ export default function App() {
   const { load: loadSettings, settings } = useSettingsStore();
 
   useEffect(() => {
+    let disposed = false;
     let cleanup: (() => void) | undefined;
+    let resizeTimer: number | undefined;
+
     const init = async () => {
       await loadSettings();
-      cleanup = await initListeners();
+      if (disposed) return;
+
+      const unlistenQueue = await initListeners();
+      if (disposed) {
+        unlistenQueue();
+        return;
+      }
 
       const appWindow = getCurrentWindow();
-      
+
       const checkMaximized = async () => {
         try {
           const maximized = await appWindow.isMaximized();
-          document.getElementById("root")?.classList.toggle("maximized", maximized);
+          if (!disposed) {
+            document.getElementById("root")?.classList.toggle("maximized", maximized);
+          }
         } catch (e) {
           console.error("Failed to check maximized state", e);
         }
       };
 
-      const unlistenResize = await appWindow.onResized(checkMaximized);
-      window.addEventListener('resize', checkMaximized);
-      
+      const debouncedCheck = () => {
+        if (resizeTimer !== undefined) window.clearTimeout(resizeTimer);
+        resizeTimer = window.setTimeout(checkMaximized, 120);
+      };
+
+      const unlistenResize = await appWindow.onResized(debouncedCheck);
+      if (disposed) {
+        unlistenQueue();
+        unlistenResize();
+        return;
+      }
+
       await checkMaximized();
 
-      const oldCleanup = cleanup;
       cleanup = () => {
-        oldCleanup?.();
+        unlistenQueue();
         unlistenResize();
-        window.removeEventListener('resize', checkMaximized);
       };
     };
     init();
 
     return () => {
+      disposed = true;
+      if (resizeTimer !== undefined) window.clearTimeout(resizeTimer);
       cleanup?.();
     };
   }, []);

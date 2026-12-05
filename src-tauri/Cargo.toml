@@ -1,7 +1,7 @@
 [package]
 name = "alluvium"
 version = "0.1.0"
-description = "Alluvium — Next-Gen Media Downloader & AI Processing Suite"
+description = "Download Everything in One App"
 authors = ["Alluvium Contributors"]
 edition = "2021"
 

@@ -13,31 +13,53 @@ function detectInitialPlatform(): PlatformInfo {
 }
 
 export function TitleBar() {
-  const appWindow = getCurrentWindow();
   const { t } = useTranslation();
   const [platform, setPlatform] = useState<PlatformInfo>(detectInitialPlatform);
   const [isMaximized, setIsMaximized] = useState(false);
 
   useEffect(() => {
+    let disposed = false;
+    let unlisten: (() => void) | undefined;
+    let resizeTimer: number | undefined;
+
     getPlatformInfo()
-      .then((info) => setPlatform(info))
+      .then((info) => {
+        if (!disposed) setPlatform(info);
+      })
       .catch(() => { /* keep UA fallback */ });
 
-    let unlisten: (() => void) | undefined;
+    const appWindow = getCurrentWindow();
     const syncMax = async () => {
       try {
-        setIsMaximized(await appWindow.isMaximized());
+        const maximized = await appWindow.isMaximized();
+        if (!disposed) setIsMaximized(maximized);
       } catch { /* ignore */ }
     };
+
+    const debouncedSyncMax = () => {
+      if (resizeTimer !== undefined) window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(syncMax, 120);
+    };
+
     syncMax();
-    appWindow.onResized(syncMax).then((fn) => {
-      unlisten = fn;
+    appWindow.onResized(debouncedSyncMax).then((fn) => {
+      if (disposed) {
+        fn();
+      } else {
+        unlisten = fn;
+      }
     });
 
     return () => {
+      disposed = true;
+      if (resizeTimer !== undefined) window.clearTimeout(resizeTimer);
       unlisten?.();
     };
-  }, [appWindow]);
+  }, []);
+
+  const handleMinimize = () => getCurrentWindow().minimize();
+  const handleToggleMaximize = () => getCurrentWindow().toggleMaximize();
+  const handleClose = () => getCurrentWindow().close();
 
   const isMac = platform.os === "macos";
   const isWindows = platform.os === "windows";
@@ -71,7 +93,7 @@ export function TitleBar() {
     return (
       <div
         data-tauri-drag-region
-        onDoubleClick={() => appWindow.toggleMaximize()}
+        onDoubleClick={handleToggleMaximize}
         className="relative flex items-center justify-between h-10 px-3.5 bg-background shrink-0"
       >
         <div
@@ -80,7 +102,7 @@ export function TitleBar() {
         >
           <button
             type="button"
-            onClick={() => appWindow.close()}
+            onClick={handleClose}
             title={t("titlebar.close")}
             aria-label={t("titlebar.close")}
             className="w-3 h-3 rounded-full bg-[#FF5F57] border border-black/15 flex items-center justify-center text-black/70 transition-transform active:scale-90"
@@ -89,7 +111,7 @@ export function TitleBar() {
           </button>
           <button
             type="button"
-            onClick={() => appWindow.minimize()}
+            onClick={handleMinimize}
             title={t("titlebar.minimize")}
             aria-label={t("titlebar.minimize")}
             className="w-3 h-3 rounded-full bg-[#FEBC2E] border border-black/15 flex items-center justify-center text-black/70 transition-transform active:scale-90"
@@ -98,7 +120,7 @@ export function TitleBar() {
           </button>
           <button
             type="button"
-            onClick={() => appWindow.toggleMaximize()}
+            onClick={handleToggleMaximize}
             title={t("titlebar.maximize")}
             aria-label={t("titlebar.maximize")}
             className="w-3 h-3 rounded-full bg-[#28C840] border border-black/15 flex items-center justify-center text-black/70 transition-transform active:scale-90"
@@ -125,7 +147,7 @@ export function TitleBar() {
     return (
       <div
         data-tauri-drag-region
-        onDoubleClick={() => appWindow.toggleMaximize()}
+        onDoubleClick={handleToggleMaximize}
         className="flex items-center justify-between h-10 pl-4 bg-background shrink-0"
       >
         <div className="pl-1">{wordmark}</div>
@@ -135,7 +157,7 @@ export function TitleBar() {
         <div className="flex items-stretch h-full" style={noDragStyle}>
           <button
             type="button"
-            onClick={() => appWindow.minimize()}
+            onClick={handleMinimize}
             title={t("titlebar.minimize")}
             aria-label={t("titlebar.minimize")}
             className="w-[46px] h-full flex items-center justify-center text-foreground/75 hover:text-foreground hover:bg-foreground/10 transition-colors"
@@ -144,7 +166,7 @@ export function TitleBar() {
           </button>
           <button
             type="button"
-            onClick={() => appWindow.toggleMaximize()}
+            onClick={handleToggleMaximize}
             title={t("titlebar.maximize")}
             aria-label={t("titlebar.maximize")}
             className="w-[46px] h-full flex items-center justify-center text-foreground/75 hover:text-foreground hover:bg-foreground/10 transition-colors"
@@ -157,7 +179,7 @@ export function TitleBar() {
           </button>
           <button
             type="button"
-            onClick={() => appWindow.close()}
+            onClick={handleClose}
             title={t("titlebar.close")}
             aria-label={t("titlebar.close")}
             className={cn(
@@ -176,7 +198,7 @@ export function TitleBar() {
   return (
     <div
       data-tauri-drag-region
-      onDoubleClick={() => appWindow.toggleMaximize()}
+      onDoubleClick={handleToggleMaximize}
       className="flex items-center justify-between h-10 px-4 bg-background shrink-0"
     >
       <div className="pl-1">{wordmark}</div>
@@ -188,7 +210,7 @@ export function TitleBar() {
         <div className="flex items-center gap-1.5" style={noDragStyle}>
           <button
             type="button"
-            onClick={() => appWindow.minimize()}
+            onClick={handleMinimize}
             title={t("titlebar.minimize")}
             aria-label={t("titlebar.minimize")}
             className="w-6 h-6 flex items-center justify-center rounded-full text-foreground/70 hover:text-foreground hover:bg-foreground/12 transition-colors"
@@ -197,7 +219,7 @@ export function TitleBar() {
           </button>
           <button
             type="button"
-            onClick={() => appWindow.toggleMaximize()}
+            onClick={handleToggleMaximize}
             title={t("titlebar.maximize")}
             aria-label={t("titlebar.maximize")}
             className="w-6 h-6 flex items-center justify-center rounded-full text-foreground/70 hover:text-foreground hover:bg-foreground/12 transition-colors"
@@ -210,7 +232,7 @@ export function TitleBar() {
           </button>
           <button
             type="button"
-            onClick={() => appWindow.close()}
+            onClick={handleClose}
             title={t("titlebar.close")}
             aria-label={t("titlebar.close")}
             className="w-6 h-6 flex items-center justify-center rounded-full text-foreground/75 hover:text-white hover:bg-red-500 transition-colors"
@@ -223,7 +245,7 @@ export function TitleBar() {
         <div className="flex items-center gap-2" style={noDragStyle}>
           <button
             type="button"
-            onClick={() => appWindow.minimize()}
+            onClick={handleMinimize}
             title={t("titlebar.minimize")}
             aria-label={t("titlebar.minimize")}
             className="w-6 h-6 flex items-center justify-center rounded-full bg-foreground/[0.06] text-foreground/75 hover:text-foreground hover:bg-foreground/[0.15] active:bg-foreground/[0.22] transition-colors"
@@ -232,7 +254,7 @@ export function TitleBar() {
           </button>
           <button
             type="button"
-            onClick={() => appWindow.toggleMaximize()}
+            onClick={handleToggleMaximize}
             title={t("titlebar.maximize")}
             aria-label={t("titlebar.maximize")}
             className="w-6 h-6 flex items-center justify-center rounded-full bg-foreground/[0.06] text-foreground/75 hover:text-foreground hover:bg-foreground/[0.15] active:bg-foreground/[0.22] transition-colors"
@@ -245,7 +267,7 @@ export function TitleBar() {
           </button>
           <button
             type="button"
-            onClick={() => appWindow.close()}
+            onClick={handleClose}
             title={t("titlebar.close")}
             aria-label={t("titlebar.close")}
             className="w-6 h-6 flex items-center justify-center rounded-full bg-foreground/[0.06] text-foreground/75 hover:text-foreground hover:bg-foreground/[0.15] active:bg-foreground/[0.22] transition-colors"

@@ -57,17 +57,8 @@ cp "${REPO_ROOT}/src-tauri/icons/128x128.png" "${APPDIR}/alluvium.png"
 cp "${REPO_ROOT}/src-tauri/icons/128x128.png" "${APPDIR}/.DirIcon"
 cp "${REPO_ROOT}/src-tauri/icons/128x128.png" "${APPDIR}/usr/share/icons/hicolor/128x128/apps/alluvium.png"
 
-cat > "${APPDIR}/alluvium.desktop" <<EOF
-[Desktop Entry]
-Name=Alluvium
-Comment=Next-Gen Media Downloader & AI Processing Suite
-Exec=alluvium
-Icon=alluvium
-Terminal=false
-Type=Application
-Categories=Utility;Network;AudioVideo;
-X-AppImage-Version=${VERSION}
-EOF
+cp "${REPO_ROOT}/alluvium.desktop" "${APPDIR}/alluvium.desktop"
+echo "X-AppImage-Version=${VERSION}" >> "${APPDIR}/alluvium.desktop"
 cp "${APPDIR}/alluvium.desktop" "${APPDIR}/usr/share/applications/alluvium.desktop"
 
 cat > "${APPDIR}/AppRun" <<'EOF'
