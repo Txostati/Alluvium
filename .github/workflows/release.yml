@@ -1,9 +1,12 @@
-name: 'Build Windows and Mac'
+name: 'Build & Publish Alluvium (Windows, macOS, Linux & Portable)'
 
 on:
   push:
     branches:
       - main
+    tags:
+      - 'v*'
+  workflow_dispatch:
 
 jobs:
   build-tauri:
@@ -12,29 +15,76 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        platform: [macos-latest, windows-latest]
+        include:
+          - platform: windows-latest
+            args: ''
+            os_name: windows-x64
+          - platform: macos-latest
+            args: '--target aarch64-apple-darwin'
+            os_name: macos-arm64
+          - platform: macos-latest
+            args: '--target x86_64-apple-darwin'
+            os_name: macos-x64
+          - platform: ubuntu-22.04
+            args: ''
+            os_name: linux-x64
 
     runs-on: ${{ matrix.platform }}
     steps:
       - uses: actions/checkout@v4
 
-      - name: setup node
+      - name: Install Linux dependencies (Ubuntu / AppImage / DEB)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf xdg-utils file
+
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: lts/*
 
-      - name: install Rust stable
+      - name: Install Rust stable
         uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
 
-      - name: install frontend dependencies
+      - name: Install frontend dependencies
         run: npm install
 
-      - uses: tauri-apps/tauri-action@v0
+      - name: Build Tauri application & native installers (.exe, .msi, .dmg, .deb, .AppImage)
+        uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           tagName: v__VERSION__
-          releaseName: 'Paraglide v__VERSION__'
-          releaseBody: 'Automated build for Windows and macOS.'
+          releaseName: 'Alluvium v__VERSION__'
+          releaseBody: 'Multi-platform release for Windows (.exe, .msi, Portable), macOS (.dmg, Portable), and Linux (Ubuntu .deb, .AppImage, CachyOS/Arch, Portable).'
           releaseDraft: true
           prerelease: false
+          args: ${{ matrix.args }}
+
+      - name: Package Windows Portable (.zip)
+        if: matrix.platform == 'windows-latest'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path portable/Alluvium-Portable
+          Copy-Item src-tauri/target/release/alluvium.exe portable/Alluvium-Portable/Alluvium.exe
+          Set-Content -Path portable/Alluvium-Portable/portable.txt -Value "Alluvium Portable Mode Enabled"
+          Compress-Archive -Path portable/Alluvium-Portable/* -DestinationPath Alluvium_0.1.0_windows_x64_portable.zip
+
+      - name: Package Linux Portable (.tar.gz)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: |
+          mkdir -p portable/Alluvium-Portable
+          cp src-tauri/target/release/alluvium portable/Alluvium-Portable/alluvium
+          chmod +x portable/Alluvium-Portable/alluvium
+          echo "Alluvium Portable Mode Enabled" > portable/Alluvium-Portable/portable.txt
+          tar -czf Alluvium_0.1.0_linux_x64_portable.tar.gz -C portable Alluvium-Portable
+
+      - name: Upload Portable Artifacts
+        if: matrix.platform == 'windows-latest' || matrix.platform == 'ubuntu-22.04'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Alluvium-Portable-${{ matrix.os_name }}
+          path: '*_portable.*'

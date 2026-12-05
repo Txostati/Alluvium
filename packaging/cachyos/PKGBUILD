@@ -1,0 +1,46 @@
+# Maintainer: Alluvium Contributors
+pkgname=alluvium
+pkgver=0.1.0
+pkgrel=2
+pkgdesc="Alluvium — Next-Gen Media Downloader & AI Processing Suite"
+arch=('x86_64')
+url="https://github.com/alluvium/alluvium"
+license=('MIT')
+depends=('webkit2gtk-4.1' 'gtk3' 'libsoup3' 'hicolor-icon-theme')
+optdepends=(
+  'yt-dlp: system video download engine (auto-managed if not installed)'
+  'ffmpeg: system media processor (auto-managed if not installed)'
+  'aria2: system BitTorrent/multi-connection engine (auto-managed if not installed)'
+)
+install=alluvium.install
+options=('!strip' '!debug')
+
+package() {
+  local repo_root="${startdir}/../.."
+
+  # Install main binary
+  install -Dm755 "${repo_root}/src-tauri/target/release/alluvium" "${pkgdir}/usr/bin/alluvium"
+
+  # Install icons across all standard hicolor sizes + pixmaps
+  install -Dm644 "${repo_root}/src-tauri/icons/32x32.png" "${pkgdir}/usr/share/icons/hicolor/32x32/apps/alluvium.png"
+  install -Dm644 "${repo_root}/src-tauri/icons/64x64.png" "${pkgdir}/usr/share/icons/hicolor/64x64/apps/alluvium.png"
+  install -Dm644 "${repo_root}/src-tauri/icons/128x128.png" "${pkgdir}/usr/share/icons/hicolor/128x128/apps/alluvium.png"
+  install -Dm644 "${repo_root}/src-tauri/icons/128x128@2x.png" "${pkgdir}/usr/share/icons/hicolor/256x256/apps/alluvium.png"
+  install -Dm644 "${repo_root}/src-tauri/icons/128x128@2x.png" "${pkgdir}/usr/share/icons/hicolor/256x256@2/apps/alluvium.png"
+  install -Dm644 "${repo_root}/src-tauri/icons/icon.png" "${pkgdir}/usr/share/icons/hicolor/512x512/apps/alluvium.png"
+  install -Dm644 "${repo_root}/src-tauri/icons/128x128.png" "${pkgdir}/usr/share/pixmaps/alluvium.png"
+
+  # Install desktop entry (and Wayland app_id alias)
+  install -dm755 "${pkgdir}/usr/share/applications"
+  cat > "${pkgdir}/usr/share/applications/alluvium.desktop" <<EOF
+[Desktop Entry]
+Name=Alluvium
+Comment=Next-Gen Media Downloader & AI Processing Suite
+Exec=/usr/bin/alluvium
+Icon=alluvium
+Terminal=false
+Type=Application
+Categories=Utility;Network;AudioVideo;
+StartupWMClass=alluvium
+EOF
+}
