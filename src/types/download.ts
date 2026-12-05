@@ -294,7 +294,7 @@ export const defaultSubtitleConfig = (): SubtitleConfig => ({
 export const defaultMetadataConfig = (): MetadataConfig => ({
   embedMetadata: true,
   embedChapters: true,
-  embedThumbnail: false,
+  embedThumbnail: true,
   exportThumbnail: false,
   exportDescription: false,
   exportInfoJson: false,

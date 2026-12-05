@@ -11,10 +11,24 @@ export function TitleBar() {
       data-tauri-drag-region
       className="flex items-center justify-between h-10 px-4 bg-background shrink-0"
     >
-      {/* Left: App name + icon */}
-      <div className="flex items-center gap-2.5 pointer-events-none pl-1">
-        <img src="/logo.svg" alt="Alluvium Logo" className="w-7 h-7 rounded-xl drop-shadow-md border border-white/5" />
-        <span className="text-base font-bold tracking-tight gradient-text">Alluvium</span>
+      {/* Left: App wordmark logo (pixel-exact 1x/2x/3x mipmapped assets) */}
+      <div className="flex items-center pointer-events-none pl-1 select-none">
+        <img
+          src="/wordmark-dark-24.png"
+          srcSet="/wordmark-dark-24.png 1x, /wordmark-dark-48.png 2x, /wordmark-dark-72.png 3x"
+          width={108}
+          height={24}
+          alt="Alluvium"
+          className="h-6 w-auto object-contain block [.light_&]:hidden"
+        />
+        <img
+          src="/wordmark-light-24.png"
+          srcSet="/wordmark-light-24.png 1x, /wordmark-light-48.png 2x, /wordmark-light-72.png 3x"
+          width={108}
+          height={24}
+          alt="Alluvium"
+          className="h-6 w-auto object-contain hidden [.light_&]:block"
+        />
       </div>
 
       {/* Center: drag region */}

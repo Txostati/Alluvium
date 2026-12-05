@@ -27,20 +27,21 @@ export function AddDownloadDialog({ open, onClose, prefillUrl }: Props) {
   const { settings } = useSettingsStore();
   const { addJob } = useQueueStore();
 
+  const buildDefaultConfig = () =>
+    defaultDownloadConfig(
+      settings?.outputDir ?? "",
+      settings?.defaultMetadata,
+      settings?.sponsorBlockDefault,
+      settings?.cookies,
+      settings ?? undefined
+    );
+
   const [step, setStep] = useState<Step>("url");
   const [url, setUrl] = useState(prefillUrl ?? "");
   const [fetching, setFetching] = useState(false);
   const [fetchError, setFetchError] = useState<string | null>(null);
   const [mediaInfo, setMediaInfo] = useState<MediaInfo | null>(null);
-  const [config, setConfig] = useState<DownloadConfig>(
-    defaultDownloadConfig(
-      settings?.outputDir ?? "", 
-      settings?.defaultMetadata,
-      settings?.sponsorBlockDefault,
-      settings?.cookies,
-      settings ?? undefined
-    )
-  );
+  const [config, setConfig] = useState<DownloadConfig>(buildDefaultConfig);
   const [submitting, setSubmitting] = useState(false);
 
   if (!open) return null;
@@ -77,13 +78,7 @@ export function AddDownloadDialog({ open, onClose, prefillUrl }: Props) {
 
       setMediaInfo(torrentInfo);
       setConfig({
-        ...defaultDownloadConfig(
-          settings?.outputDir ?? "", 
-          settings?.defaultMetadata,
-          settings?.sponsorBlockDefault,
-          settings?.cookies,
-          settings ?? undefined
-        ),
+        ...buildDefaultConfig(),
         downloadType: "torrent",
       });
       setStep("review");
@@ -94,13 +89,7 @@ export function AddDownloadDialog({ open, onClose, prefillUrl }: Props) {
     try {
       const info = await fetchMediaInfo(rawUrl);
       setMediaInfo(info);
-      setConfig(defaultDownloadConfig(
-        settings?.outputDir ?? "", 
-        settings?.defaultMetadata,
-        settings?.sponsorBlockDefault,
-        settings?.cookies,
-        settings ?? undefined
-      ));
+      setConfig(buildDefaultConfig());
       setStep("quality");
     } catch (e: unknown) {
       setFetchError(e instanceof Error ? e.message : String(e));
@@ -165,7 +154,7 @@ export function AddDownloadDialog({ open, onClose, prefillUrl }: Props) {
     setUrl(prefillUrl ?? "");
     setMediaInfo(null);
     setFetchError(null);
-    setConfig(defaultDownloadConfig(settings?.outputDir ?? "", settings?.defaultMetadata));
+    setConfig(buildDefaultConfig());
   };
 
   const handleClose = () => {
@@ -288,7 +277,7 @@ export function AddDownloadDialog({ open, onClose, prefillUrl }: Props) {
             <button
               onClick={handleSubmit}
               disabled={submitting}
-              className="flex items-center gap-2 px-5 py-2 rounded-lg bg-primary hover:bg-primary text-white text-sm font-medium transition-all disabled:opacity-50"
+              className="flex items-center gap-2 px-5 py-2 rounded-lg bg-primary hover:bg-primary/90 text-white text-sm font-medium transition-all disabled:opacity-50"
             >
               {submitting ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -301,7 +290,7 @@ export function AddDownloadDialog({ open, onClose, prefillUrl }: Props) {
             <button
               onClick={() => handleFetch()}
               disabled={fetching || !url.trim()}
-              className="flex items-center gap-2 px-5 py-2 rounded-lg bg-primary hover:bg-primary text-white text-sm font-medium transition-all disabled:opacity-50"
+              className="flex items-center gap-2 px-5 py-2 rounded-lg bg-primary hover:bg-primary/90 text-white text-sm font-medium transition-all disabled:opacity-50"
             >
               {fetching && <Loader2 className="w-4 h-4 animate-spin" />}
               {fetching ? t("download.fetching") : t("download.fetch")}
@@ -310,7 +299,7 @@ export function AddDownloadDialog({ open, onClose, prefillUrl }: Props) {
             <button
               onClick={handleNext}
               disabled={!canGoNext}
-              className="flex items-center gap-1.5 px-5 py-2 rounded-lg bg-primary hover:bg-primary text-white text-sm font-medium transition-all"
+              className="flex items-center gap-1.5 px-5 py-2 rounded-lg bg-primary hover:bg-primary/90 text-white text-sm font-medium transition-all"
             >
               {t("common.next")}
               <ChevronRight className="w-4 h-4" />

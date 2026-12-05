@@ -1,7 +1,7 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { History, Search, Trash2, RotateCcw, FolderOpen } from "lucide-react";
-import { getHistory, clearHistory, searchHistoryItems, openFolder } from "@/lib/tauri";
+import { getHistory, clearHistory, searchHistoryItems, openFolder, onDownloadComplete } from "@/lib/tauri";
 import type { HistoryItem } from "@/types/download";
 import { formatDuration } from "@/types/download";
 import { platformIcon, platformColor, relativeTime } from "@/lib/utils";
@@ -12,8 +12,8 @@ export function HistoryPage() {
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
 
-  const load = async () => {
-    setLoading(true);
+  const load = useCallback(async (showSkeleton = true) => {
+    if (showSkeleton) setLoading(true);
     try {
       const data = query.trim()
         ? await searchHistoryItems(query)
@@ -21,9 +21,18 @@ export function HistoryPage() {
       setItems(data);
     } catch { /* ignore */ }
     finally { setLoading(false); }
-  };
+  }, [query]);
 
-  useEffect(() => { load(); }, [query]);
+  useEffect(() => { load(items.length === 0); }, [load]);
+
+  useEffect(() => {
+    const unsub = onDownloadComplete(() => {
+      load(false);
+    });
+    return () => {
+      unsub.then((fn) => fn());
+    };
+  }, [load]);
 
   const handleClear = async () => {
     if (!confirm(t("history.clear_confirm"))) return;

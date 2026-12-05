@@ -11,8 +11,8 @@ import {
   onDownloadComplete,
   onDownloadError,
   getQueue,
+  cancelJob,
 } from "@/lib/tauri";
-import { cancelJob } from "@/lib/tauri";
 
 interface QueueStore {
   jobs: Record<string, DownloadJob>;

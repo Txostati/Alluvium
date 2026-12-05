@@ -1,9 +1,9 @@
-#!/usr/bin/env xdg-open
 [Desktop Entry]
 Name=Alluvium
-Comment=Alluvium Media Downloader
-Exec=/home/txostati/.local/bin/alluvium
-Icon=/home/txostati/.gemini/antigravity-ide/scratch/Allumium/src-tauri/icons/128x128.png
+Comment=Next-Gen Media Downloader & AI Processing Suite
+Exec=alluvium
+Icon=alluvium
 Terminal=false
 Type=Application
-Categories=Utility;Network;
+Categories=Utility;Network;AudioVideo;
+StartupWMClass=alluvium

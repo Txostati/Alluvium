@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { Settings, Folder, Cpu, Globe, Save, CheckCircle, Shield, Download, Wrench, RefreshCw } from "lucide-react";
+import { open as openDialog } from "@tauri-apps/plugin-dialog";
 import { useSettingsStore } from "@/store/useSettingsStore";
 import { checkBinaryVersions } from "@/lib/tauri";
 import type { AppSettings, BinaryVersions } from "@/types/download";
@@ -115,7 +116,16 @@ export function SettingsPage() {
                       onChange={(e) => patch({ outputDir: e.target.value })}
                       className="flex-1 field-input"
                     />
-                    <button className="px-3 py-2 rounded-lg bg-secondary text-secondary-foreground hover:bg-secondary/80 transition-colors border border-border">
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        const selected = await openDialog({ directory: true, multiple: false, defaultPath: settings.outputDir || undefined });
+                        if (selected && typeof selected === "string") {
+                          patch({ outputDir: selected });
+                        }
+                      }}
+                      className="px-3 py-2 rounded-lg bg-secondary text-secondary-foreground hover:bg-secondary/80 transition-colors border border-border"
+                    >
                       <Folder className="w-4 h-4" />
                     </button>
                   </div>
@@ -417,7 +427,7 @@ export function SettingsPage() {
                 </div>
                 {(["ytdlpPath", "ffmpegPath", "ffprobePath", "whisperPath", "aria2cPath"] as const).map((key) => {
                   const labelKey = key.replace("Path", "_path").replace(/([A-Z])/g, (m) => `_${m.toLowerCase()}`);
-                  const versionKey = key.replace("Path", "").replace("ytdlp", "ytdlp").toLowerCase() as keyof BinaryVersions;
+                  const versionKey = key.replace("Path", "").toLowerCase() as keyof BinaryVersions;
                   const installerMap: Record<string, { id: string; name: string }> = {
                     ytdlp: { id: "ytdlp", name: "yt-dlp" },
                     ffmpeg: { id: "ffmpeg", name: "FFmpeg" },
@@ -429,7 +439,7 @@ export function SettingsPage() {
                   return (
                     <div key={key} className="flex flex-col gap-2 px-4 py-3 border-b border-border/50 last:border-0">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-sm font-medium text-foreground">{t(`settings.binaries.${labelKey.replace("ytdlp", "ytdlp")}`)}</span>
+                        <span className="text-sm font-medium text-foreground">{t(`settings.binaries.${labelKey}`)}</span>
                         <div className="flex items-center gap-2">
                           {versions && (
                             <span className={cn("text-xs font-semibold px-2 py-0.5 rounded-md", versions[versionKey] ? "bg-emerald-500/10 text-emerald-500" : "bg-amber-500/10 text-amber-400")}>

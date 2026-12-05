@@ -1,31 +1,19 @@
 import { useTranslation } from "react-i18next";
-import { cn } from "@/lib/utils";
+import { cn, platformIcon, platformColor } from "@/lib/utils";
 import type { DownloadJob } from "@/types/download";
 import { useQueueStore } from "@/store/useQueueStore";
 import { openFolder } from "@/lib/tauri";
-import { X, FolderOpen, CheckCircle, XCircle, Loader2, Clock } from "lucide-react";
-import { platformIcon, platformColor } from "@/lib/utils";
+import { X, FolderOpen, Loader2 } from "lucide-react";
 
 interface Props {
   job: DownloadJob;
 }
-
-const STATUS_ICONS: Record<string, React.ElementType> = {
-  queued: Clock,
-  fetchingInfo: Loader2,
-  downloading: Loader2,
-  postProcessing: Loader2,
-  complete: CheckCircle,
-  failed: XCircle,
-  cancelled: XCircle,
-};
 
 export function QueueItem({ job }: Props) {
   const { t } = useTranslation();
   const { cancelJobAction, removeJob } = useQueueStore();
 
   const isActive = ["queued", "fetchingInfo", "downloading", "postProcessing"].includes(job.status);
-  const Icon = STATUS_ICONS[job.status] ?? Clock;
   const isSpinning = ["fetchingInfo", "downloading", "postProcessing"].includes(job.status);
 
   return (
@@ -52,9 +40,10 @@ export function QueueItem({ job }: Props) {
         <div className="flex items-start gap-2">
           <p className="text-sm font-medium text-foreground line-clamp-1 flex-1">{job.title}</p>
           <span className={cn(
-            "shrink-0 text-[10px] font-semibold px-1.5 py-0.5 rounded-full capitalize",
-            `status-${job.status}`
+            "shrink-0 inline-flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-full capitalize",
+            `status-${job.status.toLowerCase()}`
           )}>
+            {isSpinning && <Loader2 className="w-2.5 h-2.5 animate-spin" />}
             {t(`queue.status.${job.status.replace("P", "_p").toLowerCase()}`)}
           </span>
         </div>
@@ -138,13 +127,6 @@ export function QueueItem({ job }: Props) {
           </button>
         )}
       </div>
-
-      {/* Spinning indicator on active */}
-      {isSpinning && (
-        <div className="absolute top-2 right-2">
-          <Icon className={cn("w-3.5 h-3.5 text-primary", isSpinning && "animate-spin")} />
-        </div>
-      )}
     </div>
   );
 }

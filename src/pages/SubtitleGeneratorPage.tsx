@@ -33,10 +33,24 @@ export function SubtitleGeneratorPage() {
       setStatus("error");
       setErrorMsg(e.payload.error || "An unknown error occurred");
     });
+
+    // Listen for binary/model download progress events
+    const unsubBinary = listen<{ id: string; percent: number; status: string }>(
+      "binary-download-progress",
+      (e) => {
+        const { id, percent: dlPercent, status: dlStatus } = e.payload;
+        if (id === "whisper" || id.startsWith("model-")) {
+          setPercent(dlPercent);
+          setStage(dlStatus);
+        }
+      }
+    );
+
     return () => {
       unsubProgress.then(fn => fn());
       unsubComplete.then(fn => fn());
       unsubError.then(fn => fn());
+      unsubBinary.then(fn => fn());
     };
   }, []);
 
@@ -72,6 +86,7 @@ export function SubtitleGeneratorPage() {
       setStage(`Downloading/verifying model 'ggml-${model}.bin'...`);
       await invoke("download_whisper_model", { model });
       
+      setPercent(0);
       setStage("Starting local Whisper...");
       await generateLocalSubtitles(videoPath, model, language || undefined);
     } catch (e: any) {

@@ -13,8 +13,8 @@ const DEFAULT_SETTINGS: AppSettings = {
   outputDir: "",
   maxConcurrent: 3,
   fragmentConcurrency: 4,
-  theme: "dark",
-  language: "en",
+  theme: "system",
+  language: "system",
 
   writeFilenameTemplate: "%(title)s.%(ext)s",
   rateLimitRequests: false,
@@ -22,7 +22,7 @@ const DEFAULT_SETTINGS: AppSettings = {
   defaultMetadata: {
     embedMetadata: true,
     embedChapters: true,
-    embedThumbnail: false,
+    embedThumbnail: true,
     exportThumbnail: false,
     exportDescription: false,
     exportInfoJson: false,

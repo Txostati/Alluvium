@@ -5,6 +5,7 @@ import { useSettingsStore } from "@/store/useSettingsStore";
 import { AppShell } from "@/components/layout/AppShell";
 import { SetupWizardModal } from "@/components/layout/SetupWizardModal";
 import { getCurrentWindow } from "@tauri-apps/api/window";
+import i18n from "@/i18n";
 
 export type View = "queue" | "history" | "settings" | "subtitle-generator";
 
@@ -54,9 +55,23 @@ export default function App() {
     if (!settings) return;
     
     // Apply theme
-    const isDark = settings.theme === "dark" || 
-      (settings.theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
-    document.documentElement.classList.toggle("light", !isDark);
+    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+    const applyTheme = () => {
+      const isDark =
+        settings.theme === "dark" ||
+        (settings.theme === "system" && mediaQuery.matches);
+      document.documentElement.classList.toggle("light", !isDark);
+    };
+    applyTheme();
+    mediaQuery.addEventListener("change", applyTheme);
+
+    // Apply language
+    const langPref = settings.language || "system";
+    const activeLang =
+      langPref === "system" ? navigator.language.split("-")[0] : langPref;
+    if (i18n.language !== activeLang) {
+      i18n.changeLanguage(activeLang);
+    }
 
     // Apply accent color
     const root = document.documentElement;
@@ -78,7 +93,9 @@ export default function App() {
         root.style.setProperty("--ring", c);
       }
     }
-  }, [settings?.theme, settings?.accentColor]);
+
+    return () => mediaQuery.removeEventListener("change", applyTheme);
+  }, [settings?.theme, settings?.accentColor, settings?.language]);
 
   return (
     <>
