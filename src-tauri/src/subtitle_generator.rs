@@ -37,6 +37,7 @@ pub struct GeneratorPipeline {
     pub language: Option<String>,
     pub app_handle: AppHandle,
     pub whisper_path: Option<String>,
+    pub ffmpeg_path: Option<String>,
     pub ffprobe_path: Option<String>,
 }
 
@@ -105,7 +106,7 @@ impl GeneratorPipeline {
             // whisper.cpp needs a temporary wav file
             let wav_path = out_dir.clone() + "/temp_audio.wav";
             self.emit_progress("Extracting audio...", Some(0.0));
-            crate::ffmpeg_processor::extract_audio_mono(self.ffprobe_path.as_deref(), Some(&local_dir), &self.video_path, &wav_path)
+            crate::ffmpeg_processor::extract_audio_mono(self.ffmpeg_path.as_deref(), Some(&local_dir), &self.video_path, &wav_path)
                 .map_err(|e| AppError::Unknown(format!("Failed to extract audio: {}", e)))?;
                 
             let model_path = local_dir.join(format!("ggml-{}.bin", self.model));
@@ -184,53 +185,41 @@ impl GeneratorPipeline {
 
         let mut current_percent = 0.0;
         let mut logs = std::collections::VecDeque::new();
-        
+
+        let mut handle_output_line = |line: String| {
+            logs.push_back(line.clone());
+            if logs.len() > 10 {
+                logs.pop_front();
+            }
+            if let Some(timestamp) = parse_timestamp(&line) {
+                if total_duration > 0.0 {
+                    let percent = (timestamp / total_duration * 100.0).clamp(0.0, 100.0);
+                    if percent - current_percent >= 1.0 || percent == 100.0 {
+                        current_percent = percent;
+                        self.emit_progress("Generating subtitles...", Some(percent));
+                    }
+                }
+            }
+        };
+
         loop {
             tokio::select! {
                 line = stdout_reader.next_line() => {
                     match line {
-                        Ok(Some(line)) => {
-                            logs.push_back(line.clone());
-                            if logs.len() > 10 { logs.pop_front(); }
-                            
-                            if let Some(timestamp) = parse_timestamp(&line) {
-                                if total_duration > 0.0 {
-                                    let percent = (timestamp / total_duration * 100.0).clamp(0.0, 100.0);
-                                    if percent - current_percent >= 1.0 || percent == 100.0 {
-                                        current_percent = percent;
-                                        self.emit_progress(&format!("Generating subtitles..."), Some(percent));
-                                    }
-                                }
-                            }
-                        }
+                        Ok(Some(line)) => handle_output_line(line),
                         _ => break,
                     }
                 }
                 line = stderr_reader.next_line() => {
-                    match line {
-                        Ok(Some(line)) => {
-                            logs.push_back(line.clone());
-                            if logs.len() > 10 { logs.pop_front(); }
-                            
-                            if let Some(timestamp) = parse_timestamp(&line) {
-                                if total_duration > 0.0 {
-                                    let percent = (timestamp / total_duration * 100.0).clamp(0.0, 100.0);
-                                    if percent - current_percent >= 1.0 || percent == 100.0 {
-                                        current_percent = percent;
-                                        self.emit_progress(&format!("Generating subtitles..."), Some(percent));
-                                    }
-                                }
-                            }
-                        }
-                        _ => {} // Continue until stdout is also done, but usually we just wait on child
+                    if let Ok(Some(line)) = line {
+                        handle_output_line(line);
                     }
                 }
             }
         }
 
         let status = child.wait().await.map_err(|e| AppError::Io(e.to_string()))?;
-        
-        let is_cpp = whisper_bin.ends_with("whisper") || whisper_bin.ends_with("main") || whisper_bin.ends_with("whisper.cpp") || whisper_bin.ends_with("whisper-cli");
+
         if is_cpp {
             let wav_path = out_dir.clone() + "/temp_audio.wav";
             std::fs::remove_file(&wav_path).ok();
@@ -307,9 +296,9 @@ pub async fn generate_local_subtitles(
     state: State<'_, AppState>,
     app_handle: AppHandle,
 ) -> Result<String, AppError> {
-    let (whisper_path, ffprobe_path) = {
+    let (whisper_path, ffmpeg_path, ffprobe_path) = {
         let s = state.settings.read().unwrap();
-        (s.whisper_path.clone(), s.ffprobe_path.clone())
+        (s.whisper_path.clone(), s.ffmpeg_path.clone(), s.ffprobe_path.clone())
     };
     
     // Fail immediately if whisper is not found
@@ -325,6 +314,7 @@ pub async fn generate_local_subtitles(
         language,
         app_handle,
         whisper_path,
+        ffmpeg_path,
         ffprobe_path,
     };
     

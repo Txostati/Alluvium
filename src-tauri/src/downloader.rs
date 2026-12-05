@@ -18,11 +18,34 @@ pub struct DownloadProgress {
     pub status: String,
 }
 
+pub fn get_portable_dir() -> Option<PathBuf> {
+    if let Ok(custom) = std::env::var("ALLUVIUM_PORTABLE_DIR") {
+        if !custom.trim().is_empty() {
+            let p = PathBuf::from(custom);
+            std::fs::create_dir_all(&p).ok();
+            return Some(p);
+        }
+    }
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(exe_dir) = exe.parent() {
+            let marker_txt = exe_dir.join("portable.txt");
+            let marker_dot = exe_dir.join(".portable");
+            if marker_txt.exists() || marker_dot.exists() || std::env::var("ALLUVIUM_PORTABLE").is_ok() {
+                let data_dir = exe_dir.join("portable_data");
+                std::fs::create_dir_all(&data_dir).ok();
+                return Some(data_dir);
+            }
+        }
+    }
+    None
+}
+
 pub fn get_binaries_dir(app: &AppHandle) -> PathBuf {
-    let mut path = app
-        .path()
-        .app_local_data_dir()
-        .unwrap_or_else(|_| PathBuf::from("."));
+    let mut path = get_portable_dir().unwrap_or_else(|| {
+        app.path()
+            .app_local_data_dir()
+            .unwrap_or_else(|_| PathBuf::from("."))
+    });
     path.push("binaries");
     std::fs::create_dir_all(&path).ok();
     path

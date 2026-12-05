@@ -204,17 +204,33 @@ fn save_settings(
 // ─── Binary Commands ───────────────────────────────────────────────────────────
 
 #[tauri::command]
-fn check_binary_versions(state: State<'_, AppState>, app: AppHandle) -> BinaryVersions {
-    let s = state.settings.read().unwrap();
+async fn check_binary_versions(
+    state: State<'_, AppState>,
+    app: AppHandle,
+) -> Result<BinaryVersions, AppError> {
+    let (ytdlp_path, ffmpeg_path, ffprobe_path, whisper_path, aria2c_path) = {
+        let s = state.settings.read().unwrap();
+        (
+            s.ytdlp_path.clone(),
+            s.ffmpeg_path.clone(),
+            s.ffprobe_path.clone(),
+            s.whisper_path.clone(),
+            s.aria2c_path.clone(),
+        )
+    };
     let local_dir = crate::downloader::get_binaries_dir(&app);
-    binary_manager::check_binary_versions(
-        s.ytdlp_path.as_deref(),
-        s.ffmpeg_path.as_deref(),
-        s.ffprobe_path.as_deref(),
-        s.whisper_path.as_deref(),
-        s.aria2c_path.as_deref(),
-        Some(&local_dir),
-    )
+    tokio::task::spawn_blocking(move || {
+        binary_manager::check_binary_versions(
+            ytdlp_path.as_deref(),
+            ffmpeg_path.as_deref(),
+            ffprobe_path.as_deref(),
+            whisper_path.as_deref(),
+            aria2c_path.as_deref(),
+            Some(&local_dir),
+        )
+    })
+    .await
+    .map_err(|e| AppError::Unknown(e.to_string()))
 }
 
 #[tauri::command]
@@ -264,6 +280,11 @@ pub fn run() {
         .setup(|app| {
             let app_state = AppState::new(app.handle());
             app.manage(app_state);
+            if let Some(window) = app.get_webview_window("main") {
+                if let Some(icon) = app.default_window_icon() {
+                    let _ = window.set_icon(icon.clone());
+                }
+            }
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![

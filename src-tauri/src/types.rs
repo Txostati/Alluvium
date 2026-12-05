@@ -385,13 +385,13 @@ pub struct AppSettings {
     pub ytdlp_download_args: Option<String>,
 }
 
-fn default_accent_color() -> String { "turquoise".into() }
+fn default_accent_color() -> String { "blue".into() }
 
 fn default_metadata_config() -> MetadataConfig {
     MetadataConfig {
         embed_metadata: true,
         embed_chapters: true,
-        embed_thumbnail: false,
+        embed_thumbnail: true,
         export_thumbnail: false,
         export_description: false,
         export_info_json: false,

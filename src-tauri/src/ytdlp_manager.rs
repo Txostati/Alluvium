@@ -275,7 +275,6 @@ fn parse_chapters(json: &Value) -> Option<Vec<crate::types::Chapter>> {
 pub fn build_download_args(
     url: &str,
     config: &DownloadConfig,
-    _job_id: &str,
 ) -> Vec<String> {
     let mut args: Vec<String> = Vec::new();
 
@@ -537,10 +536,15 @@ pub fn spawn_download(
     let binary = get_ytdlp_path(ytdlp_path, Some(&local_dir))
         .ok_or_else(|| AppError::BinaryNotFound("yt-dlp".to_string()))?;
 
-    let args = build_download_args(url, config, &job_id);
+    let args = build_download_args(url, config);
+
+    let sep = if cfg!(windows) { ";" } else { ":" };
+    let current_path = std::env::var("PATH").unwrap_or_default();
+    let enhanced_path = format!("{}{}{}", local_dir.to_string_lossy(), sep, current_path);
 
     let mut child = Command::new(&binary)
         .args(&args)
+        .env("PATH", enhanced_path)
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()?;

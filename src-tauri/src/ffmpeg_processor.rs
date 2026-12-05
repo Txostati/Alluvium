@@ -2,6 +2,8 @@
 // Wraps ffmpeg for post-processing: subtitle burn-in, container conversion,
 // thumbnail embedding, audio extraction, and video trimming.
 
+#![allow(dead_code)]
+
 use crate::binary_manager::get_ffmpeg_path;
 use crate::error::AppError;
 use std::path::Path;
@@ -15,9 +17,7 @@ fn run_ffmpeg(
     let binary = get_ffmpeg_path(ffmpeg_path, local_dir)
         .ok_or_else(|| AppError::BinaryNotFound("ffmpeg".to_string()))?;
 
-    let output = Command::new(&binary)
-        .args(args)
-        .output()?;
+    let output = Command::new(&binary).args(args).output()?;
 
     if !output.status.success() {
         let stderr = String::from_utf8_lossy(&output.stderr).to_string();
@@ -42,12 +42,18 @@ pub fn burn_subtitles(
         ffmpeg_path,
         local_dir,
         &[
-            "-i", input_video,
-            "-vf", &vf,
-            "-c:a", "copy",
-            "-c:v", "libx264",
-            "-preset", "fast",
-            "-crf", "18",
+            "-i",
+            input_video,
+            "-vf",
+            &vf,
+            "-c:a",
+            "copy",
+            "-c:v",
+            "libx264",
+            "-preset",
+            "fast",
+            "-crf",
+            "18",
             "-y",
             output_path,
         ],
@@ -65,12 +71,7 @@ pub fn convert_container(
     run_ffmpeg(
         ffmpeg_path,
         local_dir,
-        &[
-            "-i", input,
-            "-c", "copy",
-            "-y",
-            output,
-        ],
+        &["-i", input, "-c", "copy", "-y", output],
     )
 }
 
@@ -106,11 +107,15 @@ pub fn extract_audio_mono(
         ffmpeg_path,
         local_dir,
         &[
-            "-i", input,
+            "-i",
+            input,
             "-vn",
-            "-ar", "16000",
-            "-ac", "1",
-            "-c:a", "pcm_s16le",
+            "-ar",
+            "16000",
+            "-ac",
+            "1",
+            "-c:a",
+            "pcm_s16le",
             "-y",
             output,
         ],
@@ -129,12 +134,18 @@ pub fn embed_thumbnail(
         ffmpeg_path,
         local_dir,
         &[
-            "-i", input,
-            "-i", thumbnail,
-            "-map", "0",
-            "-map", "1",
-            "-c", "copy",
-            "-disposition:v:1", "attached_pic",
+            "-i",
+            input,
+            "-i",
+            thumbnail,
+            "-map",
+            "0",
+            "-map",
+            "1",
+            "-c",
+            "copy",
+            "-disposition:v:1",
+            "attached_pic",
             "-y",
             output,
         ],
@@ -155,12 +166,18 @@ pub fn embed_subtitle_track(
         ffmpeg_path,
         local_dir,
         &[
-            "-i", input_video,
-            "-i", srt_path,
-            "-c", "copy",
-            "-c:s", "mov_text",
-            "-metadata:s:s:0", &format!("language={lang}"),
-            "-disposition:s:0", "default",
+            "-i",
+            input_video,
+            "-i",
+            srt_path,
+            "-c",
+            "copy",
+            "-c:s",
+            "mov_text",
+            "-metadata:s:s:0",
+            &format!("language={lang}"),
+            "-disposition:s:0",
+            "default",
             "-y",
             output,
         ],
@@ -177,13 +194,7 @@ pub fn convert_thumbnail_to_jpg(
     run_ffmpeg(
         ffmpeg_path,
         local_dir,
-        &[
-            "-i", input,
-            "-vf", "scale=640:-1",
-            "-q:v", "2",
-            "-y",
-            output,
-        ],
+        &["-i", input, "-vf", "scale=640:-1", "-q:v", "2", "-y", output],
     )
 }
 

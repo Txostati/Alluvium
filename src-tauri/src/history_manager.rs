@@ -7,10 +7,13 @@ use rusqlite::{params, Connection};
 use tauri::Manager;
 
 pub fn open_db(app_handle: &tauri::AppHandle) -> Result<Connection, AppError> {
-    let data_dir = app_handle
-        .path()
-        .app_data_dir()
-        .map_err(|e| AppError::Database(e.to_string()))?;
+    let data_dir = match crate::downloader::get_portable_dir() {
+        Some(dir) => dir,
+        None => app_handle
+            .path()
+            .app_data_dir()
+            .map_err(|e| AppError::Database(e.to_string()))?,
+    };
     std::fs::create_dir_all(&data_dir)?;
     let db_path = data_dir.join("history.db");
     let conn = Connection::open(db_path)?;

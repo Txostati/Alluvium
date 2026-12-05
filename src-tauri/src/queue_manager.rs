@@ -127,7 +127,7 @@ impl QueueManager {
             }
 
             // Get settings from app state
-            let (ytdlp_path, _ffmpeg_path, aria2c_path) = {
+            let (ytdlp_path, ffmpeg_path, aria2c_path) = {
                 let state = app_handle.state::<crate::state::AppState>();
                 let settings = state.settings.read().unwrap();
                 (
@@ -193,15 +193,43 @@ impl QueueManager {
                             };
 
                             // Subtitle burn-in post-process if requested
-                            let job_snapshot = manager.get_job(&job_id_clone);
-                            if let Some(job) = &job_snapshot {
-                                if job.config.subtitles.enabled
-                                    && job.config.subtitles.mode == SubtitleMode::BurnIn
-                                {
-                                    manager.update_job_status(
-                                        &job_id_clone,
-                                        JobStatus::PostProcessing,
-                                    );
+                            if config.subtitles.enabled && config.subtitles.mode == SubtitleMode::BurnIn {
+                                manager.update_job_status(&job_id_clone, JobStatus::PostProcessing);
+                                let out_p = std::path::Path::new(&output_path);
+                                if out_p.is_file() {
+                                    let stem = out_p.file_stem().unwrap_or_default().to_string_lossy();
+                                    let parent = out_p.parent().unwrap_or(std::path::Path::new("."));
+                                    let sub_candidate = config
+                                        .subtitles
+                                        .languages
+                                        .first()
+                                        .map(|lang| parent.join(format!("{}.{}.srt", stem, lang)))
+                                        .filter(|p| p.exists())
+                                        .or_else(|| {
+                                            let p = parent.join(format!("{}.srt", stem));
+                                            if p.exists() { Some(p) } else { None }
+                                        });
+                                    if let Some(sub_file) = sub_candidate {
+                                        let burned_out = crate::ffmpeg_processor::with_suffix(&output_path, "_burned");
+                                        let local_dir = crate::downloader::get_binaries_dir(&app_handle);
+                                        let ff_path = ffmpeg_path.clone();
+                                        let in_vid = output_path.clone();
+                                        let srt_str = sub_file.to_string_lossy().to_string();
+                                        let out_vid = burned_out.clone();
+                                        let burn_res = tokio::task::spawn_blocking(move || {
+                                            crate::ffmpeg_processor::burn_subtitles(
+                                                ff_path.as_deref(),
+                                                Some(&local_dir),
+                                                &in_vid,
+                                                &srt_str,
+                                                &out_vid,
+                                            )
+                                        })
+                                        .await;
+                                        if let Ok(Ok(())) = burn_res {
+                                            let _ = std::fs::rename(&burned_out, &output_path);
+                                        }
+                                    }
                                 }
                             }
 
