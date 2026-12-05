@@ -4,8 +4,8 @@ pkgver=0.1.0
 pkgrel=2
 pkgdesc="Download Everything in One App"
 arch=('x86_64')
-url="https://github.com/CanerTos/Alluvium"
-license=('MIT')
+url="https://github.com/Txostati/Alluvium"
+license=('GPL-3.0-only')
 depends=('webkit2gtk-4.1' 'gtk3' 'libsoup3' 'hicolor-icon-theme')
 optdepends=(
   'yt-dlp: system video download engine (auto-managed if not installed)'

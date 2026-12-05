@@ -2,7 +2,8 @@
 name = "alluvium"
 version = "0.1.0"
 description = "Download Everything in One App"
-authors = ["Alluvium Contributors"]
+authors = ["Txostati"]
+license = "GPL-3.0-only"
 edition = "2021"
 
 [lib]
