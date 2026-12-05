@@ -1,6 +1,3 @@
-// Alluvium — state.rs
-// Shared application state, threadsafe behind Arc locks.
-
 use crate::history_manager;
 use crate::queue_manager::QueueManager;
 use crate::settings_manager;

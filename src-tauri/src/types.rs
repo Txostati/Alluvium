@@ -1,10 +1,5 @@
-// Alluvium — types.rs  
-// All shared data types (serializable over Tauri IPC).
-
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
-
-// ─── Download Job ──────────────────────────────────────────────────────────────
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
@@ -157,8 +152,6 @@ pub enum AudioBitrate {
     #[serde(rename = "best")] Best,
 }
 
-// ─── Subtitle Config ───────────────────────────────────────────────────────────
-
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SubtitleConfig {
@@ -184,8 +177,6 @@ pub enum SubtitleFormat {
     #[serde(rename = "ass")] Ass,
 }
 
-// ─── Metadata Config ───────────────────────────────────────────────────────────
-
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct MetadataConfig {
@@ -198,8 +189,6 @@ pub struct MetadataConfig {
     pub split_chapters: bool,
 }
 
-// ─── Trim Config ───────────────────────────────────────────────────────────────
-
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct TrimConfig {
@@ -207,16 +196,12 @@ pub struct TrimConfig {
     pub end_time: Option<String>,
 }
 
-// ─── SponsorBlock Config ───────────────────────────────────────────────────────
-
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SponsorBlockConfig {
     pub remove_categories: Vec<String>,
     pub mark_categories: Vec<String>,
 }
-
-// ─── Cookie Config ─────────────────────────────────────────────────────────────
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -231,8 +216,6 @@ pub enum CookieSource {
     File(String),     // path to cookies.txt
 }
 
-
-// ─── Media Info ────────────────────────────────────────────────────────────────
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -298,8 +281,6 @@ pub struct PlaylistEntry {
     pub uploader: Option<String>,
     pub index: u32,
 }
-
-// ─── Settings ──────────────────────────────────────────────────────────────────
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -432,8 +413,6 @@ pub enum Theme {
 }
 
 
-// ─── History ───────────────────────────────────────────────────────────────────
-
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct HistoryItem {
@@ -448,8 +427,6 @@ pub struct HistoryItem {
     pub completed_at: i64,
     pub config_json: String,
 }
-
-// ─── Binary Versions ───────────────────────────────────────────────────────────
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -472,8 +449,6 @@ pub struct BinaryUpdateInfo {
     pub is_missing: bool,
     pub is_required: bool,
 }
-
-// ─── Progress Events ───────────────────────────────────────────────────────────
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]

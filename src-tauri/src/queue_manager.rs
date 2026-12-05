@@ -1,7 +1,3 @@
-// Alluvium — queue_manager.rs
-// Manages the async download queue with concurrency control, state machine,
-// pause/resume, retry, and event emission.
-
 use crate::error::AppError;
 use crate::history_manager;
 use crate::types::{
@@ -116,7 +112,6 @@ impl QueueManager {
         let job_id_clone = job_id.clone();
 
         tokio::spawn(async move {
-            // Acquire semaphore permit (respects max_concurrent)
             let permit = manager.semaphore.acquire().await.unwrap();
             manager.update_job_status(&job_id_clone, JobStatus::Downloading);
 
@@ -126,7 +121,6 @@ impl QueueManager {
                 senders.insert(job_id_clone.clone(), cancel_tx);
             }
 
-            // Get settings from app state
             let (ytdlp_path, ffmpeg_path, aria2c_path) = {
                 let state = app_handle.state::<crate::state::AppState>();
                 let settings = state.settings.read().unwrap();
@@ -137,7 +131,6 @@ impl QueueManager {
                 )
             };
 
-            // Run download in blocking thread
             let result = tokio::task::spawn_blocking({
                 let url_clone = url.clone();
                 let config_clone = config.clone();
@@ -171,14 +164,12 @@ impl QueueManager {
 
             match result {
                 Ok(Ok(spawned)) => {
-                    // Wait for child process to finish
                     let exit_status = tokio::task::spawn_blocking(move || {
                         spawned.child.lock().unwrap().wait()
                     }).await;
 
                     match exit_status {
                         Ok(Ok(status)) if status.success() => {
-                            // Determine output path from detected path or job output_dir
                             let output_path = {
                                 let detected = spawned.detected_output_path.lock().unwrap().clone();
                                 if let Some(p) = detected {
@@ -192,7 +183,6 @@ impl QueueManager {
                                 }
                             };
 
-                            // Subtitle burn-in post-process if requested
                             if config.subtitles.enabled && config.subtitles.mode == SubtitleMode::BurnIn {
                                 manager.update_job_status(&job_id_clone, JobStatus::PostProcessing);
                                 let out_p = std::path::Path::new(&output_path);
@@ -244,7 +234,7 @@ impl QueueManager {
                                 },
                             );
 
-                            // Write to history DB — use explicit block to drop conn before db
+                            // Explicit block so the db lock drops before the Arc
                             {
                                 let db = {
                                     let state = app_handle.state::<crate::state::AppState>();
@@ -270,7 +260,6 @@ impl QueueManager {
                             }
                         }
                         Ok(Ok(_)) => {
-                            // Non-zero exit — could be cancel or error
                             let cancelled = {
                                 let jobs = manager.jobs.lock().unwrap();
                                 jobs.get(&job_id_clone)

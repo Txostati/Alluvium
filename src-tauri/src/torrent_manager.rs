@@ -1,8 +1,3 @@
-// Alluvium — torrent_manager.rs
-// Spawns aria2c to download BitTorrent files and magnet links.
-// Streams stdout line-by-line, parses progress (downloaded/total, %, speed, seeds, peers, ETA),
-// and emits Tauri progress events.
-
 use crate::binary_manager::get_aria2c_path;
 use crate::error::AppError;
 use crate::types::{DownloadConfig, DownloadProgressEvent};
@@ -54,7 +49,6 @@ pub fn spawn_torrent_download(
         "--summary-interval=1".to_string(),
         "--file-allocation=none".to_string(),
         "--follow-torrent=mem".to_string(),
-        // High-performance BitTorrent optimizations
         "--bt-request-peer-speed-limit=10M".to_string(),
         "--bt-max-peers=120".to_string(),
         "--bt-tracker-connect-timeout=5".to_string(),
@@ -95,7 +89,6 @@ pub fn spawn_torrent_download(
     let is_cancelled_reader = is_cancelled.clone();
     let is_cancelled_cancel = is_cancelled.clone();
 
-    // Immediately emit initial progress event to inform user
     let _ = app_handle.emit(
         "download:progress",
         DownloadProgressEvent {
@@ -109,7 +102,6 @@ pub fn spawn_torrent_download(
         },
     );
 
-    // Spawn stdout reader thread
     let app_handle_stdout = app_handle.clone();
     std::thread::spawn(move || {
         let reader = BufReader::new(stdout);
@@ -137,7 +129,6 @@ pub fn spawn_torrent_download(
                 let eta = caps.get(7).map(|m| m.as_str().to_string());
 
                 let (speed_str, file_size_opt) = if total_bytes == "0B" || total_bytes == "0" {
-                    // Magnet metadata discovery phase
                     let status = if peers > 0 {
                         format!("Discovering metadata ({} peers)...", peers)
                     } else {
@@ -145,7 +136,6 @@ pub fn spawn_torrent_download(
                     };
                     (status, None)
                 } else {
-                    // Active download phase
                     let spd = if seeds > 0 || peers > 0 {
                         format!("{}/s ({}s / {}p)", raw_speed, seeds, peers)
                     } else {
@@ -168,15 +158,11 @@ pub fn spawn_torrent_download(
         }
     });
 
-    // Drain stderr in background thread to prevent pipe deadlocks
     std::thread::spawn(move || {
         let reader = BufReader::new(stderr);
-        for _ in reader.lines().map_while(Result::ok) {
-            // drained cleanly
-        }
+        for _ in reader.lines().map_while(Result::ok) {}
     });
 
-    // Cancel handler
     let cancel_child = child_arc.clone();
     tokio::spawn(async move {
         if cancel_rx.await.is_ok() {

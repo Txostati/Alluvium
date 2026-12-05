@@ -1,6 +1,3 @@
-// Alluvium — settings_manager.rs
-// Persists AppSettings to JSON in the user's app config directory.
-
 use crate::error::AppError;
 use crate::types::{AppSettings, Theme};
 use std::fs;

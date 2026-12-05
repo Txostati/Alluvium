@@ -1,8 +1,3 @@
-// Alluvium — lib.rs
-// Tauri command registrations and app builder.
-
-
-
 pub mod subtitle_generator;
 pub mod binary_manager;
 pub mod error;
@@ -22,8 +17,6 @@ use crate::error::AppError;
 use crate::state::AppState;
 use crate::types::*;
 use tauri::{AppHandle, Manager, State};
-
-// ─── Media Info Commands ───────────────────────────────────────────────────────
 
 #[tauri::command]
 async fn fetch_media_info(
@@ -61,8 +54,6 @@ async fn fetch_playlist_info(
     .map_err(|e| AppError::Unknown(e.to_string()))?
 }
 
-// ─── Queue Commands ────────────────────────────────────────────────────────────
-
 #[tauri::command]
 async fn add_to_queue(
     url: String,
@@ -94,8 +85,6 @@ fn cancel_job(job_id: String, state: State<'_, AppState>) -> Result<(), AppError
     state.queue.cancel_job(&job_id)
 }
 
-// ─── History Commands ──────────────────────────────────────────────────────────
-
 #[tauri::command]
 fn get_history(
     page: u32,
@@ -123,8 +112,6 @@ fn search_history(query: String, state: State<'_, AppState>) -> Result<Vec<Histo
     let conn = state.db.lock().unwrap();
     history_manager::search_history(&conn, &query)
 }
-
-// ─── Settings Commands ─────────────────────────────────────────────────────────
 
 #[tauri::command]
 fn open_folder(path: String) -> Result<(), AppError> {
@@ -201,8 +188,6 @@ fn save_settings(
     Ok(())
 }
 
-// ─── Binary Commands ───────────────────────────────────────────────────────────
-
 #[tauri::command]
 async fn check_binary_versions(
     state: State<'_, AppState>,
@@ -261,13 +246,9 @@ async fn update_ytdlp(state: State<'_, AppState>, app: AppHandle) -> Result<(), 
         }
     }
 
-    // Download the latest official yt-dlp release directly into Alluvium's managed binaries folder
     downloader::download_ytdlp(app).await?;
     Ok(())
 }
-
-
-// ─── Platform Info ─────────────────────────────────────────────────────────────
 
 #[derive(serde::Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -289,8 +270,6 @@ fn get_platform_info() -> PlatformInfo {
     };
     PlatformInfo { os, desktop }
 }
-
-// ─── App Builder ───────────────────────────────────────────────────────────────
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {

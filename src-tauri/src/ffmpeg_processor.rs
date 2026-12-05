@@ -1,7 +1,3 @@
-// Alluvium — ffmpeg_processor.rs
-// Wraps ffmpeg for post-processing: subtitle burn-in, container conversion,
-// thumbnail embedding, audio extraction, and video trimming.
-
 #![allow(dead_code)]
 
 use crate::binary_manager::get_ffmpeg_path;

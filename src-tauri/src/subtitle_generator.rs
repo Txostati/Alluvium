@@ -68,7 +68,7 @@ fn parse_timestamp(line: &str) -> Option<f64> {
 fn get_video_duration(video_path: &str, ffprobe_path: Option<&str>, local_dir: Option<&std::path::Path>) -> f64 {
     let ffprobe_bin = crate::binary_manager::get_ffprobe_path(ffprobe_path, local_dir).unwrap_or_else(|| "ffprobe".to_string());
     let output = std::process::Command::new(ffprobe_bin)
-        .args(&[
+        .args([
             "-v", "error",
             "-show_entries", "format=duration",
             "-of", "default=noprint_wrappers=1:nokey=1",

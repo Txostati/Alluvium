@@ -1,6 +1,3 @@
-// Alluvium — history_manager.rs
-// SQLite-backed download history using rusqlite (bundled).
-
 use crate::error::AppError;
 use crate::types::HistoryItem;
 use rusqlite::{params, Connection};

@@ -1,7 +1,3 @@
-// Alluvium — binary_manager.rs
-// Discovers and version-checks yt-dlp, ffmpeg, ffprobe on the system PATH 
-// or user-specified custom paths from settings.
-
 use crate::types::BinaryVersions;
 use std::process::Command;
 

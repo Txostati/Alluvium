@@ -498,8 +498,6 @@ pub async fn download_aria2c(app: AppHandle) -> Result<String, AppError> {
     Ok(final_bin.to_string_lossy().to_string())
 }
 
-// ─── Remote Update Checking ────────────────────────────────────────────────────
-
 fn parse_version_numbers(ver: &str) -> Vec<u32> {
     let cleaned = ver.trim().trim_start_matches(['v', 'V', 'n', 'N']);
     cleaned
@@ -525,7 +523,7 @@ async fn fetch_latest_github_tag(repo: &str) -> Option<String> {
         .build()
         .ok()?;
 
-    // Method 1: Follow GitHub /releases/latest redirect (fast, no API rate limit)
+    // Try /releases/latest redirect first to avoid GitHub API rate limits
     let release_url = format!("https://github.com/{}/releases/latest", repo);
     if let Ok(resp) = client.head(&release_url).send().await {
         let final_path = resp.url().path();
@@ -537,7 +535,6 @@ async fn fetch_latest_github_tag(repo: &str) -> Option<String> {
         }
     }
 
-    // Method 2: GitHub Releases REST API fallback
     let api_url = format!("https://api.github.com/repos/{}/releases/latest", repo);
     if let Ok(resp) = client.get(&api_url).send().await {
         if let Ok(json) = resp.json::<serde_json::Value>().await {
@@ -588,7 +585,6 @@ pub async fn check_binary_updates(
 
     let mut results = Vec::new();
 
-    // 1. yt-dlp (Required core video engine)
     results.push(BinaryUpdateInfo {
         id: "ytdlp".to_string(),
         name: "yt-dlp".to_string(),
@@ -599,7 +595,6 @@ pub async fn check_binary_updates(
         is_required: true,
     });
 
-    // 2. FFmpeg & FFprobe (Required core media processor)
     let ffmpeg_installed = versions.ffmpeg.is_some() && versions.ffprobe.is_some();
     results.push(BinaryUpdateInfo {
         id: "ffmpeg".to_string(),
@@ -611,7 +606,6 @@ pub async fn check_binary_updates(
         is_required: true,
     });
 
-    // 3. aria2c (Required for torrents & high-speed multi-connection downloads)
     results.push(BinaryUpdateInfo {
         id: "aria2c".to_string(),
         name: "aria2c".to_string(),
@@ -626,7 +620,6 @@ pub async fn check_binary_updates(
         is_required: true,
     });
 
-    // 4. Whisper.cpp (Optional local AI subtitle generator)
     results.push(BinaryUpdateInfo {
         id: "whisper".to_string(),
         name: "Whisper.cpp".to_string(),

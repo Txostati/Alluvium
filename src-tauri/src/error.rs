@@ -1,6 +1,3 @@
-// Alluvium — error.rs
-// Unified error type for all backend operations, serializable over IPC.
-
 use thiserror::Error;
 
 #[derive(Debug, Error, Clone)]
@@ -76,7 +73,6 @@ impl From<reqwest::Error> for AppError {
     }
 }
 
-// Make AppError usable as a Tauri command error
 impl serde::Serialize for AppError {
     fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
     where

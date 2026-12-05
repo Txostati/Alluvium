@@ -1,7 +1,3 @@
-// Alluvium — ytdlp_manager.rs
-// Spawns yt-dlp for metadata fetching and media downloading.
-// Streams stdout line-by-line, parses progress, and emits Tauri events.
-
 use crate::binary_manager::get_ytdlp_path;
 use crate::error::AppError;
 use crate::types::{
@@ -18,7 +14,6 @@ use std::sync::{Arc, Mutex};
 use tauri::{AppHandle, Emitter};
 use tokio::sync::oneshot;
 
-// ─── Progress Regex ────────────────────────────────────────────────────────────
 // Matches standard progress and completion lines:
 // [download]  45.3% of ~  123.45MiB at  3.50MiB/s ETA 00:32
 // [download] 100% of  147.86KiB in 00:00:02 at 51.91KiB/s
@@ -103,8 +98,6 @@ fn read_lines_cr_lf<R: Read, F: FnMut(&str)>(mut reader: R, mut on_line: F) {
 static FRAG_RE: once_cell::sync::Lazy<Regex> = once_cell::sync::Lazy::new(|| {
     Regex::new(r"frag\s+(\d+)/(\d+)").unwrap()
 });
-
-// ─── Metadata Fetching ─────────────────────────────────────────────────────────
 
 pub fn fetch_media_info(url: &str, ytdlp_path: Option<&str>, local_dir: Option<&std::path::Path>) -> Result<MediaInfo, AppError> {
     let binary = get_ytdlp_path(ytdlp_path, local_dir)
@@ -269,8 +262,6 @@ fn parse_chapters(json: &Value) -> Option<Vec<crate::types::Chapter>> {
             .collect(),
     )
 }
-
-// ─── Download Argument Builder ─────────────────────────────────────────────────
 
 pub fn build_download_args(
     url: &str,
@@ -516,8 +507,6 @@ pub fn build_download_args(
     args
 }
 
-// ─── Async Download Execution ──────────────────────────────────────────────────
-
 pub struct SpawnedDownload {
     pub child: Arc<Mutex<Child>>,
     pub detected_output_path: Arc<Mutex<Option<String>>>,
@@ -557,7 +546,6 @@ pub fn spawn_download(
     let last_err = Arc::new(Mutex::new(None));
     let last_err_clone = last_err.clone();
 
-    // Spawn reader thread for stdout (handles both \r and \n)
     let app_handle_stdout = app_handle.clone();
     let job_id_stdout = job_id.clone();
     std::thread::spawn(move || {
@@ -566,7 +554,6 @@ pub fn spawn_download(
                 return;
             }
 
-            // Check for destination/output path
             if let Some(caps) = DEST_RE.captures(line) {
                 if let Some(m) = caps.get(1) {
                     let path = m.as_str().trim().trim_matches('"').to_string();
@@ -576,7 +563,6 @@ pub fn spawn_download(
                 }
             }
 
-            // Parse progress
             if let Some(caps) = PROGRESS_RE.captures(line) {
                 let percent: f64 = caps[1].parse().unwrap_or(0.0);
                 let file_size = caps.get(2).map(|m| m.as_str().to_string());
@@ -595,7 +581,6 @@ pub fn spawn_download(
                 let _ = app_handle_stdout.emit("download:progress", event);
             }
 
-            // Fragment progress
             if let Some(caps) = FRAG_RE.captures(line) {
                 let frag_idx: u32 = caps[1].parse().unwrap_or(0);
                 let frag_total: u32 = caps[2].parse().unwrap_or(0);
@@ -623,8 +608,7 @@ pub fn spawn_download(
         None
     };
 
-    // Spawn reader thread for stderr to continuously drain pipe and track ffmpeg progress during trimming
-    // Uses read_lines_cr_lf because ffmpeg progress updates are delimited by \r, not \n!
+    // Drain stderr and parse ffmpeg progress (split on \r because ffmpeg overwrites lines in place)
     if let Some(err_pipe) = stderr {
         let app_handle_stderr = app_handle.clone();
         let job_id_stderr = job_id.clone();
@@ -639,7 +623,6 @@ pub fn spawn_download(
                     return;
                 }
 
-                // Check for ffmpeg progress
                 if let Some(t_cap) = FFMPEG_TIME_RE.captures(line) {
                     if let Some(time_str) = t_cap.get(1).map(|m| m.as_str()) {
                         if let Some(current_sec) = parse_time_to_seconds(time_str) {
@@ -695,7 +678,6 @@ pub fn spawn_download(
         });
     }
 
-    // Cancel handler
     let cancel_child = child_arc.clone();
     tokio::spawn(async move {
         if cancel_rx.await.is_ok() {
