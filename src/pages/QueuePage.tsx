@@ -38,7 +38,6 @@ export function QueuePage() {
     [jobs]
   );
 
-  // Sort: active first, then by created time desc, filtered by active category
   const filtered = useMemo(() => {
     const list =
       categoryFilter === "all"
@@ -57,7 +56,6 @@ export function QueuePage() {
 
   return (
     <div className="flex flex-col h-full">
-      {/* Header */}
       <div className="flex items-center justify-between px-6 h-14 shrink-0">
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
@@ -102,7 +100,6 @@ export function QueuePage() {
         </div>
       </div>
 
-      {/* Category Filter Bar (shown in main area only for Horizontal top-bar layout) */}
       {!isVertical && (
         <div className="flex items-center justify-between gap-2 px-6 py-1.5 shrink-0">
           <CategoryFilterBar
@@ -125,7 +122,6 @@ export function QueuePage() {
         </div>
       )}
 
-      {/* Job list */}
       <div className="flex-1 overflow-y-auto px-4 py-3 space-y-2">
         {jobs.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full text-center py-16">

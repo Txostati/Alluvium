@@ -61,7 +61,6 @@ export function Sidebar({ view, setView, layout = "horizontal" }: Props) {
   const historyCategoryCounts = useQueueStore((s) => s.historyCategoryCounts);
   const updateSettings = useSettingsStore((s) => s.update);
 
-  // Strictly manual expand/collapse per section — never opens or closes automatically
   const [expanded, setExpanded] = useState<{ queue: boolean; history: boolean }>({
     queue: false,
     history: false,
@@ -173,7 +172,6 @@ export function Sidebar({ view, setView, layout = "horizontal" }: Props) {
               )}
             </div>
 
-            {/* Manually expanded category list (Downloads & History in vertical mode) */}
             {isExpanded && groupId && (
               <div
                 role="group"
@@ -229,7 +227,6 @@ export function Sidebar({ view, setView, layout = "horizontal" }: Props) {
         );
       })}
 
-      {/* Footer / Far-right controls: layout switcher + version */}
       <div
         className={cn(
           "flex items-center gap-1.5",

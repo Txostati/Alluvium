@@ -1,5 +1,3 @@
-// All shared TypeScript types — mirrors Rust types.rs
-
 export type JobStatus =
   | "queued"
   | "fetchingInfo"

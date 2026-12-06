@@ -1,4 +1,4 @@
-# Alluvium — Windows Release & Portable Builder (PowerShell)
+# Build Windows installers and portable zip
 $ErrorActionPreference = "Stop"
 $Version = "0.1.0"
 

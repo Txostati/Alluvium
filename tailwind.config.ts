@@ -41,7 +41,6 @@ export default {
           DEFAULT: "hsl(var(--card) / <alpha-value>)",
           foreground: "hsl(var(--card-foreground) / <alpha-value>)",
         },
-        // Custom Paraglide violet palette
         violet: {
           50:  "#f5f3ff",
           100: "#ede9fe",
@@ -55,7 +54,6 @@ export default {
           900: "#4c1d95",
           950: "#2e1065",
         },
-        // Surface palette for dark mode
         surface: {
           50:  "#fafafa",
           100: "#f4f4f5",

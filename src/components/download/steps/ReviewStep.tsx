@@ -43,7 +43,6 @@ export function ReviewStep({ mediaInfo, config }: Props) {
 
   return (
     <div className="space-y-4">
-      {/* Media preview */}
       <div className="flex gap-3 p-3 rounded-xl bg-zinc-800/30 border border-zinc-700/30">
         {mediaInfo.thumbnail ? (
           <img
@@ -66,7 +65,6 @@ export function ReviewStep({ mediaInfo, config }: Props) {
         </div>
       </div>
 
-      {/* Config summary */}
       <div className="rounded-xl border border-zinc-700/30 overflow-hidden">
         {rows.filter(r => r.value).map((row, i) => (
           <div key={i} className="flex items-center justify-between px-4 py-2.5 border-b border-zinc-800/60 last:border-b-0 even:bg-zinc-800/20">

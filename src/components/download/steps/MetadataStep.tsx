@@ -41,7 +41,6 @@ export function MetadataStep({ config, setConfig }: Props) {
         </label>
       ))}
 
-      {/* SponsorBlock section */}
       <div className="mt-4 pt-4 border-t border-zinc-800/60">
         <p className="text-xs font-medium text-zinc-400 mb-2">{t("download.sponsor_block.label")}</p>
         <div className="flex flex-wrap gap-1.5">

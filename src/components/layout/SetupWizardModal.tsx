@@ -197,12 +197,10 @@ export function SetupWizardModal() {
   const checkStartupAndUpdates = useCallback(
     async (manual = false) => {
       try {
-        // Defer if a modal dialog is open unless triggered manually
         if (!manual && document.querySelector('[role="dialog"]')) {
           return;
         }
 
-        // 1. Fast local check for required core components (yt-dlp, ffmpeg+ffprobe, aria2c)
         const versions = await checkBinaryVersions();
         const missingRequired: { id: string; name: string }[] = [];
 
@@ -226,7 +224,6 @@ export function SetupWizardModal() {
           return;
         }
 
-        // 2. Background check for available updates
         const report = await checkBinaryUpdates();
         const availableUpdates = report.filter((item) => item.updateAvailable);
 
@@ -264,7 +261,6 @@ export function SetupWizardModal() {
   );
 
   useEffect(() => {
-    // Run automatic background check shortly after app opens
     const timer = window.setTimeout(() => {
       checkStartupAndUpdates(false);
     }, 600);
@@ -336,7 +332,6 @@ export function SetupWizardModal() {
       >
         {mode !== "hidden" && (
           <div className="bg-card/95 backdrop-blur-md border border-border/80 rounded-xl shadow-2xl p-3.5 flex flex-col gap-2.5 ring-1 ring-white/5">
-            {/* 1. Update Available State */}
             {mode === "update-available" && (
               <div className="flex items-start gap-3">
                 <div className="w-8 h-8 rounded-lg bg-primary/15 border border-primary/25 flex items-center justify-center shrink-0 mt-0.5">
@@ -400,7 +395,6 @@ export function SetupWizardModal() {
               </div>
             )}
 
-            {/* 2. Downloading / Auto-Setup State */}
             {mode === "downloading" && activeTask && (
               <div className="flex flex-col gap-2">
                 <div className="flex items-center justify-between gap-2">
@@ -435,7 +429,6 @@ export function SetupWizardModal() {
               </div>
             )}
 
-            {/* 3. Completed / Up-to-date State */}
             {(mode === "done" || mode === "up-to-date") && (
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5 min-w-0">
@@ -461,7 +454,6 @@ export function SetupWizardModal() {
               </div>
             )}
 
-            {/* 4. Error State */}
             {mode === "error" && (
               <div className="flex items-start justify-between gap-2.5">
                 <div className="flex items-start gap-2.5 min-w-0">

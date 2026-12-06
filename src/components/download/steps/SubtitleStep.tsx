@@ -37,7 +37,6 @@ export function SubtitleStep({ mediaInfo, config, setConfig }: Props) {
 
   return (
     <div className="space-y-4">
-      {/* Enable toggle */}
       <label className="flex items-center gap-3 cursor-pointer group">
         <input
           type="checkbox"
@@ -52,7 +51,6 @@ export function SubtitleStep({ mediaInfo, config, setConfig }: Props) {
 
       {subtitles.enabled && (
         <>
-          {/* Language selector */}
           <div>
             <p className="text-xs font-medium text-zinc-400 mb-2">{t("download.subtitles.languages")}</p>
             {allLangs.length === 0 ? (
@@ -82,7 +80,6 @@ export function SubtitleStep({ mediaInfo, config, setConfig }: Props) {
             )}
           </div>
 
-          {/* Auto captions */}
           <label className="flex items-center gap-2 cursor-pointer">
             <input
               type="checkbox"
@@ -93,7 +90,6 @@ export function SubtitleStep({ mediaInfo, config, setConfig }: Props) {
             <span className="text-xs text-zinc-400">{t("download.subtitles.include_auto")}</span>
           </label>
 
-          {/* Mode */}
           <div>
             <p className="text-xs font-medium text-zinc-400 mb-2">{t("download.subtitles.mode")}</p>
             <div className="grid grid-cols-3 gap-2">
@@ -114,7 +110,6 @@ export function SubtitleStep({ mediaInfo, config, setConfig }: Props) {
             </div>
           </div>
 
-          {/* Format */}
           <div>
             <p className="text-xs font-medium text-zinc-400 mb-2">{t("download.subtitles.format")}</p>
             <div className="flex gap-2">

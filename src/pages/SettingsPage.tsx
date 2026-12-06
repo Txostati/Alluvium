@@ -65,7 +65,6 @@ export function SettingsPage() {
 
   return (
     <div className="flex flex-col h-full bg-background">
-      {/* Header */}
       <div className="flex items-center justify-between px-6 h-14 shrink-0">
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
@@ -83,7 +82,6 @@ export function SettingsPage() {
         </button>
       </div>
 
-      {/* Horizontal Settings Sub-Tabs (eliminates double-sidebar squeeze) */}
       <div
         role="tablist"
         aria-label={t("settings.title")}
@@ -114,11 +112,9 @@ export function SettingsPage() {
         })}
       </div>
 
-      {/* Full-Width Content Area */}
       <div className="flex-1 overflow-y-auto px-6 py-4 bg-background">
         <div className="max-w-3xl w-full mx-auto">
 
-            {/* ═══ GENERAL TAB ═══ */}
             <div className={cn("space-y-6", tab === "general" ? "block animate-fade-in" : "hidden")}>
               <Section title={t("settings.tabs.general")}>
                 <SettingRow label={t("settings.general.output_dir")} hint={t("settings.general.output_dir_hint")}>
@@ -241,7 +237,6 @@ export function SettingsPage() {
               </Section>
             </div>
 
-            {/* ═══ DOWNLOADS TAB ═══ */}
             <div className={cn("space-y-6", tab === "downloads" ? "block animate-fade-in" : "hidden")}>
               <Section title={t("settings.downloads.file_handling")}>
                 <SettingRow label={t("settings.downloads.overwrite_existing")}>
@@ -309,7 +304,6 @@ export function SettingsPage() {
               </Section>
             </div>
 
-            {/* ═══ CONNECTION TAB ═══ */}
             <div className={cn("space-y-6", tab === "connection" ? "block animate-fade-in" : "hidden")}>
               <Section title={t("settings.connection.description")}>
                 <SettingRow label={t("settings.network.proxy")} hint={t("settings.network.proxy_placeholder")}>
@@ -376,7 +370,6 @@ export function SettingsPage() {
               </Section>
             </div>
 
-            {/* ═══ CONVERTER TAB ═══ */}
             <div className={cn("space-y-6", tab === "converter" ? "block animate-fade-in" : "hidden")}>
               <Section title={t("settings.converter.description")}>
                 <SettingRow label={t("download.metadata.embed_metadata")}>
@@ -409,7 +402,6 @@ export function SettingsPage() {
               </Section>
             </div>
 
-            {/* ═══ SPONSORBLOCK TAB ═══ */}
             <div className={cn("space-y-6", tab === "sponsorblock" ? "block animate-fade-in" : "hidden")}>
               <Section title={t("settings.sponsorblock.description")}>
                 <div className="space-y-3">
@@ -443,7 +435,6 @@ export function SettingsPage() {
               </Section>
             </div>
 
-            {/* ═══ BINARIES TAB ═══ */}
             <div className={cn("space-y-6", tab === "binaries" ? "block animate-fade-in" : "hidden")}>
               <Section title={t("settings.tabs.binaries")}>
                 <div className="p-4 mb-2 bg-primary/5 border-b border-border/50 text-sm text-foreground/80 leading-relaxed">

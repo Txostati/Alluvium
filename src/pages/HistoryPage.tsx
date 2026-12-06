@@ -71,7 +71,6 @@ export function HistoryPage() {
     return c;
   }, [items]);
 
-  // Sync live history category counts to the shared store for the Left Sidebar
   useEffect(() => {
     setHistoryCategoryCounts(counts);
   }, [counts, setHistoryCategoryCounts]);
@@ -96,7 +95,6 @@ export function HistoryPage() {
 
   return (
     <div className="flex flex-col h-full">
-      {/* Header */}
       <div className="flex items-center justify-between px-6 h-14 shrink-0">
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
@@ -123,7 +121,6 @@ export function HistoryPage() {
         )}
       </div>
 
-      {/* Category filter (horizontal mode only) + Search */}
       <div className="px-6 py-2 space-y-2 shrink-0">
         {!isVertical && (
           <CategoryFilterBar

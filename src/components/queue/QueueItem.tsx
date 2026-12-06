@@ -23,7 +23,6 @@ export function QueueItem({ job }: Props) {
       job.status === "complete" && "border-emerald-900/30 bg-emerald-950/10",
       job.status === "failed" && "border-red-900/30 bg-red-950/10",
     )}>
-      {/* Thumbnail */}
       <div className="relative w-24 h-14 rounded-lg overflow-hidden bg-muted shrink-0">
         {job.thumbnail ? (
           <img src={job.thumbnail} alt="" className="w-full h-full object-cover" />
@@ -34,9 +33,7 @@ export function QueueItem({ job }: Props) {
         )}
       </div>
 
-      {/* Content */}
       <div className="flex-1 min-w-0">
-        {/* Title row */}
         <div className="flex items-start gap-2">
           <p className="text-sm font-medium text-foreground line-clamp-1 flex-1">{job.title}</p>
           <span className={cn(
@@ -48,7 +45,6 @@ export function QueueItem({ job }: Props) {
           </span>
         </div>
 
-        {/* Platform + meta */}
         <div className="flex items-center gap-2 mt-0.5 text-[11px] text-muted-foreground">
           <span className={cn("capitalize font-medium", platformColor(job.platform))}>
             {job.platform}
@@ -58,7 +54,6 @@ export function QueueItem({ job }: Props) {
           {job.fileSize && <span>· {job.fileSize}</span>}
         </div>
 
-        {/* Progress bar */}
         {isActive && (
           <div className="mt-2.5 progress-track">
             {job.progress > 0 ? (
@@ -87,7 +82,6 @@ export function QueueItem({ job }: Props) {
           </div>
         )}
 
-        {/* Error */}
         {job.error && (
           <p className="text-[11px] text-red-400 mt-1.5 p-1.5 rounded bg-red-950/20 border border-red-900/30 line-clamp-2">
             {job.error}
@@ -95,7 +89,6 @@ export function QueueItem({ job }: Props) {
         )}
       </div>
 
-      {/* Actions */}
       <div className="flex flex-col gap-1 shrink-0">
         {isActive ? (
           <button

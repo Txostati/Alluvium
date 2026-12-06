@@ -88,7 +88,6 @@ export function TitleBar() {
     </div>
   );
 
-  // macOS: authentic left-aligned traffic lights + centered wordmark
   if (isMac) {
     return (
       <div
@@ -142,7 +141,6 @@ export function TitleBar() {
     );
   }
 
-  // Windows 10/11: flush full-height Fluent caption buttons on top-right
   if (isWindows) {
     return (
       <div
@@ -194,7 +192,6 @@ export function TitleBar() {
     );
   }
 
-  // Linux: KDE Plasma (Breeze) vs GNOME / Libadwaita circular controls
   return (
     <div
       data-tauri-drag-region
@@ -206,7 +203,6 @@ export function TitleBar() {
       <div className="flex-1 h-full" data-tauri-drag-region />
 
       {isKde ? (
-        // KDE Plasma / Breeze circular window buttons
         <div className="flex items-center gap-1.5" style={noDragStyle}>
           <button
             type="button"
@@ -241,7 +237,6 @@ export function TitleBar() {
           </button>
         </div>
       ) : (
-        // GNOME / Libadwaita circular headerbar buttons (Parabolic & Varia style)
         <div className="flex items-center gap-2" style={noDragStyle}>
           <button
             type="button"

@@ -80,7 +80,6 @@ export function QualityStep({ mediaInfo, config, setConfig }: Props) {
 
   return (
     <div className="space-y-4">
-      {/* Type selector */}
       <div>
         <p className="text-xs font-medium text-zinc-400 mb-2">{t("download.type.label")}</p>
         <div className="flex gap-2">
@@ -182,7 +181,6 @@ export function QualityStep({ mediaInfo, config, setConfig }: Props) {
         </div>
       )}
 
-      {/* Interactive Timeframe Bar (Trim) */}
       <div className="p-3.5 rounded-xl bg-zinc-900/60 border border-zinc-700/40 space-y-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -213,7 +211,6 @@ export function QualityStep({ mediaInfo, config, setConfig }: Props) {
 
         {config.trim && (
           <div className="space-y-3 pt-1">
-            {/* Range Timeline Slider */}
             <div className="px-1 pt-1">
               <Slider.Root
                 className="relative flex items-center select-none touch-none w-full h-6 cursor-pointer group"
@@ -244,7 +241,6 @@ export function QualityStep({ mediaInfo, config, setConfig }: Props) {
                 />
               </Slider.Root>
 
-              {/* Timeline duration markers */}
               <div className="flex justify-between items-center text-[10px] text-zinc-500 font-mono mt-1 px-0.5">
                 <span>00:00</span>
                 <span>{formatSecondsToTimestamp(maxDuration * 0.25)}</span>
@@ -254,7 +250,6 @@ export function QualityStep({ mediaInfo, config, setConfig }: Props) {
               </div>
             </div>
 
-            {/* Time Indicators & Selected Duration Badge */}
             <div className="flex items-center justify-between text-xs bg-zinc-800/50 px-3 py-1.5 rounded-lg border border-zinc-700/30">
               <div className="flex items-center gap-1.5 text-zinc-300">
                 <Clock className="w-3.5 h-3.5 text-primary" />
@@ -268,7 +263,6 @@ export function QualityStep({ mediaInfo, config, setConfig }: Props) {
               </div>
             </div>
 
-            {/* Quick Presets */}
             <div className="flex items-center gap-1.5 flex-wrap">
               <span className="text-[11px] text-zinc-500 font-medium mr-1 flex items-center gap-1">
                 <Sparkles className="w-3 h-3 text-zinc-500" />
@@ -334,7 +328,6 @@ export function QualityStep({ mediaInfo, config, setConfig }: Props) {
               )}
             </div>
 
-            {/* Fine-tune Text Inputs */}
             <div className="grid grid-cols-2 gap-2.5 pt-1">
               <div>
                 <label className="text-[11px] font-medium text-zinc-400 mb-1 block">

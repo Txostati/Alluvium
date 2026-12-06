@@ -74,7 +74,6 @@ export default function App() {
   useEffect(() => {
     if (!settings) return;
     
-    // Apply theme
     const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
     const applyTheme = () => {
       const isDark =
@@ -85,7 +84,6 @@ export default function App() {
     applyTheme();
     mediaQuery.addEventListener("change", applyTheme);
 
-    // Apply language
     const langPref = settings.language || "system";
     const activeLang =
       langPref === "system" ? navigator.language.split("-")[0] : langPref;
@@ -93,7 +91,6 @@ export default function App() {
       i18n.changeLanguage(activeLang);
     }
 
-    // Apply accent color
     const root = document.documentElement;
     if (!settings.accentColor || settings.accentColor === "blue") {
       root.style.removeProperty("--primary");

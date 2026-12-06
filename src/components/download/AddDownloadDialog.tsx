@@ -60,7 +60,6 @@ export function AddDownloadDialog({ open, onClose, prefillUrl }: Props) {
     setFetching(true);
     setFetchError(null);
 
-    // Check if it's a torrent or magnet link
     if (isTorrentSource(rawUrl)) {
       const torrentTitle = extractTorrentTitle(rawUrl);
       const torrentInfo: MediaInfo = {
@@ -128,7 +127,6 @@ export function AddDownloadDialog({ open, onClose, prefillUrl }: Props) {
         mediaInfo.thumbnail,
         mediaInfo.platform
       );
-      // Optimistically add to store
       addJob({
         id: jobId,
         url: downloadUrl,
@@ -164,19 +162,15 @@ export function AddDownloadDialog({ open, onClose, prefillUrl }: Props) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      {/* Backdrop */}
       <div
         className="absolute inset-0 bg-black/70 backdrop-blur-sm"
         onClick={handleClose}
       />
 
-      {/* Dialog */}
       <div className="relative z-10 w-full max-w-2xl bg-card border border-border rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
-        {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-800">
           <div>
             <h2 className="text-base font-semibold text-foreground">{t("download.add")}</h2>
-            {/* Step indicator */}
             <div className="flex items-center gap-1 mt-1.5">
               {displaySteps.map((s, i) => (
                 <div key={s} className="flex items-center gap-1">
@@ -199,7 +193,6 @@ export function AddDownloadDialog({ open, onClose, prefillUrl }: Props) {
           </button>
         </div>
 
-        {/* Media info preview (when fetched) */}
         {mediaInfo && step !== "url" && (
           <div className="flex items-center gap-3 px-6 py-3 bg-muted/30 border-b border-border">
             {mediaInfo.thumbnail ? (
@@ -220,7 +213,6 @@ export function AddDownloadDialog({ open, onClose, prefillUrl }: Props) {
           </div>
         )}
 
-        {/* Step content */}
         <div className="flex-1 overflow-y-auto px-6 py-5">
           {step === "url" && (
             <URLStep
@@ -257,7 +249,6 @@ export function AddDownloadDialog({ open, onClose, prefillUrl }: Props) {
           )}
         </div>
 
-        {/* Footer nav */}
         <div className="flex items-center justify-between px-6 py-4 border-t border-border bg-card">
           <button
             onClick={handleBack}

@@ -28,13 +28,11 @@ export function SubtitleGeneratorPage() {
       setSrtPath(e.srtPath);
     });
     
-    // Listen for error events
     const unsubError = listen<any>("subtitle_generator:error", (e) => {
       setStatus("error");
       setErrorMsg(e.payload.error || "An unknown error occurred");
     });
 
-    // Listen for binary/model download progress events
     const unsubBinary = listen<{ id: string; percent: number; status: string }>(
       "binary-download-progress",
       (e) => {
