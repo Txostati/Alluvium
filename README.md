@@ -21,10 +21,10 @@
 - Resolution, codec (H.264, VP9, AV1, HEVC), FPS, and audio bitrate controls
 - Built-in BitTorrent and magnet link downloads via `aria2c`
 - Start/end video trimming with timeline slider and live FFmpeg progress
-- Offline `.srt` subtitle generation from local videos using `whisper.cpp`
+- Offline `.srt` subtitle generation from local videos using `whisper.cpp` (`tiny`, `base`, `small`, `medium`, `large-v3` models)
 - SponsorBlock segment removal/marking, subtitle embedding or burn-in, chapters, and thumbnail/metadata embedding
-- Automatic setup and background update checks for `yt-dlp`, `ffmpeg`, `ffprobe`, `aria2c`, and `whisper.cpp`
-- Top-bar or left-sidebar navigation, system/light/dark themes, accent colors, and 12 UI languages
+- Automatic setup and background update checks for external tools
+- Top-bar or left-sidebar navigation, system/light/dark themes, accent colors, and 12 UI languages (`en`, `tr`, `de`, `es`, `fr`, `it`, `ja`, `ko`, `pl`, `pt`, `ru`, `zh`)
 - Portable mode for running self-contained from any folder
 
 ## Download
@@ -39,6 +39,17 @@ Grab the latest build from the [Releases](https://github.com/Txostati/Alluvium/r
 | Linux (Universal) | `.AppImage` | `chmod +x Alluvium_0.1.0_amd64.AppImage && ./Alluvium_0.1.0_amd64.AppImage` |
 | Windows | `.exe` / `.msi` / portable `.zip` | Run installer or extract the portable archive |
 | macOS | `.dmg` (Apple Silicon & Intel) | Open `.dmg` and drag Alluvium to Applications |
+
+## Runtime Dependencies
+
+Alluvium automatically detects these tools on your system `PATH` or downloads and manages them in its local binaries directory on first launch. You can also set custom executable paths in **Settings > Binaries**.
+
+| Tool | Required | Purpose |
+| :--- | :--- | :--- |
+| [yt-dlp](https://github.com/yt-dlp/yt-dlp) | Yes | Media metadata extraction and video/audio downloading |
+| [FFmpeg & FFprobe](https://ffmpeg.org/) | Yes | Format merging, audio extraction, video trimming, subtitle burn-in, thumbnail/metadata embedding |
+| [aria2c](https://aria2.github.io/) | Yes | BitTorrent / magnet downloads and optional multi-connection HTTP downloads |
+| [whisper.cpp](https://github.com/ggerganov/whisper.cpp) | Optional | Offline speech-to-text `.srt` subtitle generation (downloaded only when used; on Linux requires `make` and `gcc`/`g++` to compile) |
 
 ## Portable Mode
 
@@ -57,19 +68,25 @@ Alluvium/
 
 ## Building from Source
 
-Requires Node.js 20+ and Rust (stable).
+### Prerequisites
 
-On Linux, install the WebKitGTK and GTK dependencies first:
+- **Node.js** 20+ and **npm**
+- **Rust** stable toolchain ([rustup](https://rustup.rs/))
+- **Linux system libraries:**
+  ```bash
+  # Debian / Ubuntu
+  sudo apt install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf build-essential
 
-```bash
-# Debian / Ubuntu
-sudo apt install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+  # Arch / CachyOS
+  sudo pacman -S webkit2gtk-4.1 gtk3 libsoup3 base-devel
 
-# Arch / CachyOS
-sudo pacman -S webkit2gtk-4.1 gtk3 libsoup3 base-devel
-```
+  # Fedora
+  sudo dnf install webkit2gtk4.1-devel gtk3-devel libappindicator-gtk3-devel librsvg2-devel
+  ```
+- **Windows:** [Microsoft Visual Studio C++ Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/) and WebView2 Runtime (pre-installed on Windows 11)
+- **macOS:** Xcode Command Line Tools (`xcode-select --install`)
 
-Run in development mode:
+### Development
 
 ```bash
 git clone https://github.com/Txostati/Alluvium.git
@@ -78,14 +95,20 @@ npm install
 npm run tauri dev
 ```
 
-Build release packages:
+### Release Builds
 
 ```bash
+# Build native installers for the current OS
 npm run tauri build
 
 # Linux release bundles (.deb, .rpm, .pkg.tar.zst, .AppImage, portable tar.gz)
 ./scripts/package-releases.sh
 ```
+
+## Tech Stack
+
+- **Shell & Backend:** Tauri v2, Rust (`tokio`, `reqwest`, `rusqlite` with bundled SQLite, `serde`, `regex`, `zip`, `tar`, `flate2`)
+- **Frontend:** React 19, TypeScript, Vite, Tailwind CSS, Radix UI, Zustand, i18next, Lucide Icons
 
 ## License
 
