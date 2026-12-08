@@ -11,8 +11,11 @@ use std::collections::HashMap;
 use std::io::Read;
 use std::process::{Child, Command, Stdio};
 use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
 use tauri::{AppHandle, Emitter};
 use tokio::sync::oneshot;
+
+const PROGRESS_EMIT_INTERVAL: Duration = Duration::from_millis(150);
 
 // Matches standard progress and completion lines:
 // [download]  45.3% of ~  123.45MiB at  3.50MiB/s ETA 00:32
@@ -549,6 +552,7 @@ pub fn spawn_download(
     let app_handle_stdout = app_handle.clone();
     let job_id_stdout = job_id.clone();
     std::thread::spawn(move || {
+        let mut last_emit: Option<Instant> = None;
         read_lines_cr_lf(stdout, |line| {
             if line.is_empty() {
                 return;
@@ -565,37 +569,53 @@ pub fn spawn_download(
 
             if let Some(caps) = PROGRESS_RE.captures(line) {
                 let percent: f64 = caps[1].parse().unwrap_or(0.0);
-                let file_size = caps.get(2).map(|m| m.as_str().to_string());
-                let speed = caps.get(3).map(|m| m.as_str().to_string());
-                let eta = caps.get(4).map(|m| m.as_str().to_string());
+                let now = Instant::now();
+                let should_emit = percent >= 100.0
+                    || last_emit
+                        .map(|t| now.duration_since(t) >= PROGRESS_EMIT_INTERVAL)
+                        .unwrap_or(true);
+                if should_emit {
+                    last_emit = Some(now);
+                    let file_size = caps.get(2).map(|m| m.as_str().to_string());
+                    let speed = caps.get(3).map(|m| m.as_str().to_string());
+                    let eta = caps.get(4).map(|m| m.as_str().to_string());
 
-                let event = DownloadProgressEvent {
-                    id: job_id_stdout.clone(),
-                    percent,
-                    speed,
-                    eta,
-                    file_size,
-                    fragment_index: None,
-                    fragment_count: None,
-                };
-                let _ = app_handle_stdout.emit("download:progress", event);
+                    let event = DownloadProgressEvent {
+                        id: job_id_stdout.clone(),
+                        percent,
+                        speed,
+                        eta,
+                        file_size,
+                        fragment_index: None,
+                        fragment_count: None,
+                    };
+                    let _ = app_handle_stdout.emit("download:progress", event);
+                }
             }
 
             if let Some(caps) = FRAG_RE.captures(line) {
                 let frag_idx: u32 = caps[1].parse().unwrap_or(0);
                 let frag_total: u32 = caps[2].parse().unwrap_or(0);
-                let event = DownloadProgressEvent {
-                    id: job_id_stdout.clone(),
-                    percent: if frag_total > 0 {
-                        (frag_idx as f64 / frag_total as f64) * 100.0
-                    } else { 0.0 },
-                    speed: None,
-                    eta: None,
-                    file_size: None,
-                    fragment_index: Some(frag_idx),
-                    fragment_count: Some(frag_total),
-                };
-                let _ = app_handle_stdout.emit("download:progress", event);
+                let now = Instant::now();
+                let should_emit = frag_idx >= frag_total
+                    || last_emit
+                        .map(|t| now.duration_since(t) >= PROGRESS_EMIT_INTERVAL)
+                        .unwrap_or(true);
+                if should_emit {
+                    last_emit = Some(now);
+                    let event = DownloadProgressEvent {
+                        id: job_id_stdout.clone(),
+                        percent: if frag_total > 0 {
+                            (frag_idx as f64 / frag_total as f64) * 100.0
+                        } else { 0.0 },
+                        speed: None,
+                        eta: None,
+                        file_size: None,
+                        fragment_index: Some(frag_idx),
+                        fragment_count: Some(frag_total),
+                    };
+                    let _ = app_handle_stdout.emit("download:progress", event);
+                }
             }
         });
     });
@@ -613,6 +633,7 @@ pub fn spawn_download(
         let app_handle_stderr = app_handle.clone();
         let job_id_stderr = job_id.clone();
         std::thread::spawn(move || {
+            let mut last_emit: Option<Instant> = None;
             read_lines_cr_lf(err_pipe, |line| {
                 if line.is_empty() {
                     return;
@@ -624,8 +645,15 @@ pub fn spawn_download(
                 }
 
                 if let Some(t_cap) = FFMPEG_TIME_RE.captures(line) {
+                    let now = Instant::now();
+                    if let Some(prev) = last_emit {
+                        if now.duration_since(prev) < PROGRESS_EMIT_INTERVAL {
+                            return;
+                        }
+                    }
                     if let Some(time_str) = t_cap.get(1).map(|m| m.as_str()) {
                         if let Some(current_sec) = parse_time_to_seconds(time_str) {
+                            last_emit = Some(now);
                             let percent = if let Some(total_dur) = trim_duration_sec {
                                 ((current_sec / total_dur) * 100.0).clamp(0.0, 99.5)
                             } else {
