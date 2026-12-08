@@ -1,6 +1,5 @@
 <div align="center">
-  <img src="public/logo.png" alt="Alluvium" width="96" />
-  <h1>Alluvium</h1>
+  <img src="public/banner.png" alt="Alluvium" width="100%" />
   <p>Cross-platform media downloader, BitTorrent client, and local subtitle generator.</p>
   <p>
     <a href="https://github.com/Txostati/Alluvium/releases">
@@ -17,7 +16,7 @@
 
 ## Features
 
-- Download video and audio from YouTube and 1,000+ supported sites via `yt-dlp` (MP4, MKV, WebM, MOV, MP3, M4A, Opus, FLAC, WAV)
+- Download video and audio from YouTube and supported sites via `yt-dlp` (MP4, MKV, WebM, MOV, MP3, M4A, Opus, FLAC, WAV)
 - Resolution, codec (H.264, VP9, AV1, HEVC), FPS, and audio bitrate controls
 - Built-in BitTorrent and magnet link downloads via `aria2c`
 - Start/end video trimming with timeline slider and live FFmpeg progress
@@ -109,6 +108,10 @@ npm run tauri build
 
 - **Shell & Backend:** Tauri v2, Rust (`tokio`, `reqwest`, `rusqlite` with bundled SQLite, `serde`, `regex`, `zip`, `tar`, `flate2`)
 - **Frontend:** React 19, TypeScript, Vite, Tailwind CSS, Radix UI, Zustand, i18next, Lucide Icons
+
+## Contributing
+
+Contributions, bug reports, and feature requests are welcome! Feel free to open an [Issue](https://github.com/Txostati/Alluvium/issues) or submit a Pull Request.
 
 ## License
 
