@@ -27,7 +27,7 @@ export function AppShell({ view, setView }: Props) {
         )}
       >
         <Sidebar view={view} setView={setView} layout={navLayout} />
-        <main className="flex-1 min-w-0 min-h-0 overflow-hidden bg-background relative">
+        <main className="flex-1 min-w-0 min-h-0 overflow-hidden bg-background relative pr-3 pb-1.5">
           <div className={view === "queue" ? "h-full animate-fade-in" : "hidden"}>
             <QueuePage />
           </div>
