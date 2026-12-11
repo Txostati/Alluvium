@@ -5,7 +5,7 @@ import { useSettingsStore } from "@/store/useSettingsStore";
 import { AppShell } from "@/components/layout/AppShell";
 import { SetupWizardModal } from "@/components/layout/SetupWizardModal";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import i18n from "@/i18n";
+import { setAppLanguage } from "@/i18n";
 
 export type View = "queue" | "history" | "settings" | "subtitle-generator";
 
@@ -85,11 +85,7 @@ export default function App() {
     mediaQuery.addEventListener("change", applyTheme);
 
     const langPref = settings.language || "system";
-    const activeLang =
-      langPref === "system" ? navigator.language.split("-")[0] : langPref;
-    if (i18n.language !== activeLang) {
-      i18n.changeLanguage(activeLang);
-    }
+    void setAppLanguage(langPref);
 
     const root = document.documentElement;
     if (!settings.accentColor || settings.accentColor === "blue") {

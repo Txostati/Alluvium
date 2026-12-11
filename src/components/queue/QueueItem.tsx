@@ -25,7 +25,7 @@ export function QueueItem({ job }: Props) {
     )}>
       <div className="relative w-24 h-14 rounded-lg overflow-hidden bg-muted shrink-0">
         {job.thumbnail ? (
-          <img src={job.thumbnail} alt="" className="w-full h-full object-cover" />
+          <img src={job.thumbnail} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover" />
         ) : (
           <div className="w-full h-full flex items-center justify-center text-2xl">
             {platformIcon(job.platform)}

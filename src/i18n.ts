@@ -1,44 +1,52 @@
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 import en from "./locales/en.json";
-import tr from "./locales/tr.json";
-import de from "./locales/de.json";
-import es from "./locales/es.json";
-import fr from "./locales/fr.json";
-import it from "./locales/it.json";
-import ja from "./locales/ja.json";
-import ko from "./locales/ko.json";
-import pl from "./locales/pl.json";
-import pt from "./locales/pt.json";
-import ru from "./locales/ru.json";
-import zh from "./locales/zh.json";
+
+const LOCALE_LOADERS: Record<string, () => Promise<{ default: Record<string, unknown> }>> = {
+  tr: () => import("./locales/tr.json"),
+  de: () => import("./locales/de.json"),
+  es: () => import("./locales/es.json"),
+  fr: () => import("./locales/fr.json"),
+  it: () => import("./locales/it.json"),
+  ja: () => import("./locales/ja.json"),
+  ko: () => import("./locales/ko.json"),
+  pl: () => import("./locales/pl.json"),
+  pt: () => import("./locales/pt.json"),
+  ru: () => import("./locales/ru.json"),
+  zh: () => import("./locales/zh.json"),
+};
+
+function resolveLang(lang: string): string {
+  const code = lang === "system" ? navigator.language.split("-")[0] : lang;
+  return code === "en" || code in LOCALE_LOADERS ? code : "en";
+}
+
+i18n.use(initReactI18next).init({
+  resources: {
+    en: { translation: en },
+  },
+  lng: "en",
+  fallbackLng: "en",
+  interpolation: {
+    escapeValue: false,
+  },
+});
+
+export async function setAppLanguage(lang: string): Promise<void> {
+  const target = resolveLang(lang);
+  if (target !== "en" && !i18n.hasResourceBundle(target, "translation")) {
+    const loader = LOCALE_LOADERS[target];
+    if (loader) {
+      const mod = await loader();
+      i18n.addResourceBundle(target, "translation", mod.default, true, true);
+    }
+  }
+  if (i18n.language !== target) {
+    await i18n.changeLanguage(target);
+  }
+}
 
 const savedLang = localStorage.getItem("alluvium-language") || "system";
-const systemLang = navigator.language.split("-")[0];
-const initialLang = savedLang === "system" ? systemLang : savedLang;
-
-i18n
-  .use(initReactI18next)
-  .init({
-    resources: {
-      en: { translation: en },
-      tr: { translation: tr },
-      de: { translation: de },
-      es: { translation: es },
-      fr: { translation: fr },
-      it: { translation: it },
-      ja: { translation: ja },
-      ko: { translation: ko },
-      pl: { translation: pl },
-      pt: { translation: pt },
-      ru: { translation: ru },
-      zh: { translation: zh },
-    },
-    lng: initialLang,
-    fallbackLng: "en",
-    interpolation: {
-      escapeValue: false,
-    },
-  });
+void setAppLanguage(savedLang);
 
 export default i18n;

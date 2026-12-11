@@ -6,7 +6,7 @@ import { useSettingsStore } from "@/store/useSettingsStore";
 import { checkBinaryVersions } from "@/lib/tauri";
 import type { AppSettings, BinaryVersions } from "@/types/download";
 import { cn } from "@/lib/utils";
-import i18n from "@/i18n";
+import { setAppLanguage } from "@/i18n";
 import { Toggle } from "@/components/ui/Toggle";
 import { Select } from "@/components/ui/Select";
 
@@ -48,8 +48,7 @@ export function SettingsPage() {
   const patch = (p: Partial<AppSettings>) => update(p);
 
   const handleLanguageChange = (lang: string) => {
-    const activeLang = lang === "system" ? navigator.language.split("-")[0] : lang;
-    i18n.changeLanguage(activeLang);
+    void setAppLanguage(lang);
     localStorage.setItem("alluvium-language", lang);
     update({ language: lang });
   };
