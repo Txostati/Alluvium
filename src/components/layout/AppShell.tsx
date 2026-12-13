@@ -31,15 +31,19 @@ export function AppShell({ view, setView }: Props) {
           <div className={view === "queue" ? "h-full animate-fade-in" : "hidden"}>
             <QueuePage />
           </div>
-          <div className={view === "history" ? "h-full animate-fade-in" : "hidden"}>
-            <HistoryPage />
-          </div>
+          {view === "history" && (
+            <div className="h-full animate-fade-in">
+              <HistoryPage />
+            </div>
+          )}
           <div className={view === "subtitle-generator" ? "h-full animate-fade-in" : "hidden"}>
             <SubtitleGeneratorPage />
           </div>
-          <div className={view === "settings" ? "h-full animate-fade-in" : "hidden"}>
-            <SettingsPage />
-          </div>
+          {view === "settings" && (
+            <div className="h-full animate-fade-in">
+              <SettingsPage />
+            </div>
+          )}
         </main>
       </div>
     </div>

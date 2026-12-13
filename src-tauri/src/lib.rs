@@ -296,6 +296,21 @@ pub fn run() {
                 if let Some(icon) = app.default_window_icon() {
                     let _ = window.set_icon(icon.clone());
                 }
+                #[cfg(target_os = "linux")]
+                {
+                    use webkit2gtk::{CacheModel, SettingsExt, WebContextExt, WebViewExt};
+                    let _ = window.with_webview(|wv| {
+                        let view = wv.inner();
+                        if let Some(ctx) = view.context() {
+                            ctx.set_cache_model(CacheModel::DocumentViewer);
+                        }
+                        if let Some(settings) = view.settings() {
+                            settings.set_enable_page_cache(false);
+                            settings.set_enable_webgl(false);
+                            settings.set_enable_webaudio(false);
+                        }
+                    });
+                }
             }
             Ok(())
         })

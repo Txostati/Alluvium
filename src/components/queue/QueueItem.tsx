@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { cn, platformIcon, platformColor } from "@/lib/utils";
+import { cn, platformIcon, platformColor, optimizeThumbnailUrl } from "@/lib/utils";
 import type { DownloadJob } from "@/types/download";
 import { useQueueStore } from "@/store/useQueueStore";
 import { openFolder } from "@/lib/tauri";
@@ -25,7 +25,7 @@ export function QueueItem({ job }: Props) {
     )}>
       <div className="relative w-24 h-14 rounded-lg overflow-hidden bg-muted shrink-0">
         {job.thumbnail ? (
-          <img src={job.thumbnail} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover" />
+          <img src={optimizeThumbnailUrl(job.thumbnail)} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover" />
         ) : (
           <div className="w-full h-full flex items-center justify-center text-2xl">
             {platformIcon(job.platform)}

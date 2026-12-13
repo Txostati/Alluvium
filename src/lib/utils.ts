@@ -49,3 +49,12 @@ export function relativeTime(timestamp: number): string {
   if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
   return `${Math.floor(diff / 86400)}d ago`;
 }
+
+export function optimizeThumbnailUrl(url: string): string {
+  if (!url) return url;
+  // Use 320x180 mqdefault for YouTube card thumbnails instead of 1280x720 (~16x less decoded RAM)
+  return url.replace(
+    /^(https?:\/\/i\d*\.ytimg\.com\/vi)(?:_webp)?(\/[^/?#]+\/)(?:maxresdefault|sddefault|hqdefault|hq720)\.(?:jpg|webp)(.*)$/i,
+    "$1$2mqdefault.jpg$3"
+  );
+}

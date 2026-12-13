@@ -52,6 +52,7 @@ export function SetupWizardModal() {
   const popoverRef = useRef<HTMLDivElement | null>(null);
   const priorFocusRef = useRef<HTMLElement | null>(null);
   const dismissTimerRef = useRef<number | null>(null);
+  const hasRunStartupRef = useRef(false);
 
   const announce = useCallback((visibleText: string, hasActions: boolean) => {
     const message = hasActions ? `${visibleText}. Actions available.` : visibleText;
@@ -261,9 +262,13 @@ export function SetupWizardModal() {
   );
 
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      checkStartupAndUpdates(false);
-    }, 600);
+    let timer: number | undefined;
+    if (!hasRunStartupRef.current) {
+      hasRunStartupRef.current = true;
+      timer = window.setTimeout(() => {
+        checkStartupAndUpdates(false);
+      }, 600);
+    }
 
     const onManualCheck = (e: Event) => {
       const custom = e as CustomEvent<{ manual?: boolean }>;
@@ -287,7 +292,7 @@ export function SetupWizardModal() {
     window.addEventListener("alluvium:install-binary", onInstallSingle);
 
     return () => {
-      window.clearTimeout(timer);
+      if (timer !== undefined) window.clearTimeout(timer);
       window.removeEventListener("alluvium:check-updates", onManualCheck);
       window.removeEventListener("alluvium:install-binary", onInstallSingle);
     };

@@ -11,7 +11,7 @@ import {
 } from "@/lib/tauri";
 import type { HistoryItem } from "@/types/download";
 import { formatDuration } from "@/types/download";
-import { platformIcon, platformColor, relativeTime } from "@/lib/utils";
+import { platformIcon, platformColor, relativeTime, optimizeThumbnailUrl } from "@/lib/utils";
 import { useQueueStore, type DownloadCategory } from "@/store/useQueueStore";
 import { useSettingsStore } from "@/store/useSettingsStore";
 import { CategoryFilterBar, type CategoryCounts } from "@/components/ui/CategoryFilterBar";
@@ -46,7 +46,7 @@ export function HistoryPage() {
     try {
       const data = query.trim()
         ? await searchHistoryItems(query)
-        : await getHistory(0, 100);
+        : await getHistory(0, 40);
       setItems(data);
     } catch { /* ignore */ }
     finally { setLoading(false); }
@@ -174,7 +174,7 @@ export function HistoryPage() {
             <div key={item.id} className="flex gap-3 p-3 rounded-xl bg-card border border-border hover:border-primary/30 transition-all group">
               <div className="w-16 h-10 rounded-md overflow-hidden bg-muted shrink-0">
                 {item.thumbnail ? (
-                  <img src={item.thumbnail} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover" />
+                  <img src={optimizeThumbnailUrl(item.thumbnail)} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover" />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center text-xl">
                     {platformIcon(item.platform)}
