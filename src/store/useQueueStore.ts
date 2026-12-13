@@ -12,6 +12,8 @@ import {
   onDownloadError,
   getQueue,
   cancelJob,
+  removeJob as removeJobBackend,
+  clearCompletedJobs as clearCompletedJobsBackend,
 } from "@/lib/tauri";
 
 export type DownloadCategory = "all" | "video" | "audio" | "torrent";
@@ -157,13 +159,15 @@ export const useQueueStore = create<QueueStore>()(
       }
     },
 
-    removeJob: (id) =>
+    removeJob: (id) => {
       set((state) => {
         const { [id]: _, ...rest } = state.jobs;
         return { jobs: rest };
-      }),
+      });
+      void removeJobBackend(id).catch(() => {});
+    },
 
-    clearCompletedJobs: () =>
+    clearCompletedJobs: () => {
       set((state) => {
         const remaining: Record<string, DownloadJob> = {};
         for (const [id, job] of Object.entries(state.jobs)) {
@@ -172,7 +176,9 @@ export const useQueueStore = create<QueueStore>()(
           }
         }
         return { jobs: remaining };
-      }),
+      });
+      void clearCompletedJobsBackend().catch(() => {});
+    },
 
     activeCount: () => {
       const jobs = get().jobs;

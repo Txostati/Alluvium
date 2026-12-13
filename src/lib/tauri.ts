@@ -35,6 +35,12 @@ export const getQueue = () => invoke<DownloadJob[]>("get_queue");
 export const cancelJob = (jobId: string) =>
   invoke<void>("cancel_job", { jobId });
 
+export const removeJob = (jobId: string) =>
+  invoke<void>("remove_job", { jobId });
+
+export const clearCompletedJobs = () =>
+  invoke<void>("clear_completed_jobs");
+
 export const getHistory = (page: number, limit: number) =>
   invoke<HistoryItem[]>("get_history", { page, limit });
 

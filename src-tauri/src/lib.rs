@@ -86,6 +86,16 @@ fn cancel_job(job_id: String, state: State<'_, AppState>) -> Result<(), AppError
 }
 
 #[tauri::command]
+fn remove_job(job_id: String, state: State<'_, AppState>) {
+    state.queue.remove_job(&job_id);
+}
+
+#[tauri::command]
+fn clear_completed_jobs(state: State<'_, AppState>) {
+    state.queue.clear_completed();
+}
+
+#[tauri::command]
 fn get_history(
     page: u32,
     limit: u32,
@@ -297,6 +307,8 @@ pub fn run() {
             add_to_queue,
             get_queue,
             cancel_job,
+            remove_job,
+            clear_completed_jobs,
             // History
             get_history,
             clear_history,

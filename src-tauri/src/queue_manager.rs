@@ -75,6 +75,23 @@ impl QueueManager {
         Ok(())
     }
 
+    pub fn remove_job(&self, id: &str) {
+        if let Ok(mut senders) = self.cancel_senders.lock() {
+            senders.remove(id);
+        }
+        if let Ok(mut jobs) = self.jobs.lock() {
+            jobs.remove(id);
+        }
+    }
+
+    pub fn clear_completed(&self) {
+        if let Ok(mut jobs) = self.jobs.lock() {
+            jobs.retain(|_, j| {
+                !matches!(j.status, JobStatus::Complete | JobStatus::Failed | JobStatus::Cancelled)
+            });
+        }
+    }
+
     pub fn enqueue(
         self: &Arc<Self>,
         url: String,
@@ -277,7 +294,7 @@ impl QueueManager {
                                 manager.set_job_error(&job_id_clone, &err);
                                 let _ = app_handle.emit(
                                     "download:error",
-                                    DownloadErrorEvent { id: job_id_clone, message: err },
+                                    DownloadErrorEvent { id: job_id_clone.clone(), message: err },
                                 );
                             }
                         }
@@ -286,7 +303,7 @@ impl QueueManager {
                             manager.set_job_error(&job_id_clone, &err);
                             let _ = app_handle.emit(
                                 "download:error",
-                                DownloadErrorEvent { id: job_id_clone, message: err },
+                                DownloadErrorEvent { id: job_id_clone.clone(), message: err },
                             );
                         }
                     }
@@ -296,7 +313,7 @@ impl QueueManager {
                     manager.set_job_error(&job_id_clone, &msg);
                     let _ = app_handle.emit(
                         "download:error",
-                        DownloadErrorEvent { id: job_id_clone, message: msg },
+                        DownloadErrorEvent { id: job_id_clone.clone(), message: msg },
                     );
                 }
                 Err(e) => {
@@ -304,11 +321,14 @@ impl QueueManager {
                     manager.set_job_error(&job_id_clone, &msg);
                     let _ = app_handle.emit(
                         "download:error",
-                        DownloadErrorEvent { id: job_id_clone, message: msg },
+                        DownloadErrorEvent { id: job_id_clone.clone(), message: msg },
                     );
                 }
             }
 
+            if let Ok(mut senders) = manager.cancel_senders.lock() {
+                senders.remove(&job_id_clone);
+            }
             drop(permit);
         });
 

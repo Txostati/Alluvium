@@ -3,6 +3,7 @@ use crate::error::AppError;
 use crate::state::AppState;
 use crate::types::BinaryUpdateInfo;
 use futures_util::StreamExt;
+use once_cell::sync::Lazy;
 use reqwest::Client;
 use std::env::consts::{ARCH, OS};
 use std::fs::File;
@@ -10,6 +11,14 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 use tauri::{AppHandle, Emitter, Manager, State};
+
+static HTTP_CLIENT: Lazy<Client> = Lazy::new(|| {
+    Client::builder()
+        .user_agent("Alluvium/0.1.0")
+        .connect_timeout(Duration::from_secs(15))
+        .build()
+        .expect("Failed to build HTTP client")
+});
 
 #[derive(serde::Serialize, Clone)]
 pub struct DownloadProgress {
@@ -86,13 +95,7 @@ pub async fn download_file(
     dest_path: &Path,
     id: &str,
 ) -> Result<(), AppError> {
-    let client = Client::builder()
-        .user_agent("Alluvium/0.1.0")
-        .connect_timeout(Duration::from_secs(15))
-        .build()
-        .map_err(|e| AppError::Unknown(e.to_string()))?;
-
-    let res = client
+    let res = HTTP_CLIENT
         .get(url)
         .send()
         .await
@@ -517,15 +520,11 @@ fn is_version_newer(current: &str, latest: &str) -> bool {
 }
 
 async fn fetch_latest_github_tag(repo: &str) -> Option<String> {
-    let client = Client::builder()
-        .user_agent("Alluvium/0.1.0")
-        .timeout(Duration::from_secs(6))
-        .build()
-        .ok()?;
+    let timeout = Duration::from_secs(6);
 
     // Try /releases/latest redirect first to avoid GitHub API rate limits
     let release_url = format!("https://github.com/{}/releases/latest", repo);
-    if let Ok(resp) = client.head(&release_url).send().await {
+    if let Ok(resp) = HTTP_CLIENT.head(&release_url).timeout(timeout).send().await {
         let final_path = resp.url().path();
         if let Some(pos) = final_path.find("/releases/tag/") {
             let tag = &final_path[pos + "/releases/tag/".len()..];
@@ -536,7 +535,7 @@ async fn fetch_latest_github_tag(repo: &str) -> Option<String> {
     }
 
     let api_url = format!("https://api.github.com/repos/{}/releases/latest", repo);
-    if let Ok(resp) = client.get(&api_url).send().await {
+    if let Ok(resp) = HTTP_CLIENT.get(&api_url).timeout(timeout).send().await {
         if let Ok(json) = resp.json::<serde_json::Value>().await {
             if let Some(tag) = json.get("tag_name").and_then(|v| v.as_str()) {
                 return Some(tag.trim_start_matches("release-").to_string());
