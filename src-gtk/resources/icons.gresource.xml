@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gresources>
+  <gresource prefix="/com/alluvium/desktop/icons">
+    <file>scalable/actions/alluvium-download-symbolic.svg</file>
+    <file>scalable/actions/alluvium-history-symbolic.svg</file>
+    <file>scalable/actions/alluvium-message-square-symbolic.svg</file>
+    <file>scalable/actions/alluvium-settings-symbolic.svg</file>
+    <file>scalable/actions/alluvium-layers-symbolic.svg</file>
+    <file>scalable/actions/alluvium-film-symbolic.svg</file>
+    <file>scalable/actions/alluvium-music-symbolic.svg</file>
+    <file>scalable/actions/alluvium-magnet-symbolic.svg</file>
+    <file>scalable/actions/alluvium-globe-symbolic.svg</file>
+    <file>scalable/actions/alluvium-wrench-symbolic.svg</file>
+    <file>scalable/actions/alluvium-shield-symbolic.svg</file>
+    <file>scalable/actions/alluvium-cpu-symbolic.svg</file>
+    <file>scalable/actions/alluvium-panel-left-symbolic.svg</file>
+    <file>scalable/actions/alluvium-panel-top-symbolic.svg</file>
+    <file>scalable/actions/alluvium-chevron-down-symbolic.svg</file>
+    <file>scalable/actions/alluvium-chevron-right-symbolic.svg</file>
+    <file>scalable/actions/alluvium-plus-symbolic.svg</file>
+    <file>scalable/actions/alluvium-trash-2-symbolic.svg</file>
+    <file>scalable/actions/alluvium-save-symbolic.svg</file>
+    <file>scalable/actions/alluvium-folder-open-symbolic.svg</file>
+    <file>scalable/actions/alluvium-refresh-cw-symbolic.svg</file>
+    <file>scalable/actions/alluvium-upload-symbolic.svg</file>
+    <file>scalable/actions/alluvium-play-symbolic.svg</file>
+    <file>scalable/actions/alluvium-x-symbolic.svg</file>
+    <file>scalable/actions/alluvium-check-circle-2-symbolic.svg</file>
+    <file>scalable/actions/alluvium-alert-circle-symbolic.svg</file>
+    <file>scalable/actions/alluvium-clipboard-symbolic.svg</file>
+    <file>scalable/actions/alluvium-chevron-left-symbolic.svg</file>
+    <file>scalable/actions/alluvium-link-symbolic.svg</file>
+    <file>scalable/actions/alluvium-file-up-symbolic.svg</file>
+    <file>scalable/actions/alluvium-scissors-symbolic.svg</file>
+    <file>scalable/actions/alluvium-clock-symbolic.svg</file>
+    <file>scalable/actions/alluvium-sparkles-symbolic.svg</file>
+  </gresource>
+</gresources>

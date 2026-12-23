@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:gpa="https://www.gtk.org/grappa" gpa:rendering="symbolic" gpa:version="1" gpa:state="0" width="16" height="16" viewBox="0 0 24 24">
+  <path d="M12 15V3" fill="none" stroke="#2e3436" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="transparent-fill foreground-stroke" gpa:stroke="foreground" gpa:states="0"/>
+  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" fill="none" stroke="#2e3436" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="transparent-fill foreground-stroke" gpa:stroke="foreground" gpa:states="0"/>
+  <path d="m7 10 5 5 5-5" fill="none" stroke="#2e3436" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="transparent-fill foreground-stroke" gpa:stroke="foreground" gpa:states="0"/>
+</svg>
