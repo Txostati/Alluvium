@@ -2,7 +2,7 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-VERSION="0.1.0"
+VERSION="0.2.0"
 RELEASE_DIR="${REPO_ROOT}/releases"
 BIN_PATH="${REPO_ROOT}/src-tauri/target/release/alluvium"
 
@@ -76,7 +76,7 @@ APPIMAGE_OUT="${RELEASE_DIR}/appimage/Alluvium_${VERSION}_amd64.AppImage"
 cat > "${APPIMAGE_OUT}" <<'EOF'
 #!/usr/bin/env bash
 set -e
-APPIMAGE_VERSION="0.1.0"
+APPIMAGE_VERSION="0.2.0"
 SELF="$(readlink -f "$0")"
 
 case "${1:-}" in

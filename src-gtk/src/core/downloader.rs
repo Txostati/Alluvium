@@ -13,7 +13,7 @@ use std::time::Duration;
 
 static HTTP_CLIENT: Lazy<Client> = Lazy::new(|| {
     Client::builder()
-        .user_agent("Alluvium/0.1.0")
+        .user_agent(concat!("Alluvium/", env!("CARGO_PKG_VERSION")))
         .connect_timeout(Duration::from_secs(15))
         .build()
         .expect("Failed to build HTTP client")

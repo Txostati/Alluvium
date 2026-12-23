@@ -1,6 +1,6 @@
 # Build Windows installers and portable zip
 $ErrorActionPreference = "Stop"
-$Version = "0.1.0"
+$Version = "0.2.0"
 
 Write-Host "==> Building Alluvium v$Version for Windows (NSIS .exe, .msi, and Portable .zip)..."
 npm run build

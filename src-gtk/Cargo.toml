@@ -1,6 +1,6 @@
 [package]
 name = "alluvium-gtk"
-version = "0.1.0"
+version = "0.2.0"
 description = "Cross-platform media downloader, BitTorrent client, and local subtitle generator"
 authors = ["Txostati"]
 license = "GPL-3.0-only"

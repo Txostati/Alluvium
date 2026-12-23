@@ -32,10 +32,10 @@ Grab the latest build from the [Releases](https://github.com/Txostati/Alluvium/r
 
 | Platform | Format | Install / Run |
 | :--- | :--- | :--- |
-| Arch / CachyOS | `.pkg.tar.zst` | `sudo pacman -U alluvium-0.1.0-1-x86_64.pkg.tar.zst` |
-| Debian / Ubuntu | `.deb` | `sudo apt install ./Alluvium_0.1.0_amd64.deb` |
-| Fedora / openSUSE | `.rpm` | `sudo dnf install ./Alluvium-0.1.0-1.x86_64.rpm` |
-| Linux (Universal) | `.AppImage` | `chmod +x Alluvium_0.1.0_amd64.AppImage && ./Alluvium_0.1.0_amd64.AppImage` |
+| Arch / CachyOS | `.pkg.tar.zst` | `sudo pacman -U alluvium-0.2.0-1-x86_64.pkg.tar.zst` |
+| Debian / Ubuntu | `.deb` | `sudo apt install ./Alluvium_0.2.0_amd64.deb` |
+| Fedora / openSUSE | `.rpm` | `sudo dnf install ./Alluvium-0.2.0-1.x86_64.rpm` |
+| Linux (Universal) | `.AppImage` | `chmod +x Alluvium_0.2.0_amd64.AppImage && ./Alluvium_0.2.0_amd64.AppImage` |
 | Windows | `.exe` / `.msi` / portable `.zip` | Run installer or extract the portable archive |
 | macOS | `.dmg` (Apple Silicon & Intel) | Open `.dmg` and drag Alluvium to Applications |
 

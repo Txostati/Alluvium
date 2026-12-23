@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-VERSION="0.1.0"
+VERSION="0.2.0"
 
 echo "==> Building Alluvium v${VERSION} for macOS (.dmg, .app, and Portable .tar.gz)..."
 npm run build

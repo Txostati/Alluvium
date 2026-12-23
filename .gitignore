@@ -13,6 +13,7 @@ dist-ssr
 *.local
 
 # Build & release artifacts (upload to GitHub Releases instead of committing)
+src-gtk/target/
 releases/
 packaging/cachyos/pkg/
 packaging/cachyos/src/

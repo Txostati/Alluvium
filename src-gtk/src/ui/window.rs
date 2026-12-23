@@ -259,7 +259,7 @@ pub fn build_main_window(app: &adw::Application, core: Arc<AppCore>, rx: EventRe
     v_footer.set_margin_top(6);
     v_footer.set_margin_start(4);
     v_footer.set_margin_end(4);
-    let ver_lbl = gtk4::Label::new(Some("v0.1.0"));
+    let ver_lbl = gtk4::Label::new(Some(concat!("v", env!("CARGO_PKG_VERSION"))));
     ver_lbl.add_css_class("alluvium-muted");
     ver_lbl.add_css_class("alluvium-xs");
     ver_lbl.set_halign(gtk4::Align::Start);

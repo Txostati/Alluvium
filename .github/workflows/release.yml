@@ -71,7 +71,7 @@ jobs:
           New-Item -ItemType Directory -Force -Path portable/Alluvium-Portable
           Copy-Item src-tauri/target/release/alluvium.exe portable/Alluvium-Portable/Alluvium.exe
           Set-Content -Path portable/Alluvium-Portable/portable.txt -Value "Alluvium Portable Mode Enabled"
-          Compress-Archive -Path portable/Alluvium-Portable/* -DestinationPath Alluvium_0.1.0_windows_x64_portable.zip
+          Compress-Archive -Path portable/Alluvium-Portable/* -DestinationPath Alluvium_0.2.0_windows_x64_portable.zip
 
       - name: Package Linux Portable (.tar.gz)
         if: matrix.platform == 'ubuntu-22.04'
@@ -80,7 +80,7 @@ jobs:
           cp src-tauri/target/release/alluvium portable/Alluvium-Portable/alluvium
           chmod +x portable/Alluvium-Portable/alluvium
           echo "Alluvium Portable Mode Enabled" > portable/Alluvium-Portable/portable.txt
-          tar -czf Alluvium_0.1.0_linux_x64_portable.tar.gz -C portable Alluvium-Portable
+          tar -czf Alluvium_0.2.0_linux_x64_portable.tar.gz -C portable Alluvium-Portable
 
       - name: Upload Portable Artifacts
         if: matrix.platform == 'windows-latest' || matrix.platform == 'ubuntu-22.04'
