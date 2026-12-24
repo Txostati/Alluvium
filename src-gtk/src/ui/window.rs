@@ -522,7 +522,7 @@ pub fn build_main_window(app: &adw::Application, core: Arc<AppCore>, rx: EventRe
                 return;
             }
             banner.set_button_label(None);
-            banner.set_title("Updating components...");
+            banner.set_title(&i18n.borrow().t("updates.updating"));
 
             let events = core.events.clone();
             let (tx, rx_done) = async_channel::bounded::<Result<(), String>>(1);
@@ -553,7 +553,11 @@ pub fn build_main_window(app: &adw::Application, core: Arc<AppCore>, rx: EventRe
                     pending_c.borrow_mut().clear();
                     match res {
                         Ok(()) => toast_c(i18n_c.borrow().t("updates.update_success")),
-                        Err(e) => toast_c(format!("Update failed: {}", e)),
+                        Err(e) => toast_c(
+                            i18n_c
+                                .borrow()
+                                .t_fmt("updates.update_failed", &[("error", &e)]),
+                        ),
                     }
                 }
             });
@@ -586,9 +590,10 @@ pub fn build_main_window(app: &adw::Application, core: Arc<AppCore>, rx: EventRe
 
                 if !missing_req.is_empty() {
                     let names: Vec<String> = missing_req.iter().map(|u| u.name.clone()).collect();
-                    banner.set_title(&format!(
-                        "Installing required tools: {}...",
-                        names.join(", ")
+                    let names_joined = names.join(", ");
+                    banner.set_title(&i18n_c.borrow().t_fmt(
+                        "updates.installing_required",
+                        &[("names", &names_joined)],
                     ));
                     banner.set_button_label(None);
                     banner.set_revealed(true);
@@ -615,7 +620,11 @@ pub fn build_main_window(app: &adw::Application, core: Arc<AppCore>, rx: EventRe
                         banner.set_revealed(false);
                         match res {
                             Ok(()) => toast(i18n_c.borrow().t("updates.setup_complete")),
-                            Err(e) => toast(format!("Setup warning: {}", e)),
+                            Err(e) => toast(
+                                i18n_c
+                                    .borrow()
+                                    .t_fmt("updates.setup_warning", &[("error", &e)]),
+                            ),
                         }
                     }
                     return;
@@ -689,12 +698,18 @@ pub fn build_main_window(app: &adw::Application, core: Arc<AppCore>, rx: EventRe
                             .file_name()
                             .map(|n| n.to_string_lossy().to_string())
                             .unwrap_or(ev.output_path);
-                        show_toast(format!("Download complete: {}", name));
+                        show_toast(
+                            i18n.borrow()
+                                .t_fmt("queue.toast_complete", &[("name", &name)]),
+                        );
                     }
                     AppEvent::DownloadError(ev) => {
                         queue_view.refresh();
                         update_badges();
-                        show_toast(format!("Download failed: {}", ev.message));
+                        show_toast(
+                            i18n.borrow()
+                                .t_fmt("queue.toast_failed", &[("error", &ev.message)]),
+                        );
                     }
                     AppEvent::QueueChanged => {
                         queue_view.refresh();
@@ -715,11 +730,14 @@ pub fn build_main_window(app: &adw::Application, core: Arc<AppCore>, rx: EventRe
                     }
                     AppEvent::SubtitleComplete(ev) => {
                         subtitle_view.on_complete(&ev);
-                        show_toast("Subtitles generated successfully!".to_string());
+                        show_toast(i18n.borrow().t("ai_subtitles.toast_complete"));
                     }
                     AppEvent::SubtitleError(ev) => {
                         subtitle_view.on_error(&ev);
-                        show_toast(format!("Subtitle error: {}", ev.error));
+                        show_toast(
+                            i18n.borrow()
+                                .t_fmt("ai_subtitles.toast_error", &[("error", &ev.error)]),
+                        );
                     }
                     AppEvent::SettingsChanged => {
                         let s = core.settings.read().unwrap().clone();

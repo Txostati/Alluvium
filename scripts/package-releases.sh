@@ -2,50 +2,82 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-VERSION="0.2.0"
+VERSION="$(grep -m1 '^version = ' "${REPO_ROOT}/src-gtk/Cargo.toml" | sed 's/version = "\(.*\)"/\1/')"
 RELEASE_DIR="${REPO_ROOT}/releases"
-BIN_PATH="${REPO_ROOT}/src-tauri/target/release/alluvium"
+BIN_PATH="${REPO_ROOT}/src-gtk/target/release/alluvium-gtk"
+ICONS_DIR="${REPO_ROOT}/src-gtk/resources/app-icons"
+
+echo "==> Building Alluvium v${VERSION} (Rust + GTK4/Libadwaita)..."
+cargo build --release --manifest-path "${REPO_ROOT}/src-gtk/Cargo.toml"
 
 echo "==> Packaging Alluvium v${VERSION} release artifacts into ${RELEASE_DIR}..."
 
 rm -rf "${RELEASE_DIR}"
 mkdir -p \
-  "${RELEASE_DIR}/ubuntu-debian" \
-  "${RELEASE_DIR}/cachyos-arch" \
+  "${RELEASE_DIR}/binary" \
   "${RELEASE_DIR}/appimage" \
-  "${RELEASE_DIR}/rpm" \
-  "${RELEASE_DIR}/portable/Alluvium-Portable-Linux-x64" \
-  "${RELEASE_DIR}/binary"
+  "${RELEASE_DIR}/portable/Alluvium-Portable-Linux-x64"
 
 # 1. Standalone Binary
 cp "${BIN_PATH}" "${RELEASE_DIR}/binary/alluvium-${VERSION}-linux-x86_64"
 chmod +x "${RELEASE_DIR}/binary/alluvium-${VERSION}-linux-x86_64"
 
-# 2. Ubuntu / Debian (.deb)
-DEB_SRC="${REPO_ROOT}/src-tauri/target/release/bundle/deb/Alluvium_${VERSION}_amd64.deb"
-if [ -f "${DEB_SRC}" ]; then
-  cp "${DEB_SRC}" "${RELEASE_DIR}/ubuntu-debian/Alluvium_${VERSION}_amd64.deb"
+# 2. Debian / Ubuntu (.deb) when dpkg-deb is available
+if command -v dpkg-deb >/dev/null 2>&1; then
+  echo "==> Building Debian / Ubuntu package (.deb)..."
+  mkdir -p "${RELEASE_DIR}/ubuntu-debian"
+  DEB_TMP="$(mktemp -d)"
+  DEB_ROOT="${DEB_TMP}/alluvium_${VERSION}_amd64"
+  mkdir -p \
+    "${DEB_ROOT}/DEBIAN" \
+    "${DEB_ROOT}/usr/bin" \
+    "${DEB_ROOT}/usr/share/applications" \
+    "${DEB_ROOT}/usr/share/icons/hicolor/32x32/apps" \
+    "${DEB_ROOT}/usr/share/icons/hicolor/64x64/apps" \
+    "${DEB_ROOT}/usr/share/icons/hicolor/128x128/apps" \
+    "${DEB_ROOT}/usr/share/icons/hicolor/256x256/apps" \
+    "${DEB_ROOT}/usr/share/icons/hicolor/512x512/apps"
+
+  install -m755 "${BIN_PATH}" "${DEB_ROOT}/usr/bin/alluvium"
+  install -m644 "${REPO_ROOT}/alluvium.desktop" "${DEB_ROOT}/usr/share/applications/alluvium.desktop"
+  install -m644 "${ICONS_DIR}/32x32.png" "${DEB_ROOT}/usr/share/icons/hicolor/32x32/apps/alluvium.png"
+  install -m644 "${ICONS_DIR}/64x64.png" "${DEB_ROOT}/usr/share/icons/hicolor/64x64/apps/alluvium.png"
+  install -m644 "${ICONS_DIR}/128x128.png" "${DEB_ROOT}/usr/share/icons/hicolor/128x128/apps/alluvium.png"
+  install -m644 "${ICONS_DIR}/128x128@2x.png" "${DEB_ROOT}/usr/share/icons/hicolor/256x256/apps/alluvium.png"
+  install -m644 "${ICONS_DIR}/icon.png" "${DEB_ROOT}/usr/share/icons/hicolor/512x512/apps/alluvium.png"
+
+  cat > "${DEB_ROOT}/DEBIAN/control" <<EOF
+Package: alluvium
+Version: ${VERSION}
+Section: net
+Priority: optional
+Architecture: amd64
+Depends: libgtk-4-1 (>= 4.14), libadwaita-1-0 (>= 1.7), hicolor-icon-theme
+Maintainer: Txostati
+Description: Cross-platform media downloader, BitTorrent client, and local subtitle generator
+EOF
+
+  dpkg-deb --build --root-owner-group "${DEB_ROOT}" "${RELEASE_DIR}/ubuntu-debian/Alluvium_${VERSION}_amd64.deb"
+  rm -rf "${DEB_TMP}"
 fi
 
-# 3. RPM (.rpm)
-RPM_SRC="$(find "${REPO_ROOT}/src-tauri/target/release/bundle/rpm" -name "*.rpm" 2>/dev/null | head -n 1 || true)"
-if [ -n "${RPM_SRC}" ] && [ -f "${RPM_SRC}" ]; then
-  cp "${RPM_SRC}" "${RELEASE_DIR}/rpm/Alluvium-${VERSION}-1.x86_64.rpm"
+# 3. CachyOS / Arch Linux (.pkg.tar.zst) when makepkg is available
+if command -v makepkg >/dev/null 2>&1; then
+  echo "==> Building CachyOS / Arch Linux package (.pkg.tar.zst)..."
+  mkdir -p "${RELEASE_DIR}/cachyos-arch"
+  (
+    cd "${REPO_ROOT}/packaging/cachyos"
+    rm -f ./*.pkg.tar.zst
+    makepkg -f --nodeps
+  )
+  PKG_SRC="$(find "${REPO_ROOT}/packaging/cachyos" -maxdepth 1 -name "*.pkg.tar.zst" | head -n 1 || true)"
+  if [ -n "${PKG_SRC}" ] && [ -f "${PKG_SRC}" ]; then
+    cp "${PKG_SRC}" "${RELEASE_DIR}/cachyos-arch/alluvium-${VERSION}-1-x86_64.pkg.tar.zst"
+    cp "${REPO_ROOT}/packaging/cachyos/PKGBUILD" "${RELEASE_DIR}/cachyos-arch/PKGBUILD"
+  fi
 fi
 
-# 4. CachyOS / Arch Linux (.pkg.tar.zst)
-echo "==> Building CachyOS / Arch Linux package (.pkg.tar.zst)..."
-(
-  cd "${REPO_ROOT}/packaging/cachyos"
-  makepkg -f --nodeps
-)
-PKG_SRC="$(find "${REPO_ROOT}/packaging/cachyos" -name "*.pkg.tar.zst" | head -n 1 || true)"
-if [ -n "${PKG_SRC}" ] && [ -f "${PKG_SRC}" ]; then
-  cp "${PKG_SRC}" "${RELEASE_DIR}/cachyos-arch/alluvium-${VERSION}-1-x86_64.pkg.tar.zst"
-  cp "${REPO_ROOT}/packaging/cachyos/PKGBUILD" "${RELEASE_DIR}/cachyos-arch/PKGBUILD"
-fi
-
-# 5. Linux .AppImage (FUSE-free universal single-file AppImage)
+# 4. Linux .AppImage (FUSE-free universal single-file AppImage)
 echo "==> Building Alluvium_${VERSION}_amd64.AppImage..."
 APPDIR_TMP="$(mktemp -d)"
 APPDIR="${APPDIR_TMP}/Alluvium.AppDir"
@@ -53,9 +85,9 @@ mkdir -p "${APPDIR}/usr/bin" "${APPDIR}/usr/share/icons/hicolor/128x128/apps" "$
 
 cp "${BIN_PATH}" "${APPDIR}/usr/bin/alluvium"
 chmod +x "${APPDIR}/usr/bin/alluvium"
-cp "${REPO_ROOT}/src-tauri/icons/128x128.png" "${APPDIR}/alluvium.png"
-cp "${REPO_ROOT}/src-tauri/icons/128x128.png" "${APPDIR}/.DirIcon"
-cp "${REPO_ROOT}/src-tauri/icons/128x128.png" "${APPDIR}/usr/share/icons/hicolor/128x128/apps/alluvium.png"
+cp "${ICONS_DIR}/128x128.png" "${APPDIR}/alluvium.png"
+cp "${ICONS_DIR}/128x128.png" "${APPDIR}/.DirIcon"
+cp "${ICONS_DIR}/128x128.png" "${APPDIR}/usr/share/icons/hicolor/128x128/apps/alluvium.png"
 
 cp "${REPO_ROOT}/alluvium.desktop" "${APPDIR}/alluvium.desktop"
 echo "X-AppImage-Version=${VERSION}" >> "${APPDIR}/alluvium.desktop"
@@ -73,10 +105,12 @@ PAYLOAD_TAR="${APPDIR_TMP}/payload.tar.gz"
 tar -czf "${PAYLOAD_TAR}" -C "${APPDIR}" .
 
 APPIMAGE_OUT="${RELEASE_DIR}/appimage/Alluvium_${VERSION}_amd64.AppImage"
-cat > "${APPIMAGE_OUT}" <<'EOF'
+cat > "${APPIMAGE_OUT}" <<EOF
 #!/usr/bin/env bash
 set -e
-APPIMAGE_VERSION="0.2.0"
+APPIMAGE_VERSION="${VERSION}"
+EOF
+cat >> "${APPIMAGE_OUT}" <<'EOF'
 SELF="$(readlink -f "$0")"
 
 case "${1:-}" in
@@ -116,14 +150,14 @@ cat "${PAYLOAD_TAR}" >> "${APPIMAGE_OUT}"
 chmod +x "${APPIMAGE_OUT}"
 rm -rf "${APPDIR_TMP}"
 
-# 6. Portable Linux Bundle (.tar.gz, .zip, and unpacked folder)
+# 5. Portable Linux Bundle (.tar.gz and unpacked folder)
 echo "==> Building Portable Linux Bundle..."
 PORTABLE_DIR="${RELEASE_DIR}/portable/Alluvium-Portable-Linux-x64"
 cp "${BIN_PATH}" "${PORTABLE_DIR}/alluvium"
 chmod +x "${PORTABLE_DIR}/alluvium"
-cp "${REPO_ROOT}/src-tauri/icons/128x128.png" "${PORTABLE_DIR}/icon.png"
+cp "${ICONS_DIR}/128x128.png" "${PORTABLE_DIR}/icon.png"
 
-cat > "${PORTABLE_DIR}/portable.txt" <<EOF
+cat > "${PORTABLE_DIR}/portable.txt" <<'EOF'
 Alluvium Portable Mode is enabled.
 All settings, download history (history.db), and managed binaries (yt-dlp, ffmpeg, ffprobe, aria2c, whisper)
 are stored locally inside the ./portable_data/ folder next to this executable.

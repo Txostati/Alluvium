@@ -1,21 +1,16 @@
 use serde::{Deserialize, Serialize};
-use std::collections::HashMap;
 
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-#[serde(rename_all = "camelCase")]
+#[derive(Debug, Clone, PartialEq)]
 pub enum JobStatus {
     Queued,
-    FetchingInfo,
     Downloading,
     PostProcessing,
     Complete,
     Failed,
     Cancelled,
-    Paused,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[derive(Debug, Clone)]
 pub struct DownloadJob {
     pub id: String,
     pub url: String,
@@ -45,7 +40,6 @@ pub struct DownloadConfig {
     pub fps: Option<Fps>,
     pub audio_format: Option<AudioFormat>,
     pub audio_bitrate: Option<AudioBitrate>,
-    pub audio_track_id: Option<String>,
     pub subtitles: SubtitleConfig,
     pub metadata: MetadataConfig,
     pub trim: Option<TrimConfig>,
@@ -117,7 +111,6 @@ impl DownloadConfig {
             fps: fps.or(Some(Fps::Best)),
             audio_format: audio_format.or(Some(AudioFormat::Mp3)),
             audio_bitrate: Some(AudioBitrate::Best),
-            audio_track_id: None,
             subtitles: SubtitleConfig {
                 enabled: false,
                 languages: Vec::new(),
@@ -244,8 +237,6 @@ pub enum AudioFormat {
     Flac,
     #[serde(rename = "wav")]
     Wav,
-    #[serde(rename = "best")]
-    Best,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -329,69 +320,15 @@ pub enum CookieSource {
     File(String),
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[derive(Debug, Clone)]
 pub struct MediaInfo {
-    pub id: String,
-    pub url: String,
     pub title: String,
-    pub description: Option<String>,
     pub thumbnail: String,
     pub duration: Option<f64>,
     pub uploader: Option<String>,
     pub platform: String,
-    pub formats: Vec<MediaFormat>,
-    pub subtitles: HashMap<String, Vec<SubtitleTrack>>,
-    pub auto_subtitles: HashMap<String, Vec<SubtitleTrack>>,
-    pub chapters: Option<Vec<Chapter>>,
-    pub is_playlist: bool,
-    pub entries: Option<Vec<PlaylistEntry>>,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct MediaFormat {
-    pub format_id: String,
-    pub ext: String,
-    pub resolution: Option<String>,
-    pub width: Option<u32>,
-    pub height: Option<u32>,
-    pub fps: Option<f64>,
-    pub vcodec: Option<String>,
-    pub acodec: Option<String>,
-    pub filesize: Option<i64>,
-    pub tbr: Option<f64>,
-    pub abr: Option<f64>,
-    pub vbr: Option<f64>,
-    pub format_note: Option<String>,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct SubtitleTrack {
-    pub ext: String,
-    pub url: Option<String>,
-    pub name: Option<String>,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct Chapter {
-    pub title: String,
-    pub start_time: f64,
-    pub end_time: f64,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct PlaylistEntry {
-    pub id: String,
-    pub title: String,
-    pub url: String,
-    pub thumbnail: Option<String>,
-    pub duration: Option<f64>,
-    pub uploader: Option<String>,
-    pub index: u32,
+    pub subtitles: Vec<String>,
+    pub auto_subtitles: Vec<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -524,8 +461,7 @@ pub enum Theme {
     System,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[derive(Debug, Clone)]
 pub struct HistoryItem {
     pub id: String,
     pub url: String,
@@ -539,8 +475,7 @@ pub struct HistoryItem {
     pub config_json: String,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[derive(Debug, Clone)]
 pub struct BinaryVersions {
     pub ytdlp: Option<String>,
     pub ffmpeg: Option<String>,
@@ -549,42 +484,32 @@ pub struct BinaryVersions {
     pub aria2c: Option<String>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[derive(Debug, Clone)]
 pub struct BinaryUpdateInfo {
     pub id: String,
     pub name: String,
-    pub current_version: Option<String>,
     pub latest_version: Option<String>,
     pub update_available: bool,
     pub is_missing: bool,
     pub is_required: bool,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[derive(Debug, Clone)]
 pub struct DownloadProgressEvent {
     pub id: String,
     pub percent: f64,
     pub speed: Option<String>,
     pub eta: Option<String>,
     pub file_size: Option<String>,
-    pub fragment_index: Option<u32>,
-    pub fragment_count: Option<u32>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[derive(Debug, Clone)]
 pub struct DownloadCompleteEvent {
-    pub id: String,
     pub output_path: String,
-    pub file_size: Option<i64>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[derive(Debug, Clone)]
 pub struct DownloadErrorEvent {
-    pub id: String,
     pub message: String,
 }
 

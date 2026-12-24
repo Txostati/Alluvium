@@ -241,9 +241,10 @@ impl SettingsView {
             let win = window.clone();
             let row = dir_row.clone();
             let upd = update_setting.clone();
+            let dir_title = t("settings.general.output_dir");
             dir_btn.connect_clicked(move |_| {
                 let fd = gtk4::FileDialog::builder()
-                    .title("Select Default Download Folder")
+                    .title(&dir_title)
                     .build();
                 let row = row.clone();
                 let upd = upd.clone();
@@ -673,8 +674,9 @@ impl SettingsView {
             let win = window.clone();
             let cf = cookie_file_row.clone();
             let upd = update_setting.clone();
+            let cookie_title = t("download.cookies.from_file");
             cookie_browse_btn.connect_clicked(move |_| {
-                let fd = gtk4::FileDialog::builder().title("Select cookies.txt").build();
+                let fd = gtk4::FileDialog::builder().title(&cookie_title).build();
                 let cf = cf.clone();
                 let upd = upd.clone();
                 fd.open(Some(&win), gio::Cancellable::NONE, move |res| {
@@ -933,8 +935,8 @@ impl SettingsView {
         let bin_box = make_tab_page(&stack, "binaries");
 
         let bin_status_group = adw::PreferencesGroup::builder()
-            .title("Installed Components")
-            .description("Manage core download and media processing tools")
+            .title(t("settings.binaries.installed_components"))
+            .description(t("settings.binaries.installed_components_hint"))
             .build();
 
         let bin_actions_hdr = gtk4::Box::new(gtk4::Orientation::Horizontal, 6);
@@ -952,15 +954,16 @@ impl SettingsView {
         bin_actions_hdr.append(&check_ver_btn);
         bin_status_group.set_header_suffix(Some(&bin_actions_hdr));
 
+        let checking_lbl = t("settings.binaries.checking");
         let (ytdlp_row, ytdlp_status, ytdlp_inst_btn) =
-            make_binary_row("yt-dlp", Some(&t("updates.install")));
+            make_binary_row("yt-dlp", Some(&t("updates.install")), &checking_lbl);
         let (ffmpeg_row, ffmpeg_status, ffmpeg_inst_btn) =
-            make_binary_row("FFmpeg", Some(&t("updates.install")));
-        let (ffprobe_row, ffprobe_status, _) = make_binary_row("FFprobe", None);
+            make_binary_row("FFmpeg", Some(&t("updates.install")), &checking_lbl);
+        let (ffprobe_row, ffprobe_status, _) = make_binary_row("FFprobe", None, &checking_lbl);
         let (aria2c_row, aria2c_status, aria2c_inst_btn) =
-            make_binary_row("aria2c", Some(&t("updates.install")));
+            make_binary_row("aria2c", Some(&t("updates.install")), &checking_lbl);
         let (whisper_row, whisper_status, whisper_inst_btn) =
-            make_binary_row("Whisper.cpp", Some(&t("updates.install")));
+            make_binary_row("Whisper.cpp", Some(&t("updates.install")), &checking_lbl);
         let ytdlp_btn = ytdlp_inst_btn.expect("ytdlp button");
         let ffmpeg_btn = ffmpeg_inst_btn.expect("ffmpeg button");
         let aria2c_btn = aria2c_inst_btn.expect("aria2c button");
@@ -992,7 +995,7 @@ impl SettingsView {
 
         // Custom binary paths
         let paths_group = adw::PreferencesGroup::builder()
-            .title("Custom Binary Paths")
+            .title(t("settings.binaries.custom_paths"))
             .description(t("settings.binaries.binary_hint"))
             .build();
         let path_ytdlp_row = adw::EntryRow::builder()
@@ -1153,16 +1156,20 @@ impl SettingsView {
                                     ));
                                 }
                             }
-                            Err(e) => toast(format!("Update check failed: {}", e)),
+                            Err(e) => toast(
+                                i18n_u
+                                    .borrow()
+                                    .t_fmt("updates.check_failed", &[("error", &e)]),
+                            ),
                         }
                     }
                 });
             });
         }
-        wire_install_btn(ytdlp_btn, core.clone(), on_toast.clone(), "ytdlp");
-        wire_install_btn(ffmpeg_btn, core.clone(), on_toast.clone(), "ffmpeg");
-        wire_install_btn(aria2c_btn, core.clone(), on_toast.clone(), "aria2c");
-        wire_install_btn(whisper_btn, core.clone(), on_toast.clone(), "whisper");
+        wire_install_btn(ytdlp_btn, core.clone(), i18n.clone(), on_toast.clone(), "ytdlp");
+        wire_install_btn(ffmpeg_btn, core.clone(), i18n.clone(), on_toast.clone(), "ffmpeg");
+        wire_install_btn(aria2c_btn, core.clone(), i18n.clone(), on_toast.clone(), "aria2c");
+        wire_install_btn(whisper_btn, core.clone(), i18n.clone(), on_toast.clone(), "whisper");
 
         view.refresh_versions();
         view
@@ -1278,9 +1285,10 @@ fn opt_text(row: &adw::EntryRow) -> Option<String> {
 fn make_binary_row(
     name: &str,
     action_label: Option<&str>,
+    checking_label: &str,
 ) -> (adw::ActionRow, gtk4::Label, Option<gtk4::Button>) {
     let row = adw::ActionRow::builder().title(name).build();
-    let badge = gtk4::Label::new(Some("Checking..."));
+    let badge = gtk4::Label::new(Some(checking_label));
     badge.add_css_class("alluvium-badge");
     badge.add_css_class("status-queued");
     badge.set_valign(gtk4::Align::Center);
@@ -1317,6 +1325,7 @@ fn apply_version_badge(lbl: &gtk4::Label, version: Option<&str>, not_found: &str
 fn wire_install_btn(
     btn: gtk4::Button,
     core: Arc<AppCore>,
+    i18n: Rc<RefCell<I18n>>,
     on_toast: Rc<dyn Fn(String)>,
     component: &'static str,
 ) {
@@ -1337,12 +1346,20 @@ fn wire_install_btn(
 
         let btn_c = b.clone();
         let toast = on_toast.clone();
+        let i18n_c = i18n.clone();
         glib::spawn_future_local(async move {
             if let Ok(res) = rx.recv().await {
                 btn_c.set_sensitive(true);
                 match res {
-                    Ok(()) => toast(format!("{} is ready!", component)),
-                    Err(e) => toast(format!("Failed to install {}: {}", component, e)),
+                    Ok(()) => toast(
+                        i18n_c
+                            .borrow()
+                            .t_fmt("updates.updated_single", &[("name", component)]),
+                    ),
+                    Err(e) => toast(i18n_c.borrow().t_fmt(
+                        "updates.install_failed",
+                        &[("name", component), ("error", &e)],
+                    )),
                 }
             }
         });

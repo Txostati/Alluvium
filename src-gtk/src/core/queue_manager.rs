@@ -407,9 +407,7 @@ impl QueueManager {
                             emit(
                                 &events,
                                 AppEvent::DownloadComplete(DownloadCompleteEvent {
-                                    id: job_id_clone.clone(),
                                     output_path,
-                                    file_size,
                                 }),
                             );
                         }
@@ -434,7 +432,6 @@ impl QueueManager {
                                 emit(
                                     &events,
                                     AppEvent::DownloadError(DownloadErrorEvent {
-                                        id: job_id_clone.clone(),
                                         message: err,
                                     }),
                                 );
@@ -446,7 +443,6 @@ impl QueueManager {
                             emit(
                                 &events,
                                 AppEvent::DownloadError(DownloadErrorEvent {
-                                    id: job_id_clone.clone(),
                                     message: err,
                                 }),
                             );
@@ -459,7 +455,6 @@ impl QueueManager {
                     emit(
                         &events,
                         AppEvent::DownloadError(DownloadErrorEvent {
-                            id: job_id_clone.clone(),
                             message: msg,
                         }),
                     );
@@ -470,7 +465,6 @@ impl QueueManager {
                     emit(
                         &events,
                         AppEvent::DownloadError(DownloadErrorEvent {
-                            id: job_id_clone.clone(),
                             message: msg,
                         }),
                     );
@@ -490,9 +484,6 @@ impl QueueManager {
 pub fn is_active(status: &JobStatus) -> bool {
     matches!(
         status,
-        JobStatus::Queued
-            | JobStatus::FetchingInfo
-            | JobStatus::Downloading
-            | JobStatus::PostProcessing
+        JobStatus::Queued | JobStatus::Downloading | JobStatus::PostProcessing
     )
 }

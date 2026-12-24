@@ -3,65 +3,26 @@
     "cancel": "キャンセル",
     "save": "保存",
     "close": "閉じる",
-    "add": "追加",
-    "remove": "削除",
-    "edit": "編集",
     "delete": "削除",
-    "confirm": "確認",
-    "loading": "読み込み中...",
-    "error": "エラー",
-    "success": "成功",
-    "warning": "警告",
-    "search": "検索",
     "clear": "クリア",
-    "reset": "リセット",
-    "apply": "適用",
     "back": "戻る",
     "next": "次へ",
-    "finish": "完了",
-    "retry": "再試行",
-    "refresh": "更新",
-    "open": "開く",
     "browse": "参照",
-    "copy": "コピー",
-    "yes": "はい",
-    "no": "いいえ",
-    "unknown": "不明",
-    "optional": "任意",
-    "required": "必須",
     "none": "なし",
-    "best": "最高",
-    "auto": "自動",
-    "all": "すべて",
-    "enabled": "有効",
-    "disabled": "無効"
-  },
-  "app": {
-    "name": "Alluvium",
-    "tagline": "あらゆるメディアをダウンロード。AI搭載。"
-  },
-  "titlebar": {
-    "minimize": "最小化",
-    "maximize": "最大化",
-    "restore": "元に戻す",
-    "close": "閉じる"
+    "paste": "貼り付け"
   },
   "sidebar": {
     "queue": "キュー",
     "history": "履歴",
     "settings": "設定",
-    "active_downloads": "{{count}} 件進行中",
     "subtitle_generator": "字幕ジェネレーター"
   },
   "download": {
     "add": "ダウンロード追加",
-    "add_subtitle": "ダウンロード追加",
     "url_label": "URL",
-    "url_placeholder": "動画または音声のURLを貼り付け...",
-    "batch_urls_placeholder": "複数のURLを1行に1つずつ貼り付け...",
+    "url_placeholder": "https://...、magnet:?xt=...、またはローカルの .torrent",
     "fetch": "情報取得",
     "fetching": "取得中...",
-    "configure": "設定してダウンロード",
     "start": "ダウンロード開始",
     "steps": {
       "url": "URL",
@@ -73,20 +34,14 @@
     "type": {
       "label": "ダウンロード形式",
       "video": "動画",
-      "audio": "音声のみ",
-      "playlist": "再生リスト"
+      "audio": "音声のみ"
     },
     "container": {
       "label": "コンテナ",
       "mp4": "MP4",
       "mkv": "MKV",
       "webm": "WebM",
-      "mov": "MOV",
-      "mp3": "MP3",
-      "m4a": "M4A",
-      "opus": "Opus",
-      "flac": "FLAC",
-      "wav": "WAV"
+      "mov": "MOV"
     },
     "resolution": {
       "label": "解像度",
@@ -113,15 +68,6 @@
       "60": "60 FPS",
       "30": "30 FPS"
     },
-    "audio_format": {
-      "label": "音声フォーマット",
-      "best": "最高品質",
-      "mp3": "MP3",
-      "m4a": "M4A (AAC)",
-      "opus": "Opus",
-      "flac": "FLAC (Lossless)",
-      "wav": "WAV (Lossless)"
-    },
     "audio_bitrate": {
       "label": "音声ビットレート",
       "best": "最高 (VBR)",
@@ -131,7 +77,6 @@
       "128k": "128 kbps"
     },
     "subtitles": {
-      "label": "字幕",
       "enabled": "字幕をダウンロード",
       "languages": "言語",
       "include_auto": "自動生成字幕を含める",
@@ -158,13 +103,16 @@
       "enabled": "トリミングを有効化",
       "start": "開始時間",
       "end": "終了時間",
-      "placeholder": "例: 00:01:30 または 90"
+      "preset_1m": "最初の1分",
+      "preset_30s": "最初の30秒",
+      "preset_full": "全体",
+      "preset_last30": "最後の30秒",
+      "presets": "プリセット:",
+      "selected": "選択範囲:",
+      "total": "合計:"
     },
     "sponsor_block": {
       "label": "SponsorBlock",
-      "enabled": "SponsorBlockを有効化",
-      "remove": "セグメントをカット",
-      "mark": "チャプターとしてマーク",
       "sponsor": "スポンサー枠",
       "intro": "オープニング",
       "outro": "エンディング",
@@ -180,19 +128,12 @@
       "from_file": "cookies.txt を読み込む",
       "browser_hint": "非公開動画や年齢制限動画の取得に必要です"
     },
-    "network": {
-      "proxy": "プロキシ",
-      "speed_limit": "速度制限",
-      "aria2c": "aria2cを使用 (マルチ接続)",
-      "fragments": "フラグメント同時ダウンロード数"
-    },
-    "ai_subtitles_toggle": "ダウンロード後にAIで字幕を自動生成",
-    "playlist": {
-      "title": "再生リストのアイテム選択",
-      "select_all": "すべて選択",
-      "deselect_all": "すべて解除",
-      "selected": "{{count}} / {{total}} 件選択中"
-    }
+    "more_platforms": "その他 500+",
+    "open_torrent_tooltip": "ローカルの .torrent ファイルを開く",
+    "ready_hint": "ダウンロードの準備ができました。「ダウンロード開始」をクリックしてください。",
+    "select_output_folder": "保存先フォルダーを選択",
+    "select_torrent_file": "Torrent ファイルを選択",
+    "supported_platforms": "対応ソース・プラットフォーム"
   },
   "queue": {
     "title": "ダウンロードキュー",
@@ -200,23 +141,20 @@
     "empty_subtitle": "「ダウンロード追加」をクリックして開始してください",
     "status": {
       "queued": "待機中",
-      "fetching": "解析中",
       "downloading": "ダウンロード中",
       "postprocessing": "処理中",
       "complete": "完了",
       "failed": "失敗",
-      "cancelled": "キャンセル済み",
-      "paused": "一時停止中"
+      "cancelled": "キャンセル済み"
     },
     "actions": {
-      "pause": "一時停止",
-      "resume": "再開",
       "cancel": "キャンセル",
       "retry": "再試行",
-      "open_file": "ファイルを開く",
       "open_folder": "保存先フォルダを開く",
       "remove": "削除"
-    }
+    },
+    "toast_complete": "ダウンロード完了: {{name}}",
+    "toast_failed": "ダウンロード失敗: {{error}}"
   },
   "history": {
     "title": "ダウンロード履歴",
@@ -225,71 +163,32 @@
     "search_placeholder": "履歴を検索...",
     "clear_all": "履歴を消去",
     "clear_confirm": "すべての履歴を消去しますか？この操作は元に戻せません。",
-    "redownload": "再ダウンロード",
-    "completed": "完了: {{date}}"
+    "redownload": "再ダウンロード"
   },
   "ai_discovery": {
-    "title": "AIメディア検索",
-    "subtitle": "探している動画を自然な言葉で説明してください",
-    "search_placeholder": "例: 「LinuxにおけるRust導入についてのリーナス・トーバルズのインタビュー」",
-    "search_button": "動画を検索",
-    "searching": "検索中...",
-    "provider_label": "AIプロバイダー",
-    "no_provider": "AIプロバイダーが未設定です。設定 → AIプロバイダーで登録してください。",
-    "results_found": "{{count}} 件見つかりました",
-    "no_results": "見つかりませんでした。別のキーワードでお試しください。",
-    "download_this": "ダウンロード",
-    "configure_download": "設定してダウンロード",
-    "platform": "プラットフォーム",
-    "channel": "チャンネル",
-    "duration": "再生時間"
+    "no_results": "見つかりませんでした。別のキーワードでお試しください。"
   },
   "ai_subtitles": {
-    "title": "AI字幕スタジオ",
-    "subtitle": "AIを活用して字幕を自動書き起こし・翻訳・埋め込み",
-    "drop_zone": "動画ファイルをここにドロップ",
     "drop_zone_subtitle": "またはクリックして選択",
-    "or_from_queue": "またはダウンロード済みファイルから選択",
     "whisper_config": {
-      "label": "音声認識エンジン",
-      "mode": "モード",
-      "local": "ローカル (オフライン実行)",
-      "cloud_groq": "クラウド — Groq (高速)",
-      "cloud_openai": "クラウド — OpenAI",
-      "cloud_gemini": "クラウド — Gemini",
       "model": "Whisperモデル",
-      "tiny": "Tiny (最速・省リソース)",
-      "base": "Base (標準)",
+      "tiny": "Tiny（最速）",
+      "base": "Base（バランス）",
       "small": "Small (バランス)",
       "medium": "Medium (高精度)",
-      "large_v3": "Large v3 (最高精度)",
-      "large_v3_turbo": "Large v3 Turbo (推奨・速度と精度の両立)",
+      "large_v3": "Large v3（最高精度）",
       "language": "音声の言語",
       "language_hint": "空欄で自動判別"
     },
-    "translation": {
-      "label": "字幕の翻訳",
-      "enabled": "別の言語に翻訳する",
-      "target": "翻訳先言語",
-      "hint": "設定したAIプロバイダーを用いて文脈に応じた自然な翻訳を行います"
-    },
-    "output": {
-      "label": "出力形式",
-      "sidecar": ".srt / .vtt テキストファイルとして保存",
-      "embed": "切り替え可能なソフト字幕として埋め込む",
-      "burn_in": "映像内に直接焼き込む (ハード字幕)"
-    },
     "generate": "字幕を生成",
-    "generating": "生成中...",
     "stages": {
-      "extracting_audio": "音声を抽出中...",
-      "transcribing": "Whisperで音声を文字起こし中...",
-      "translating": "翻訳中...",
-      "embedding": "字幕を埋め込み中...",
-      "burning_in": "字幕を焼き込み中...",
-      "writing_output": "ファイルを出力中...",
-      "complete": "完了しました！"
-    }
+      "complete": "完了しました！",
+      "checking_whisper": "ローカルの Whisper エンジンを確認中...",
+      "preparing": "準備中..."
+    },
+    "select_video": "動画ファイルを選択",
+    "toast_complete": "字幕の生成が完了しました！",
+    "toast_error": "字幕エラー: {{error}}"
   },
   "settings": {
     "title": "設定",
@@ -299,12 +198,10 @@
       "connection": "接続とネットワーク",
       "converter": "変換・後処理",
       "sponsorblock": "SponsorBlock",
-      "binaries": "コアモジュール",
-      "ai_providers": "AIプロバイダー"
+      "binaries": "コアモジュール"
     },
     "general": {
       "output_dir": "デフォルト保存先フォルダ",
-      "output_dir_hint": "メディアが自動保存される場所",
       "downloads_concurrency": "ダウンロードと並行処理",
       "max_concurrent": "最大同時ダウンロード数",
       "fragment_concurrency": "分割ダウンロード並列数 (-N)",
@@ -313,9 +210,14 @@
       "theme_light": "ライト",
       "theme_system": "システム準拠",
       "accent_color": "アクセントカラー",
+      "nav_layout": "ナビゲーションレイアウト",
+      "nav_layout_hint": "上部の横タブまたは左側の縦サイドバーから選択",
+      "nav_horizontal": "トップバー（横）",
+      "nav_vertical": "左サイドバー（縦）",
+      "switch_to_horizontal": "上部タブに切り替え",
+      "switch_to_vertical": "左サイドバーに切り替え",
       "language": "表示言語",
       "filename_template": "ファイル名テンプレート",
-      "filename_hint": "yt-dlp の命名規則フォーマット",
       "prevent_suspend": "スリープを防止",
       "prevent_suspend_hint": "ダウンロード処理中にPCがスリープするのを防ぎます",
       "history_retention": "ダウンロード履歴の保持期間",
@@ -324,12 +226,6 @@
       "receive_preview_hint": "yt-dlp などの依存関係をベータ版に更新します"
     },
     "history_retention_options": {
-      "oneDay": "1日",
-      "oneWeek": "1週間",
-      "oneMonth": "1か月",
-      "threeMonths": "3か月",
-      "sixMonths": "6か月",
-      "oneYear": "1年",
       "forever": "無期限"
     },
     "downloads": {
@@ -381,9 +277,7 @@
     },
     "network": {
       "proxy": "プロキシURL",
-      "proxy_placeholder": "http://host:port",
       "speed_limit": "最大ダウンロード速度制限",
-      "speed_limit_placeholder": "例: 5M, 500K",
       "rate_limit": "リクエスト頻度を制限"
     },
     "binaries": {
@@ -393,21 +287,12 @@
       "whisper_path": "Whisper パス",
       "binary_hint": "空欄の場合はシステムPATHまたは内蔵バイナリを使用します",
       "check_versions": "バージョン確認",
-      "update_ytdlp": "yt-dlp をアップデート",
-      "version_ok": "✓ {{version}}",
       "version_not_found": "未検出",
-      "aria2c_path": "aria2c パス"
-    },
-    "ai_providers": {
-      "active_provider": "使用するプロバイダー",
-      "gemini_key": "Google Gemini APIキー",
-      "openai_key": "OpenAI APIキー",
-      "anthropic_key": "Anthropic APIキー",
-      "groq_key": "Groq APIキー",
-      "ollama_endpoint": "Ollamaエンドポイント",
-      "ollama_model": "Ollamaモデル名",
-      "key_hint": "APIキーはお使いのデバイスにのみ安全に保存されます",
-      "test_connection": "接続テスト"
+      "aria2c_path": "aria2c パス",
+      "checking": "確認中...",
+      "custom_paths": "カスタムバイナリパス",
+      "installed_components": "インストール済みコンポーネント",
+      "installed_components_hint": "ダウンロードおよびメディア処理用の主要ツールを管理します"
     },
     "sponsorblock": {
       "description": "YouTubeの企業案件・スポンサー枠・オープニング等を自動スキップまたはマーク",
@@ -425,14 +310,31 @@
     },
     "saved": "設定を保存しました"
   },
-  "errors": {
-    "invalid_url": "無効またはサポートされていないURLです",
-    "fetch_failed": "メディア情報の取得に失敗しました",
-    "download_failed": "ダウンロードに失敗しました",
-    "binary_not_found": "実行ファイルが見つかりません: {{binary}}",
-    "no_ai_provider": "AIプロバイダーが設定されていません",
-    "network_error": "ネットワークエラーが発生しました",
-    "file_not_found": "ファイルが見つかりません",
-    "unknown": "不明なエラーが発生しました"
+  "updates": {
+    "available_title": "コンポーネントの更新が利用可能",
+    "update_now": "今すぐ更新",
+    "install": "インストール",
+    "check_updates": "更新を確認",
+    "all_up_to_date": "すべてのコンポーネントは最新です！",
+    "setup_complete": "必須コンポーネントの準備が完了しました！",
+    "update_success": "最新バージョンに更新しました！",
+    "updated_single": "{{name}} の準備ができました！",
+    "check_failed": "更新の確認に失敗しました: {{error}}",
+    "install_failed": "{{name}} のインストールに失敗しました: {{error}}",
+    "installing_required": "必須ツールをインストール中: {{names}}...",
+    "setup_warning": "セットアップ警告: {{error}}",
+    "update_failed": "更新に失敗しました: {{error}}",
+    "updating": "コンポーネントを更新中..."
+  },
+  "categories": {
+    "all": "すべて",
+    "video": "動画",
+    "audio": "音声",
+    "torrent": "Torrent",
+    "filter_queue": "カテゴリでキューを絞り込む",
+    "filter_history": "カテゴリで履歴を絞り込む",
+    "empty_category": "キューに {{category}} の項目はありません",
+    "empty_history": "履歴に {{category}} の項目はありません",
+    "show_all": "すべて表示"
   }
 }

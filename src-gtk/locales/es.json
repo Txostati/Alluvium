@@ -3,65 +3,26 @@
     "cancel": "Cancelar",
     "save": "Guardar",
     "close": "Cerrar",
-    "add": "Añadir",
-    "remove": "Quitar",
-    "edit": "Editar",
     "delete": "Eliminar",
-    "confirm": "Confirmar",
-    "loading": "Cargando...",
-    "error": "Error",
-    "success": "Éxito",
-    "warning": "Advertencia",
-    "search": "Buscar",
     "clear": "Limpiar",
-    "reset": "Restablecer",
-    "apply": "Aplicar",
     "back": "Atrás",
     "next": "Siguiente",
-    "finish": "Finalizar",
-    "retry": "Reintentar",
-    "refresh": "Actualizar",
-    "open": "Abrir",
     "browse": "Explorar",
-    "copy": "Copiar",
-    "yes": "Sí",
-    "no": "No",
-    "unknown": "Desconocido",
-    "optional": "Opcional",
-    "required": "Requerido",
     "none": "Ninguno",
-    "best": "Mejor",
-    "auto": "Automático",
-    "all": "Todo",
-    "enabled": "Habilitado",
-    "disabled": "Deshabilitado"
-  },
-  "app": {
-    "name": "Alluvium",
-    "tagline": "Descarga cualquier cosa. Impulsado por IA."
-  },
-  "titlebar": {
-    "minimize": "Minimizar",
-    "maximize": "Maximizar",
-    "restore": "Restaurar",
-    "close": "Cerrar"
+    "paste": "Pegar"
   },
   "sidebar": {
     "queue": "Cola",
     "history": "Historial",
     "settings": "Configuración",
-    "active_downloads": "{{count}} activas",
     "subtitle_generator": "Generador de subtítulos"
   },
   "download": {
     "add": "Añadir descarga",
-    "add_subtitle": "Añadir descarga",
     "url_label": "URL",
-    "url_placeholder": "Pega cualquier URL de video o audio...",
-    "batch_urls_placeholder": "Pega múltiples URLs, una por línea...",
+    "url_placeholder": "https://..., magnet:?xt=... o archivo .torrent local",
     "fetch": "Obtener información",
     "fetching": "Obteniendo...",
-    "configure": "Configurar y descargar",
     "start": "Iniciar descarga",
     "steps": {
       "url": "URL",
@@ -73,20 +34,14 @@
     "type": {
       "label": "Tipo de descarga",
       "video": "Video",
-      "audio": "Solo audio",
-      "playlist": "Lista de reproducción"
+      "audio": "Solo audio"
     },
     "container": {
       "label": "Contenedor",
       "mp4": "MP4",
       "mkv": "MKV",
       "webm": "WebM",
-      "mov": "MOV",
-      "mp3": "MP3",
-      "m4a": "M4A",
-      "opus": "Opus",
-      "flac": "FLAC",
-      "wav": "WAV"
+      "mov": "MOV"
     },
     "resolution": {
       "label": "Resolución",
@@ -113,15 +68,6 @@
       "60": "60 FPS",
       "30": "30 FPS"
     },
-    "audio_format": {
-      "label": "Formato de audio",
-      "best": "Mejor disponible",
-      "mp3": "MP3",
-      "m4a": "M4A (AAC)",
-      "opus": "Opus",
-      "flac": "FLAC (Lossless)",
-      "wav": "WAV (Lossless)"
-    },
     "audio_bitrate": {
       "label": "Tasa de bits de audio",
       "best": "Mejor (VBR)",
@@ -131,7 +77,6 @@
       "128k": "128 kbps"
     },
     "subtitles": {
-      "label": "Subtítulos",
       "enabled": "Habilitar subtítulos",
       "languages": "Idiomas",
       "include_auto": "Incluir subtítulos generados automáticamente",
@@ -158,13 +103,16 @@
       "enabled": "Habilitar recorte",
       "start": "Tiempo de inicio",
       "end": "Tiempo de fin",
-      "placeholder": "ej. 00:01:30 o 90"
+      "preset_1m": "Primer 1 min",
+      "preset_30s": "Primeros 30s",
+      "preset_full": "Completo",
+      "preset_last30": "Últimos 30s",
+      "presets": "Preajustes:",
+      "selected": "Seleccionado:",
+      "total": "Total:"
     },
     "sponsor_block": {
       "label": "SponsorBlock",
-      "enabled": "Habilitar SponsorBlock",
-      "remove": "Eliminar segmentos",
-      "mark": "Marcar segmentos",
       "sponsor": "Patrocinio",
       "intro": "Introducción",
       "outro": "Despedida",
@@ -180,19 +128,12 @@
       "from_file": "Cargar cookies.txt",
       "browser_hint": "Requerido para contenido privado o con restricción de edad"
     },
-    "network": {
-      "proxy": "Proxy",
-      "speed_limit": "Límite de velocidad",
-      "aria2c": "Usar aria2c (multiconexión)",
-      "fragments": "Concurrencia de fragmentos"
-    },
-    "ai_subtitles_toggle": "Generar subtítulos con IA tras descargar",
-    "playlist": {
-      "title": "Seleccionar elementos de la lista",
-      "select_all": "Seleccionar todo",
-      "deselect_all": "Deseleccionar todo",
-      "selected": "{{count}} de {{total}} seleccionados"
-    }
+    "more_platforms": "Más de 500 más",
+    "open_torrent_tooltip": "Abrir archivo .torrent local",
+    "ready_hint": "Listo para descargar. Haz clic en \"Iniciar descarga\" para comenzar.",
+    "select_output_folder": "Seleccionar carpeta de salida",
+    "select_torrent_file": "Seleccionar archivo torrent",
+    "supported_platforms": "Fuentes y plataformas compatibles"
   },
   "queue": {
     "title": "Cola de descargas",
@@ -200,23 +141,20 @@
     "empty_subtitle": "Haz clic en \"Añadir descarga\" para comenzar",
     "status": {
       "queued": "En cola",
-      "fetching": "Obteniendo información",
       "downloading": "Descargando",
       "postprocessing": "Procesando",
       "complete": "Completado",
       "failed": "Fallido",
-      "cancelled": "Cancelado",
-      "paused": "Pausado"
+      "cancelled": "Cancelado"
     },
     "actions": {
-      "pause": "Pausar",
-      "resume": "Reanudar",
       "cancel": "Cancelar",
       "retry": "Reintentar",
-      "open_file": "Abrir archivo",
       "open_folder": "Abrir carpeta",
       "remove": "Quitar"
-    }
+    },
+    "toast_complete": "Descarga completada: {{name}}",
+    "toast_failed": "Error en la descarga: {{error}}"
   },
   "history": {
     "title": "Historial de descargas",
@@ -225,71 +163,32 @@
     "search_placeholder": "Buscar en el historial...",
     "clear_all": "Borrar historial",
     "clear_confirm": "¿Seguro que deseas borrar todo el historial? Esto no se puede deshacer.",
-    "redownload": "Descargar de nuevo",
-    "completed": "Completado el {{date}}"
+    "redownload": "Descargar de nuevo"
   },
   "ai_discovery": {
-    "title": "Buscador de medios",
-    "subtitle": "Describe lo que buscas en lenguaje natural",
-    "search_placeholder": "ej. \"Entrevista a Linus Torvalds sobre Rust en Linux\"",
-    "search_button": "Buscar medios",
-    "searching": "Buscando...",
-    "provider_label": "Proveedor de IA",
-    "no_provider": "Sin proveedor de IA configurado. Ve a Configuración → Proveedores de IA.",
-    "results_found": "{{count}} resultados encontrados",
-    "no_results": "No se encontraron resultados. Prueba con otra descripción.",
-    "download_this": "Descargar",
-    "configure_download": "Configurar y descargar",
-    "platform": "Plataforma",
-    "channel": "Canal",
-    "duration": "Duración"
+    "no_results": "No se encontraron resultados. Prueba con otra descripción."
   },
   "ai_subtitles": {
-    "title": "Estudio de subtítulos con IA",
-    "subtitle": "Genera, traduce e incrusta subtítulos con IA",
-    "drop_zone": "Arrastra un archivo de video aquí",
     "drop_zone_subtitle": "o haz clic para explorar",
-    "or_from_queue": "O selecciona de archivos descargados",
     "whisper_config": {
-      "label": "Motor de transcripción",
-      "mode": "Modo",
-      "local": "Local (sin conexión)",
-      "cloud_groq": "Nube — Groq (Rápido)",
-      "cloud_openai": "Nube — OpenAI",
-      "cloud_gemini": "Nube — Gemini",
       "model": "Modelo Whisper",
-      "tiny": "Tiny (el más rápido, menos preciso)",
-      "base": "Base",
+      "tiny": "Tiny (Más rápido)",
+      "base": "Base (Equilibrado)",
       "small": "Small",
       "medium": "Medium",
-      "large_v3": "Large v3",
-      "large_v3_turbo": "Large v3 Turbo (recomendado)",
+      "large_v3": "Large v3 (Mejor)",
       "language": "Idioma del audio",
       "language_hint": "Dejar en blanco para detección automática"
     },
-    "translation": {
-      "label": "Traducción de subtítulos",
-      "enabled": "Traducir a otro idioma",
-      "target": "Idioma de destino",
-      "hint": "Usa el proveedor de IA configurado para traducción contextual"
-    },
-    "output": {
-      "label": "Modo de salida",
-      "sidecar": "Guardar como archivo .srt / .vtt",
-      "embed": "Incrustar como pista de subtítulos suaves",
-      "burn_in": "Grabar en el video (permanente)"
-    },
     "generate": "Generar subtítulos",
-    "generating": "Generando...",
     "stages": {
-      "extracting_audio": "Extrayendo audio...",
-      "transcribing": "Transcribiendo con Whisper...",
-      "translating": "Traduciendo...",
-      "embedding": "Incrustando subtítulos...",
-      "burning_in": "Grabando subtítulos...",
-      "writing_output": "Guardando archivo de salida...",
-      "complete": "¡Completado!"
-    }
+      "complete": "¡Completado!",
+      "checking_whisper": "Comprobando el motor Whisper local...",
+      "preparing": "Preparando..."
+    },
+    "select_video": "Seleccionar archivo de vídeo",
+    "toast_complete": "¡Subtítulos generados con éxito!",
+    "toast_error": "Error de subtítulos: {{error}}"
   },
   "settings": {
     "title": "Configuración",
@@ -299,12 +198,10 @@
       "connection": "Conexión",
       "converter": "Convertidor",
       "sponsorblock": "SponsorBlock",
-      "binaries": "Binarios",
-      "ai_providers": "Proveedores de IA"
+      "binaries": "Binarios"
     },
     "general": {
       "output_dir": "Carpeta de descargas predeterminada",
-      "output_dir_hint": "Donde se guardan los archivos por defecto",
       "downloads_concurrency": "Descargas y concurrencia",
       "max_concurrent": "Máx. descargas simultáneas",
       "fragment_concurrency": "Concurrencia de fragmentos (-N)",
@@ -313,9 +210,14 @@
       "theme_light": "Claro",
       "theme_system": "Sistema",
       "accent_color": "Color de énfasis",
+      "nav_layout": "Diseño de navegación",
+      "nav_layout_hint": "Elige entre pestañas superiores horizontales o una barra lateral izquierda vertical",
+      "nav_horizontal": "Barra superior (Horizontal)",
+      "nav_vertical": "Barra lateral izquierda (Vertical)",
+      "switch_to_horizontal": "Cambiar a pestañas superiores",
+      "switch_to_vertical": "Cambiar a barra lateral izquierda",
       "language": "Idioma",
       "filename_template": "Plantilla de nombre de archivo",
-      "filename_hint": "Plantilla de salida para yt-dlp",
       "prevent_suspend": "Prevenir suspensión",
       "prevent_suspend_hint": "Evita que el equipo entre en suspensión durante las descargas",
       "history_retention": "Duración del historial",
@@ -324,12 +226,6 @@
       "receive_preview_hint": "Actualizar dependencias como yt-dlp a versiones beta"
     },
     "history_retention_options": {
-      "oneDay": "1 día",
-      "oneWeek": "1 semana",
-      "oneMonth": "1 mes",
-      "threeMonths": "3 meses",
-      "sixMonths": "6 meses",
-      "oneYear": "1 año",
       "forever": "Para siempre"
     },
     "downloads": {
@@ -381,9 +277,7 @@
     },
     "network": {
       "proxy": "URL del proxy",
-      "proxy_placeholder": "http://host:puerto",
       "speed_limit": "Límite global de velocidad",
-      "speed_limit_placeholder": "ej. 5M, 500K",
       "rate_limit": "Limitar tasa de solicitudes"
     },
     "binaries": {
@@ -393,21 +287,12 @@
       "whisper_path": "Ruta de Whisper",
       "binary_hint": "Dejar en blanco para usar el PATH del sistema",
       "check_versions": "Comprobar versiones",
-      "update_ytdlp": "Actualizar yt-dlp",
-      "version_ok": "✓ {{version}}",
       "version_not_found": "No encontrado",
-      "aria2c_path": "Ruta de aria2c"
-    },
-    "ai_providers": {
-      "active_provider": "Proveedor activo",
-      "gemini_key": "Clave API de Google Gemini",
-      "openai_key": "Clave API de OpenAI",
-      "anthropic_key": "Clave API de Anthropic",
-      "groq_key": "Clave API de Groq",
-      "ollama_endpoint": "Punto de conexión Ollama",
-      "ollama_model": "Modelo Ollama",
-      "key_hint": "Tu clave se guarda localmente y nunca se comparte",
-      "test_connection": "Probar conexión"
+      "aria2c_path": "Ruta de aria2c",
+      "checking": "Comprobando...",
+      "custom_paths": "Rutas de binarios personalizadas",
+      "installed_components": "Componentes instalados",
+      "installed_components_hint": "Administra las herramientas principales de descarga y procesamiento multimedia"
     },
     "sponsorblock": {
       "description": "Saltar o marcar automáticamente segmentos patrocinados en YouTube",
@@ -425,14 +310,31 @@
     },
     "saved": "Configuración guardada"
   },
-  "errors": {
-    "invalid_url": "URL inválida o no soportada",
-    "fetch_failed": "Error al obtener información del medio",
-    "download_failed": "Error en la descarga",
-    "binary_not_found": "Binario no encontrado: {{binary}}",
-    "no_ai_provider": "No hay proveedor de IA configurado",
-    "network_error": "Error de red",
-    "file_not_found": "Archivo no encontrado",
-    "unknown": "Ocurrió un error desconocido"
+  "updates": {
+    "available_title": "Actualización de componentes disponible",
+    "update_now": "Actualizar ahora",
+    "install": "Instalar",
+    "check_updates": "Buscar actualizaciones",
+    "all_up_to_date": "¡Todos los componentes están actualizados!",
+    "setup_complete": "¡Componentes principales instalados y listos!",
+    "update_success": "¡Actualizado a la última versión!",
+    "updated_single": "¡{{name}} está listo!",
+    "check_failed": "Error al buscar actualizaciones: {{error}}",
+    "install_failed": "No se pudo instalar {{name}}: {{error}}",
+    "installing_required": "Instalando herramientas necesarias: {{names}}...",
+    "setup_warning": "Aviso de configuración: {{error}}",
+    "update_failed": "Error al actualizar: {{error}}",
+    "updating": "Actualizando componentes..."
+  },
+  "categories": {
+    "all": "Todo",
+    "video": "Vídeo",
+    "audio": "Audio",
+    "torrent": "Torrent",
+    "filter_queue": "Filtrar cola por categoría",
+    "filter_history": "Filtrar historial por categoría",
+    "empty_category": "No hay elementos de {{category}} en la cola",
+    "empty_history": "No hay elementos de {{category}} en el historial",
+    "show_all": "Mostrar todo"
   }
 }

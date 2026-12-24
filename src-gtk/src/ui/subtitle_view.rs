@@ -13,11 +13,11 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 const WHISPER_MODELS: &[(&str, &str)] = &[
-    ("tiny", "Tiny (Fastest)"),
-    ("base", "Base (Balanced)"),
-    ("small", "Small"),
-    ("medium", "Medium"),
-    ("large-v3", "Large v3 (Best)"),
+    ("tiny", "ai_subtitles.whisper_config.tiny"),
+    ("base", "ai_subtitles.whisper_config.base"),
+    ("small", "ai_subtitles.whisper_config.small"),
+    ("medium", "ai_subtitles.whisper_config.medium"),
+    ("large-v3", "ai_subtitles.whisper_config.large_v3"),
 ];
 
 #[derive(Clone)]
@@ -112,9 +112,10 @@ impl SubtitleView {
         let model_lbl = gtk4::Label::new(Some(&t("ai_subtitles.whisper_config.model")));
         model_lbl.set_halign(gtk4::Align::Start);
         model_lbl.add_css_class("heading");
-        let model_labels: Vec<&str> = WHISPER_MODELS.iter().map(|(_, lbl)| *lbl).collect();
+        let model_labels: Vec<String> = WHISPER_MODELS.iter().map(|(_, key)| t(key)).collect();
+        let model_refs: Vec<&str> = model_labels.iter().map(|s| s.as_str()).collect();
         let model_dropdown = gtk4::DropDown::new(
-            Some(gtk4::StringList::new(&model_labels)),
+            Some(gtk4::StringList::new(&model_refs)),
             gtk4::Expression::NONE,
         );
         model_dropdown.add_css_class("alluvium-dropdown");
@@ -168,7 +169,7 @@ impl SubtitleView {
         progress_card.set_visible(false);
 
         let prog_top = gtk4::Box::new(gtk4::Orientation::Horizontal, 8);
-        let stage_lbl = gtk4::Label::new(Some("Preparing..."));
+        let stage_lbl = gtk4::Label::new(Some(&t("ai_subtitles.stages.preparing")));
         stage_lbl.set_halign(gtk4::Align::Start);
         stage_lbl.set_hexpand(true);
         stage_lbl.add_css_class("heading");
@@ -267,9 +268,10 @@ impl SubtitleView {
             let res_card = view.result_card.clone();
             let err_card = view.error_card.clone();
             let res_srt = view.result_srt.clone();
+            let select_video_title = t("ai_subtitles.select_video");
             browse_btn.connect_clicked(move |_| {
                 let filter = gtk4::FileFilter::new();
-                filter.set_name(Some("Video & Audio files"));
+                filter.set_name(Some("Video & Audio"));
                 for pat in [
                     "*.mp4", "*.mkv", "*.webm", "*.avi", "*.mov", "*.m4v", "*.flv", "*.ts",
                     "*.mp3", "*.m4a", "*.wav", "*.flac",
@@ -280,7 +282,7 @@ impl SubtitleView {
                 filters.append(&filter);
 
                 let fd = gtk4::FileDialog::builder()
-                    .title("Select Video File")
+                    .title(&select_video_title)
                     .filters(&filters)
                     .build();
 
@@ -322,6 +324,7 @@ impl SubtitleView {
             let v = view.clone();
             let model_dropdown = model_dropdown.clone();
             let lang_entry = lang_entry.clone();
+            let checking_whisper = t("ai_subtitles.stages.checking_whisper");
             view.generate_btn.connect_clicked(move |_| {
                 if v.running.get() {
                     return;
@@ -345,7 +348,7 @@ impl SubtitleView {
                 v.progress_card.set_visible(true);
                 v.result_card.set_visible(false);
                 v.error_card.set_visible(false);
-                v.stage_lbl.set_text("Checking local Whisper engine...");
+                v.stage_lbl.set_text(&checking_whisper);
                 v.progress_bar.set_fraction(0.0);
                 v.percent_lbl.set_text("0%");
 

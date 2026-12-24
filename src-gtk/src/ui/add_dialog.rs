@@ -89,7 +89,6 @@ const SUPPORTED_PLATFORMS: &[&str] = &[
     "Twitch",
     "Vimeo",
     "SoundCloud",
-    "500+ more",
 ];
 
 struct DialogState {
@@ -333,7 +332,7 @@ pub fn present_add_dialog(
     url_field.append(&link_icon);
 
     let url_entry = gtk4::Entry::builder()
-        .placeholder_text("https://... or magnet:?xt=... or local .torrent")
+        .placeholder_text(t("download.url_placeholder"))
         .width_chars(1)
         .hexpand(true)
         .valign(gtk4::Align::Center)
@@ -348,7 +347,7 @@ pub fn present_add_dialog(
     paste_icon.set_pixel_size(14);
     let paste_btn = gtk4::Button::builder()
         .child(&paste_icon)
-        .tooltip_text("Paste")
+        .tooltip_text(t("common.paste"))
         .valign(gtk4::Align::Center)
         .build();
     paste_btn.add_css_class("alluvium-ghost-btn");
@@ -363,7 +362,7 @@ pub fn present_add_dialog(
     torrent_inner.append(&gtk4::Label::new(Some(".torrent")));
     let torrent_btn = gtk4::Button::builder()
         .child(&torrent_inner)
-        .tooltip_text("Open local .torrent file")
+        .tooltip_text(t("download.open_torrent_tooltip"))
         .valign(gtk4::Align::Center)
         .build();
     torrent_btn.add_css_class("alluvium-secondary-btn");
@@ -395,7 +394,7 @@ pub fn present_add_dialog(
     // Supported sources & platforms card
     let platforms_box = gtk4::Box::new(gtk4::Orientation::Vertical, 8);
     platforms_box.add_css_class("alluvium-subtle-box");
-    let platforms_lbl = gtk4::Label::new(Some("Supported sources & platforms"));
+    let platforms_lbl = gtk4::Label::new(Some(&t("download.supported_platforms")));
     platforms_lbl.set_halign(gtk4::Align::Start);
     platforms_lbl.add_css_class("alluvium-field-label");
     platforms_box.append(&platforms_lbl);
@@ -410,6 +409,9 @@ pub fn present_add_dialog(
         pill.add_css_class("alluvium-platform-pill");
         platforms_wrap.append(&pill);
     }
+    let more_pill = gtk4::Label::new(Some(&t("download.more_platforms")));
+    more_pill.add_css_class("alluvium-platform-pill");
+    platforms_wrap.append(&more_pill);
     platforms_box.append(&platforms_wrap);
     url_page.append(&platforms_box);
 
@@ -606,14 +608,14 @@ pub fn present_add_dialog(
     let clock_icon = gtk4::Image::from_icon_name("alluvium-clock-symbolic");
     clock_icon.set_pixel_size(13);
     clock_icon.add_css_class("alluvium-accent-icon");
-    let sel_prefix = gtk4::Label::new(Some("Selected:"));
+    let sel_prefix = gtk4::Label::new(Some(&t("download.trim.selected")));
     sel_prefix.add_css_class("alluvium-muted");
     let trim_selected_lbl = gtk4::Label::new(Some("05:00"));
     trim_selected_lbl.add_css_class("alluvium-mono");
     trim_selected_lbl.add_css_class("alluvium-accent-text");
     let sum_spacer = gtk4::Box::new(gtk4::Orientation::Horizontal, 0);
     sum_spacer.set_hexpand(true);
-    let tot_prefix = gtk4::Label::new(Some("Total:"));
+    let tot_prefix = gtk4::Label::new(Some(&t("download.trim.total")));
     tot_prefix.add_css_class("alluvium-muted");
     let trim_total_lbl = gtk4::Label::new(Some("05:00"));
     trim_total_lbl.add_css_class("alluvium-mono");
@@ -636,16 +638,16 @@ pub fn present_add_dialog(
     let sparkles_icon = gtk4::Image::from_icon_name("alluvium-sparkles-symbolic");
     sparkles_icon.set_pixel_size(12);
     sparkles_icon.add_css_class("alluvium-muted");
-    let preset_lbl = gtk4::Label::new(Some("Presets:"));
+    let preset_lbl = gtk4::Label::new(Some(&t("download.trim.presets")));
     preset_lbl.add_css_class("alluvium-field-label");
     preset_hdr.append(&sparkles_icon);
     preset_hdr.append(&preset_lbl);
     preset_row.append(&preset_hdr);
 
-    let preset_full = gtk4::Button::with_label("Full");
-    let preset_30s = gtk4::Button::with_label("First 30s");
-    let preset_1m = gtk4::Button::with_label("First 1m");
-    let preset_last30 = gtk4::Button::with_label("Last 30s");
+    let preset_full = gtk4::Button::with_label(&t("download.trim.preset_full"));
+    let preset_30s = gtk4::Button::with_label(&t("download.trim.preset_30s"));
+    let preset_1m = gtk4::Button::with_label(&t("download.trim.preset_1m"));
+    let preset_last30 = gtk4::Button::with_label(&t("download.trim.preset_last30"));
     for btn in [&preset_full, &preset_30s, &preset_1m, &preset_last30] {
         btn.add_css_class("alluvium-preset-btn");
         preset_row.append(btn);
@@ -899,7 +901,7 @@ pub fn present_add_dialog(
     ready_row.add_css_class("alluvium-ready-row");
     let ready_icon = gtk4::Image::from_icon_name("alluvium-check-circle-2-symbolic");
     ready_icon.set_pixel_size(14);
-    let ready_lbl = gtk4::Label::new(Some("Ready to download. Click \"Start Download\" to begin."));
+    let ready_lbl = gtk4::Label::new(Some(&t("download.ready_hint")));
     ready_lbl.set_halign(gtk4::Align::Start);
     ready_lbl.set_wrap(true);
     ready_lbl.set_width_chars(1);
@@ -1059,11 +1061,11 @@ pub fn present_add_dialog(
                 let st = state.borrow();
                 let mut map: std::collections::BTreeMap<String, bool> = std::collections::BTreeMap::new();
                 if let Some(ref info) = st.media_info {
-                    for k in info.subtitles.keys() {
+                    for k in &info.subtitles {
                         map.insert(k.clone(), false);
                     }
                     if include_auto {
-                        for k in info.auto_subtitles.keys() {
+                        for k in &info.auto_subtitles {
                             map.entry(k.clone()).or_insert(true);
                         }
                     }
@@ -1356,9 +1358,10 @@ pub fn present_add_dialog(
                     let pwin = parent_win.clone();
                     let st = state.clone();
                     let vlbl = val_lbl.clone();
+                    let folder_title = i18n.borrow().t("download.select_output_folder");
                     dir_btn.connect_clicked(move |_| {
                         let fd = gtk4::FileDialog::builder()
-                            .title("Select Output Folder")
+                            .title(&folder_title)
                             .build();
                         let st = st.clone();
                         let vlbl = vlbl.clone();
@@ -1528,6 +1531,7 @@ pub fn present_add_dialog(
         let url_entry = url_entry.clone();
         let state = state.clone();
         let go_to_step = go_to_step.clone();
+        let torrent_title = i18n.borrow().t("download.select_torrent_file");
         torrent_btn.connect_clicked(move |_| {
             let filter = gtk4::FileFilter::new();
             filter.set_name(Some("BitTorrent File (*.torrent)"));
@@ -1536,7 +1540,7 @@ pub fn present_add_dialog(
             filters.append(&filter);
 
             let fd = gtk4::FileDialog::builder()
-                .title("Select Torrent File")
+                .title(&torrent_title)
                 .filters(&filters)
                 .build();
             let entry = url_entry.clone();

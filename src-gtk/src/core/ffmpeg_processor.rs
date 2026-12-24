@@ -1,5 +1,3 @@
-#![allow(dead_code)]
-
 use crate::core::binary_manager::get_ffmpeg_path;
 use crate::core::error::AppError;
 use std::path::Path;

@@ -1,4 +1,4 @@
-name: 'Build & Publish Alluvium (Windows, macOS, Linux & Portable)'
+name: 'Build & Publish Alluvium (Linux, macOS & Windows)'
 
 on:
   push:
@@ -9,82 +9,106 @@ on:
   workflow_dispatch:
 
 jobs:
-  build-tauri:
-    permissions:
-      contents: write
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - platform: windows-latest
-            args: ''
-            os_name: windows-x64
-          - platform: macos-latest
-            args: '--target aarch64-apple-darwin'
-            os_name: macos-arm64
-          - platform: macos-latest
-            args: '--target x86_64-apple-darwin'
-            os_name: macos-x64
-          - platform: ubuntu-22.04
-            args: ''
-            os_name: linux-x64
+  build-linux:
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:latest
+    steps:
+      - name: Install build dependencies (Rust, GTK4, Libadwaita)
+        run: |
+          pacman -Syu --noconfirm --needed base-devel git rust gtk4 libadwaita pkgconf
 
-    runs-on: ${{ matrix.platform }}
+      - uses: actions/checkout@v4
+
+      - name: Build & package Linux release artifacts
+        run: |
+          cargo build --release --manifest-path src-gtk/Cargo.toml
+          VERSION="$(grep -m1 '^version = ' src-gtk/Cargo.toml | sed 's/version = "\(.*\)"/\1/')"
+          mkdir -p dist-artifacts/Alluvium-Portable-Linux-x64
+          cp src-gtk/target/release/alluvium-gtk dist-artifacts/alluvium-${VERSION}-linux-x86_64
+          cp src-gtk/target/release/alluvium-gtk dist-artifacts/Alluvium-Portable-Linux-x64/alluvium
+          cp src-gtk/resources/app-icons/128x128.png dist-artifacts/Alluvium-Portable-Linux-x64/icon.png
+          echo "Alluvium Portable Mode Enabled" > dist-artifacts/Alluvium-Portable-Linux-x64/portable.txt
+          tar -czf dist-artifacts/Alluvium_${VERSION}_linux_x64_portable.tar.gz -C dist-artifacts Alluvium-Portable-Linux-x64
+          rm -rf dist-artifacts/Alluvium-Portable-Linux-x64
+
+      - name: Upload Linux Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Alluvium-linux-x64
+          path: dist-artifacts/*
+
+  build-macos:
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install Linux dependencies (Ubuntu / AppImage / DEB)
-        if: matrix.platform == 'ubuntu-22.04'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libssl-dev patchelf xdg-utils file
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: lts/*
+      - name: Install GTK4 & Libadwaita via Homebrew
+        run: brew install gtk4 libadwaita pkg-config
 
       - name: Install Rust stable
         uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
 
-      - name: Install frontend dependencies
-        run: npm install
+      - name: Build macOS .dmg and Portable bundle
+        run: ./scripts/build-macos.sh
 
-      - name: Build Tauri application & native installers (.exe, .msi, .dmg, .deb, .AppImage)
-        uses: tauri-apps/tauri-action@v0
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          tagName: v__VERSION__
-          releaseName: 'Alluvium v__VERSION__'
-          releaseBody: 'Multi-platform release for Windows (.exe, .msi, Portable), macOS (.dmg, Portable), and Linux (Ubuntu .deb, .AppImage, CachyOS/Arch, Portable).'
-          releaseDraft: true
-          prerelease: false
-          args: ${{ matrix.args }}
-
-      - name: Package Windows Portable (.zip)
-        if: matrix.platform == 'windows-latest'
-        shell: pwsh
-        run: |
-          New-Item -ItemType Directory -Force -Path portable/Alluvium-Portable
-          Copy-Item src-tauri/target/release/alluvium.exe portable/Alluvium-Portable/Alluvium.exe
-          Set-Content -Path portable/Alluvium-Portable/portable.txt -Value "Alluvium Portable Mode Enabled"
-          Compress-Archive -Path portable/Alluvium-Portable/* -DestinationPath Alluvium_0.2.0_windows_x64_portable.zip
-
-      - name: Package Linux Portable (.tar.gz)
-        if: matrix.platform == 'ubuntu-22.04'
-        run: |
-          mkdir -p portable/Alluvium-Portable
-          cp src-tauri/target/release/alluvium portable/Alluvium-Portable/alluvium
-          chmod +x portable/Alluvium-Portable/alluvium
-          echo "Alluvium Portable Mode Enabled" > portable/Alluvium-Portable/portable.txt
-          tar -czf Alluvium_0.2.0_linux_x64_portable.tar.gz -C portable Alluvium-Portable
-
-      - name: Upload Portable Artifacts
-        if: matrix.platform == 'windows-latest' || matrix.platform == 'ubuntu-22.04'
+      - name: Upload macOS Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: Alluvium-Portable-${{ matrix.os_name }}
-          path: '*_portable.*'
+          name: Alluvium-macos
+          path: |
+            releases/macos/*.dmg
+            releases/portable/*_portable.tar.gz
+
+  build-windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup MSYS2 (GTK4 + Libadwaita + Rust)
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            mingw-w64-ucrt-x86_64-rust
+            mingw-w64-ucrt-x86_64-gtk4
+            mingw-w64-ucrt-x86_64-libadwaita
+            mingw-w64-ucrt-x86_64-pkgconf
+
+      - name: Build Windows Portable (.zip)
+        run: |
+          cargo build --release --manifest-path src-gtk/Cargo.toml
+          VERSION="$(grep -m1 '^version = ' src-gtk/Cargo.toml | sed 's/version = "\(.*\)"/\1/')"
+          mkdir -p portable/Alluvium-Portable
+          cp src-gtk/target/release/alluvium-gtk.exe portable/Alluvium-Portable/Alluvium.exe
+          echo "Alluvium Portable Mode Enabled" > portable/Alluvium-Portable/portable.txt
+          powershell -Command "Compress-Archive -Path 'portable/Alluvium-Portable/*' -DestinationPath 'Alluvium_${VERSION}_windows_x64_portable.zip' -Force"
+
+      - name: Upload Windows Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Alluvium-windows-x64
+          path: '*_portable.zip'
+
+  publish-release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build-linux, build-macos, build-windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Create Draft GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          draft: true
+          generate_release_notes: true
+          files: artifacts/*

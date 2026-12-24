@@ -23,7 +23,7 @@
 - Offline `.srt` subtitle generation from local videos using `whisper.cpp` (`tiny`, `base`, `small`, `medium`, `large-v3` models)
 - SponsorBlock segment removal/marking, subtitle embedding or burn-in, chapters, and thumbnail/metadata embedding
 - Automatic setup and background update checks for external tools
-- Top-bar or left-sidebar navigation, system/light/dark themes, accent colors, and 12 UI languages (`en`, `tr`, `de`, `es`, `fr`, `it`, `ja`, `ko`, `pl`, `pt`, `ru`, `zh`)
+- Native GTK4 + Libadwaita interface with desktop-aware window controls, top-bar or left-sidebar navigation, system/light/dark themes, accent colors, and 12 UI languages (`en`, `tr`, `de`, `es`, `fr`, `it`, `ja`, `ko`, `pl`, `pt`, `ru`, `zh`)
 - Portable mode for running self-contained from any folder
 
 ## Download
@@ -34,10 +34,10 @@ Grab the latest build from the [Releases](https://github.com/Txostati/Alluvium/r
 | :--- | :--- | :--- |
 | Arch / CachyOS | `.pkg.tar.zst` | `sudo pacman -U alluvium-0.2.0-1-x86_64.pkg.tar.zst` |
 | Debian / Ubuntu | `.deb` | `sudo apt install ./Alluvium_0.2.0_amd64.deb` |
-| Fedora / openSUSE | `.rpm` | `sudo dnf install ./Alluvium-0.2.0-1.x86_64.rpm` |
 | Linux (Universal) | `.AppImage` | `chmod +x Alluvium_0.2.0_amd64.AppImage && ./Alluvium_0.2.0_amd64.AppImage` |
-| Windows | `.exe` / `.msi` / portable `.zip` | Run installer or extract the portable archive |
-| macOS | `.dmg` (Apple Silicon & Intel) | Open `.dmg` and drag Alluvium to Applications |
+| Linux (Portable) | `.tar.gz` | Extract archive and run `./run-alluvium.sh` |
+| Windows (Portable) | `.zip` | Extract archive and run `Alluvium.exe` |
+| macOS | `.dmg` / portable `.tar.gz` | Open `.dmg` and drag Alluvium to Applications |
 
 ## Runtime Dependencies
 
@@ -69,45 +69,43 @@ Alluvium/
 
 ### Prerequisites
 
-- **Node.js** 20+ and **npm**
-- **Rust** stable toolchain ([rustup](https://rustup.rs/))
-- **Linux system libraries:**
+- **Rust** stable toolchain 1.80+ ([rustup](https://rustup.rs/))
+- **GTK4** (≥ 4.14) and **Libadwaita** (≥ 1.7) development libraries (includes `glib-compile-resources` & `pkg-config`):
   ```bash
-  # Debian / Ubuntu
-  sudo apt install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf build-essential
-
   # Arch / CachyOS
-  sudo pacman -S webkit2gtk-4.1 gtk3 libsoup3 base-devel
+  sudo pacman -S gtk4 libadwaita base-devel pkgconf
 
   # Fedora
-  sudo dnf install webkit2gtk4.1-devel gtk3-devel libappindicator-gtk3-devel librsvg2-devel
+  sudo dnf install gtk4-devel libadwaita-devel pkgconf-pkg-config gcc
+
+  # Debian / Ubuntu
+  sudo apt install -y libgtk-4-dev libadwaita-1-dev build-essential pkg-config
   ```
-- **Windows:** [Microsoft Visual Studio C++ Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/) and WebView2 Runtime (pre-installed on Windows 11)
-- **macOS:** Xcode Command Line Tools (`xcode-select --install`)
+- **macOS:** Homebrew GTK4 & Libadwaita (`brew install gtk4 libadwaita pkg-config`) and Xcode Command Line Tools
+- **Windows:** [MSYS2](https://www.msys2.org/) (`UCRT64`) with `mingw-w64-ucrt-x86_64-gtk4`, `mingw-w64-ucrt-x86_64-libadwaita`, and `mingw-w64-ucrt-x86_64-pkgconf`
 
 ### Development
 
 ```bash
 git clone https://github.com/Txostati/Alluvium.git
 cd Alluvium
-npm install
-npm run tauri dev
+cargo run --manifest-path src-gtk/Cargo.toml
 ```
 
 ### Release Builds
 
 ```bash
-# Build native installers for the current OS
-npm run tauri build
+# Build native release binary
+cargo build --release --manifest-path src-gtk/Cargo.toml
 
-# Linux release bundles (.deb, .rpm, .pkg.tar.zst, .AppImage, portable tar.gz)
+# Package Linux release bundles (.pkg.tar.zst, .deb, .AppImage, portable .tar.gz, standalone binary)
 ./scripts/package-releases.sh
 ```
 
 ## Tech Stack
 
-- **Shell & Backend:** Tauri v2, Rust (`tokio`, `reqwest`, `rusqlite` with bundled SQLite, `serde`, `regex`, `zip`, `tar`, `flate2`)
-- **Frontend:** React 19, TypeScript, Vite, Tailwind CSS, Radix UI, Zustand, i18next, Lucide Icons
+- **Language & UI:** Pure Rust, GTK4, Libadwaita, embedded Lucide symbolic icons
+- **Core & Runtime:** `tokio`, `reqwest`, `rusqlite` (bundled SQLite), `serde` / `serde_json`, `regex`, `chrono`, `thiserror`
 
 ## Contributing
 

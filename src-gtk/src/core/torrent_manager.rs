@@ -7,7 +7,7 @@ use regex::Regex;
 use std::io::{BufRead, BufReader};
 use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, LazyLock, Mutex};
 use tokio::sync::oneshot;
 
 const PUBLIC_TRACKERS: &str = "\
@@ -18,7 +18,7 @@ udp://explodie.org:6969/announce,\
 http://tracker.openbittorrent.com:80/announce,\
 udp://tracker.coppersurfer.tk:6969/announce";
 
-static ARIA2_LINE_RE: once_cell::sync::Lazy<Regex> = once_cell::sync::Lazy::new(|| {
+static ARIA2_LINE_RE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"\[#\w+\s+([\d.]+\w+)/([\d.]+\w+)(?:\((\d+(?:\.\d+)?)%\))?.*?CN:(\d+)(?:.*?SD:(\d+))?.*?DL:([\d.]+\w+)(?:.*?ETA:([0-9a-zA-Z]+))?").unwrap()
 });
 
@@ -96,8 +96,6 @@ pub fn spawn_torrent_download(
             speed: Some("Connecting to BitTorrent swarm...".to_string()),
             eta: None,
             file_size: None,
-            fragment_index: None,
-            fragment_count: None,
         }),
     );
 
@@ -162,8 +160,6 @@ pub fn spawn_torrent_download(
                         speed: Some(speed_str),
                         eta,
                         file_size: file_size_opt,
-                        fragment_index: None,
-                        fragment_count: None,
                     }),
                 );
             }

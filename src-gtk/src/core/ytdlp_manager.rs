@@ -1,45 +1,43 @@
 use crate::core::binary_manager::{get_ffmpeg_path, get_ytdlp_path};
 use crate::core::error::AppError;
 use crate::core::types::{
-    AudioBitrate, AudioFormat, Chapter, Container, CookieSource, DownloadConfig,
-    DownloadProgressEvent, DownloadType, Fps, MediaFormat, MediaInfo, Resolution, SubtitleFormat,
-    SubtitleMode, SubtitleTrack, VideoCodec,
+    AudioBitrate, AudioFormat, Container, CookieSource, DownloadConfig, DownloadProgressEvent,
+    DownloadType, Fps, MediaInfo, Resolution, SubtitleFormat, SubtitleMode, VideoCodec,
 };
 use crate::core::{emit, get_binaries_dir, AppEvent, EventSender};
 use regex::Regex;
 use serde_json::Value;
-use std::collections::HashMap;
 use std::io::Read;
 use std::process::{Child, Command, Stdio};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, LazyLock, Mutex};
 use std::time::{Duration, Instant};
 use tokio::sync::oneshot;
 
 const PROGRESS_EMIT_INTERVAL: Duration = Duration::from_millis(150);
 
-static PROGRESS_RE: once_cell::sync::Lazy<Regex> = once_cell::sync::Lazy::new(|| {
+static PROGRESS_RE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(
         r"\[download\]\s+(\d+\.?\d*)%(?:\s+of\s+~?\s*([\d.]+\w+))?(?:\s+at\s+([\d.]+\w+/s))?(?:.*?(?:ETA\s+(\S+)|in\s+(\S+)))?",
     )
     .unwrap()
 });
 
-static DEST_RE: once_cell::sync::Lazy<Regex> = once_cell::sync::Lazy::new(|| {
+static DEST_RE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r#"\[(?:download|Merger|ExtractAudio)\]\s+(?:Destination:\s+|Merging formats into\s+"?)([^"\r\n]+)"?"#).unwrap()
 });
 
-static FFMPEG_TIME_RE: once_cell::sync::Lazy<Regex> = once_cell::sync::Lazy::new(|| {
+static FFMPEG_TIME_RE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"time=(\d+:\d+:\d+\.?\d*|\d+\.?\d*)").unwrap()
 });
 
-static FFMPEG_SPEED_RE: once_cell::sync::Lazy<Regex> =
-    once_cell::sync::Lazy::new(|| Regex::new(r"speed=\s*([\d.]+x)").unwrap());
+static FFMPEG_SPEED_RE: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"speed=\s*([\d.]+x)").unwrap());
 
-static FFMPEG_SIZE_RE: once_cell::sync::Lazy<Regex> =
-    once_cell::sync::Lazy::new(|| Regex::new(r"L?size=\s*([\d.]+\w+)").unwrap());
+static FFMPEG_SIZE_RE: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"L?size=\s*([\d.]+\w+)").unwrap());
 
-static FRAG_RE: once_cell::sync::Lazy<Regex> =
-    once_cell::sync::Lazy::new(|| Regex::new(r"frag\s+(\d+)/(\d+)").unwrap());
+static FRAG_RE: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"frag\s+(\d+)/(\d+)").unwrap());
 
 pub fn parse_time_to_seconds(s: &str) -> Option<f64> {
     let s = s.trim();
@@ -135,43 +133,12 @@ pub fn fetch_media_info(
     }
 
     let json: Value = serde_json::from_slice(&output.stdout)?;
-    parse_media_info(&json, url)
+    parse_media_info(&json)
 }
 
-fn parse_media_info(json: &Value, original_url: &str) -> Result<MediaInfo, AppError> {
-    let is_playlist = json["_type"].as_str() == Some("playlist");
-
-    let formats = json["formats"]
-        .as_array()
-        .map(|arr| {
-            arr.iter()
-                .map(|f| MediaFormat {
-                    format_id: f["format_id"].as_str().unwrap_or("").to_string(),
-                    ext: f["ext"].as_str().unwrap_or("").to_string(),
-                    resolution: f["resolution"].as_str().map(|s| s.to_string()),
-                    width: f["width"].as_u64().map(|v| v as u32),
-                    height: f["height"].as_u64().map(|v| v as u32),
-                    fps: f["fps"].as_f64(),
-                    vcodec: f["vcodec"]
-                        .as_str()
-                        .filter(|&s| s != "none")
-                        .map(|s| s.to_string()),
-                    acodec: f["acodec"]
-                        .as_str()
-                        .filter(|&s| s != "none")
-                        .map(|s| s.to_string()),
-                    filesize: f["filesize"].as_i64(),
-                    tbr: f["tbr"].as_f64(),
-                    abr: f["abr"].as_f64(),
-                    vbr: f["vbr"].as_f64(),
-                    format_note: f["format_note"].as_str().map(|s| s.to_string()),
-                })
-                .collect()
-        })
-        .unwrap_or_default();
-
-    let subtitles = parse_subtitle_map(&json["subtitles"]);
-    let auto_subtitles = parse_subtitle_map(&json["automatic_captions"]);
+fn parse_media_info(json: &Value) -> Result<MediaInfo, AppError> {
+    let subtitles = parse_subtitle_langs(&json["subtitles"]);
+    let auto_subtitles = parse_subtitle_langs(&json["automatic_captions"]);
 
     let platform = json["extractor_key"]
         .as_str()
@@ -180,59 +147,20 @@ fn parse_media_info(json: &Value, original_url: &str) -> Result<MediaInfo, AppEr
         .to_string();
 
     Ok(MediaInfo {
-        id: json["id"].as_str().unwrap_or("").to_string(),
-        url: json["webpage_url"]
-            .as_str()
-            .unwrap_or(original_url)
-            .to_string(),
         title: json["title"].as_str().unwrap_or("Untitled").to_string(),
-        description: json["description"].as_str().map(|s| s.to_string()),
         thumbnail: json["thumbnail"].as_str().unwrap_or("").to_string(),
         duration: json["duration"].as_f64(),
         uploader: json["uploader"].as_str().map(|s| s.to_string()),
         platform,
-        formats,
         subtitles,
         auto_subtitles,
-        chapters: parse_chapters(&json["chapters"]),
-        is_playlist,
-        entries: None,
     })
 }
 
-fn parse_subtitle_map(json: &Value) -> HashMap<String, Vec<SubtitleTrack>> {
-    let mut map = HashMap::new();
-    if let Some(obj) = json.as_object() {
-        for (lang, tracks) in obj {
-            if let Some(arr) = tracks.as_array() {
-                let parsed = arr
-                    .iter()
-                    .map(|t| SubtitleTrack {
-                        ext: t["ext"].as_str().unwrap_or("vtt").to_string(),
-                        url: t["url"].as_str().map(|s| s.to_string()),
-                        name: t["name"].as_str().map(|s| s.to_string()),
-                    })
-                    .collect();
-                map.insert(lang.clone(), parsed);
-            }
-        }
-    }
-    map
-}
-
-fn parse_chapters(json: &Value) -> Option<Vec<Chapter>> {
-    let arr = json.as_array()?;
-    Some(
-        arr.iter()
-            .filter_map(|c| {
-                Some(Chapter {
-                    title: c["title"].as_str()?.to_string(),
-                    start_time: c["start_time"].as_f64()?,
-                    end_time: c["end_time"].as_f64()?,
-                })
-            })
-            .collect(),
-    )
+fn parse_subtitle_langs(json: &Value) -> Vec<String> {
+    json.as_object()
+        .map(|obj| obj.keys().cloned().collect())
+        .unwrap_or_default()
 }
 
 pub fn build_download_args(url: &str, config: &DownloadConfig) -> Vec<String> {
@@ -650,8 +578,6 @@ pub fn spawn_download(
                             speed,
                             eta,
                             file_size,
-                            fragment_index: None,
-                            fragment_count: None,
                         }),
                     );
                 }
@@ -677,8 +603,6 @@ pub fn spawn_download(
                             speed: None,
                             eta: None,
                             file_size: None,
-                            fragment_index: Some(frag_idx),
-                            fragment_count: Some(frag_total),
                         }),
                     );
                 }
@@ -768,8 +692,6 @@ pub fn spawn_download(
                                     speed,
                                     eta,
                                     file_size,
-                                    fragment_index: None,
-                                    fragment_count: None,
                                 }),
                             );
                         }

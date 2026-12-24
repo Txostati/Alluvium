@@ -3,15 +3,15 @@ use crate::core::error::AppError;
 use crate::core::types::{AppSettings, BinaryDownloadProgress, BinaryUpdateInfo};
 use crate::core::{emit, get_binaries_dir, AppEvent, EventSender};
 use futures_util::StreamExt;
-use once_cell::sync::Lazy;
 use reqwest::Client;
 use std::env::consts::{ARCH, OS};
 use std::fs::File;
 use std::io::{BufWriter, Write};
 use std::path::{Path, PathBuf};
+use std::sync::LazyLock;
 use std::time::Duration;
 
-static HTTP_CLIENT: Lazy<Client> = Lazy::new(|| {
+static HTTP_CLIENT: LazyLock<Client> = LazyLock::new(|| {
     Client::builder()
         .user_agent(concat!("Alluvium/", env!("CARGO_PKG_VERSION")))
         .connect_timeout(Duration::from_secs(15))
@@ -549,7 +549,6 @@ pub async fn check_binary_updates(settings: &AppSettings) -> Result<Vec<BinaryUp
     results.push(BinaryUpdateInfo {
         id: "ytdlp".to_string(),
         name: "yt-dlp".to_string(),
-        current_version: versions.ytdlp.clone(),
         latest_version: latest_ytdlp,
         update_available: ytdlp_update,
         is_missing: versions.ytdlp.is_none(),
@@ -560,11 +559,6 @@ pub async fn check_binary_updates(settings: &AppSettings) -> Result<Vec<BinaryUp
     results.push(BinaryUpdateInfo {
         id: "ffmpeg".to_string(),
         name: "FFmpeg".to_string(),
-        current_version: if ffmpeg_installed {
-            versions.ffmpeg.clone()
-        } else {
-            None
-        },
         latest_version: None,
         update_available: false,
         is_missing: !ffmpeg_installed,
@@ -574,7 +568,6 @@ pub async fn check_binary_updates(settings: &AppSettings) -> Result<Vec<BinaryUp
     results.push(BinaryUpdateInfo {
         id: "aria2c".to_string(),
         name: "aria2c".to_string(),
-        current_version: versions.aria2c.clone(),
         latest_version: Some("1.37.0".to_string()),
         update_available: versions
             .aria2c
@@ -588,7 +581,6 @@ pub async fn check_binary_updates(settings: &AppSettings) -> Result<Vec<BinaryUp
     results.push(BinaryUpdateInfo {
         id: "whisper".to_string(),
         name: "Whisper.cpp".to_string(),
-        current_version: versions.whisper.clone(),
         latest_version: Some("v1.5.4".to_string()),
         update_available: false,
         is_missing: versions.whisper.is_none(),

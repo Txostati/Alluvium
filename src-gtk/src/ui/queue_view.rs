@@ -505,7 +505,6 @@ impl QueueView {
 
         let (status_text, status_class) = match job.status {
             JobStatus::Queued => (tr.t("queue.status.queued"), "status-queued"),
-            JobStatus::FetchingInfo => (tr.t("queue.status.fetching"), "status-queued"),
             JobStatus::Downloading => (tr.t("queue.status.downloading"), "status-downloading"),
             JobStatus::PostProcessing => {
                 (tr.t("queue.status.postprocessing"), "status-postprocessing")
@@ -513,7 +512,6 @@ impl QueueView {
             JobStatus::Complete => (tr.t("queue.status.complete"), "status-complete"),
             JobStatus::Failed => (tr.t("queue.status.failed"), "status-failed"),
             JobStatus::Cancelled => (tr.t("queue.status.cancelled"), "status-cancelled"),
-            JobStatus::Paused => (tr.t("queue.status.paused"), "status-postprocessing"),
         };
         let status_badge = gtk4::Label::new(Some(&status_text));
         status_badge.add_css_class("alluvium-badge");

@@ -3,65 +3,26 @@
     "cancel": "İptal",
     "save": "Kaydet",
     "close": "Kapat",
-    "add": "Ekle",
-    "remove": "Kaldır",
-    "edit": "Düzenle",
     "delete": "Sil",
-    "confirm": "Onayla",
-    "loading": "Yükleniyor...",
-    "error": "Hata",
-    "success": "Başarılı",
-    "warning": "Uyarı",
-    "search": "Ara",
     "clear": "Temizle",
-    "reset": "Sıfırla",
-    "apply": "Uygula",
     "back": "Geri",
     "next": "İleri",
-    "finish": "Bitir",
-    "retry": "Tekrar Dene",
-    "refresh": "Yenile",
-    "open": "Aç",
     "browse": "Gözat",
-    "copy": "Kopyala",
-    "yes": "Evet",
-    "no": "Hayır",
-    "unknown": "Bilinmiyor",
-    "optional": "İsteğe bağlı",
-    "required": "Zorunlu",
     "none": "Yok",
-    "best": "En İyi",
-    "auto": "Otomatik",
-    "all": "Tümü",
-    "enabled": "Etkin",
-    "disabled": "Devre Dışı"
-  },
-  "app": {
-    "name": "Alluvium",
-    "tagline": "Her Şeyi İndir. Yapay Zeka ile Güçlendirildi."
-  },
-  "titlebar": {
-    "minimize": "Küçült",
-    "maximize": "Büyüt",
-    "restore": "Geri Yükle",
-    "close": "Kapat"
+    "paste": "Yapıştır"
   },
   "sidebar": {
     "queue": "Kuyruk",
     "history": "Geçmiş",
     "settings": "Ayarlar",
-    "active_downloads": "{{count}} aktif",
     "subtitle_generator": "Altyazı Oluşturucu"
   },
   "download": {
     "add": "İndirme Ekle",
-    "add_subtitle": "İndirme Ekle",
     "url_label": "URL",
-    "url_placeholder": "Herhangi bir video veya ses URL'si yapıştırın...",
-    "batch_urls_placeholder": "Birden fazla URL yapıştırın, her satıra bir tane...",
+    "url_placeholder": "https://..., magnet:?xt=... veya yerel .torrent",
     "fetch": "Bilgi Al",
     "fetching": "Alınıyor...",
-    "configure": "Yapılandır & İndir",
     "start": "İndirmeyi Başlat",
     "steps": {
       "url": "URL",
@@ -73,20 +34,14 @@
     "type": {
       "label": "İndirme Türü",
       "video": "Video",
-      "audio": "Yalnızca Ses",
-      "playlist": "Çalma Listesi"
+      "audio": "Yalnızca Ses"
     },
     "container": {
       "label": "Kapsayıcı",
       "mp4": "MP4",
       "mkv": "MKV",
       "webm": "WebM",
-      "mov": "MOV",
-      "mp3": "MP3",
-      "m4a": "M4A",
-      "opus": "Opus",
-      "flac": "FLAC",
-      "wav": "WAV"
+      "mov": "MOV"
     },
     "resolution": {
       "label": "Çözünürlük",
@@ -113,15 +68,6 @@
       "60": "60 FPS",
       "30": "30 FPS"
     },
-    "audio_format": {
-      "label": "Ses Formatı",
-      "best": "Mevcut En İyi",
-      "mp3": "MP3",
-      "m4a": "M4A (AAC)",
-      "opus": "Opus",
-      "flac": "FLAC (Kayıpsız)",
-      "wav": "WAV (Kayıpsız)"
-    },
     "audio_bitrate": {
       "label": "Ses Bit Hızı",
       "best": "En İyi (VBR)",
@@ -131,7 +77,6 @@
       "128k": "128 kbps"
     },
     "subtitles": {
-      "label": "Altyazılar",
       "enabled": "Altyazıları Etkinleştir",
       "languages": "Diller",
       "include_auto": "Otomatik Oluşturulan Altyazıları Dahil Et",
@@ -158,13 +103,16 @@
       "enabled": "Kırpmayı Etkinleştir",
       "start": "Başlangıç Zamanı",
       "end": "Bitiş Zamanı",
-      "placeholder": "örn. 00:01:30 veya 90"
+      "preset_1m": "İlk 1 dk",
+      "preset_30s": "İlk 30 sn",
+      "preset_full": "Tümü",
+      "preset_last30": "Son 30 sn",
+      "presets": "Hazır ayarlar:",
+      "selected": "Seçili:",
+      "total": "Toplam:"
     },
     "sponsor_block": {
       "label": "SponsorBlock",
-      "enabled": "SponsorBlock'u Etkinleştir",
-      "remove": "Segmentleri Kaldır",
-      "mark": "Segmentleri İşaretle",
       "sponsor": "Sponsor",
       "intro": "Giriş",
       "outro": "Kapanış",
@@ -180,19 +128,12 @@
       "from_file": "cookies.txt Yükle",
       "browser_hint": "Yaşa kısıtlı veya özel içerik için gerekli"
     },
-    "network": {
-      "proxy": "Proxy",
-      "speed_limit": "Hız Sınırı",
-      "aria2c": "aria2c Kullan (Çok Bağlantı)",
-      "fragments": "Parça Eşzamanlılığı"
-    },
-    "ai_subtitles_toggle": "İndirmeden Sonra Yapay Zeka ile Altyazı Oluştur",
-    "playlist": {
-      "title": "Çalma Listesi Öğelerini Seçin",
-      "select_all": "Tümünü Seç",
-      "deselect_all": "Tümünü Kaldır",
-      "selected": "{{total}} öğeden {{count}} seçildi"
-    }
+    "more_platforms": "500+ platform daha",
+    "open_torrent_tooltip": "Yerel .torrent dosyası aç",
+    "ready_hint": "İndirmeye hazır. Başlamak için \"İndirmeyi Başlat\" düğmesine tıklayın.",
+    "select_output_folder": "Çıktı Klasörü Seç",
+    "select_torrent_file": "Torrent Dosyası Seç",
+    "supported_platforms": "Desteklenen kaynaklar ve platformlar"
   },
   "queue": {
     "title": "İndirme Kuyruğu",
@@ -200,23 +141,20 @@
     "empty_subtitle": "Başlamak için \"İndirme Ekle\"ye tıklayın",
     "status": {
       "queued": "Kuyrukta",
-      "fetching": "Bilgi Alınıyor",
       "downloading": "İndiriliyor",
       "postprocessing": "İşleniyor",
       "complete": "Tamamlandı",
       "failed": "Başarısız",
-      "cancelled": "İptal Edildi",
-      "paused": "Duraklatıldı"
+      "cancelled": "İptal Edildi"
     },
     "actions": {
-      "pause": "Duraklat",
-      "resume": "Devam Et",
       "cancel": "İptal",
       "retry": "Tekrar Dene",
-      "open_file": "Dosyayı Aç",
       "open_folder": "Klasörü Aç",
       "remove": "Kaldır"
-    }
+    },
+    "toast_complete": "İndirme tamamlandı: {{name}}",
+    "toast_failed": "İndirme başarısız: {{error}}"
   },
   "history": {
     "title": "İndirme Geçmişi",
@@ -225,71 +163,32 @@
     "search_placeholder": "Geçmişte ara...",
     "clear_all": "Geçmişi Temizle",
     "clear_confirm": "Tüm indirme geçmişini silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.",
-    "redownload": "Tekrar İndir",
-    "completed": "{{date}} tarihinde tamamlandı"
+    "redownload": "Tekrar İndir"
   },
   "ai_discovery": {
-    "title": "Medya Bulucu",
-    "subtitle": "Doğal dilde aradığınızı tanımlayın",
-    "search_placeholder": "örn. \"Linus Torvalds'ın 2024'teki Linux'ta Rust hakkındaki röportajı\" veya \"Komik kedi videoları\"",
-    "search_button": "Medya Bul",
-    "searching": "Aranıyor...",
-    "provider_label": "Yapay Zeka Sağlayıcısı",
-    "no_provider": "Yapay zeka sağlayıcısı yapılandırılmadı. Ayarlar → Yapay Zeka Sağlayıcıları'na gidin.",
-    "results_found": "{{count}} sonuç bulundu",
-    "no_results": "Sonuç bulunamadı. Farklı bir açıklama deneyin.",
-    "download_this": "İndir",
-    "configure_download": "Yapılandır & İndir",
-    "platform": "Platform",
-    "channel": "Kanal",
-    "duration": "Süre"
+    "no_results": "Sonuç bulunamadı. Farklı bir açıklama deneyin."
   },
   "ai_subtitles": {
-    "title": "Yapay Zeka Altyazı Stüdyosu",
-    "subtitle": "Yapay zeka kullanarak altyazı oluşturun, çevirin ve gömin",
-    "drop_zone": "Bir video dosyasını buraya bırakın",
     "drop_zone_subtitle": "veya gözatmak için tıklayın",
-    "or_from_queue": "Veya indirilen dosyalardan seçin",
     "whisper_config": {
-      "label": "Transkripsiyon Motoru",
-      "mode": "Mod",
-      "local": "Yerel (Çevrimdışı)",
-      "cloud_groq": "Bulut — Groq (Hızlı)",
-      "cloud_openai": "Bulut — OpenAI",
-      "cloud_gemini": "Bulut — Gemini",
       "model": "Whisper Modeli",
-      "tiny": "Tiny (en hızlı, daha az doğru)",
-      "base": "Base",
+      "tiny": "Tiny (En Hızlı)",
+      "base": "Base (Dengeli)",
       "small": "Small",
       "medium": "Medium",
-      "large_v3": "Large v3",
-      "large_v3_turbo": "Large v3 Turbo (önerilen)",
+      "large_v3": "Large v3 (En İyi)",
       "language": "Ses Dili",
       "language_hint": "Otomatik algılama için boş bırakın"
     },
-    "translation": {
-      "label": "Altyazı Çevirisi",
-      "enabled": "Başka bir dile çevir",
-      "target": "Hedef Dil",
-      "hint": "Bağlama duyarlı çeviri için yapılandırılmış yapay zeka sağlayıcısını kullanır"
-    },
-    "output": {
-      "label": "Çıktı Modu",
-      "sidecar": ".srt / .vtt dosyası olarak kaydet",
-      "embed": "Yumuşak altyazı parçası olarak göm",
-      "burn_in": "Videoya yak (kalıcı)"
-    },
     "generate": "Altyazı Oluştur",
-    "generating": "Oluşturuluyor...",
     "stages": {
-      "extracting_audio": "Ses çıkarılıyor...",
-      "transcribing": "Whisper ile transkribe ediliyor...",
-      "translating": "Çevriliyor...",
-      "embedding": "Altyazılar gömülüyor...",
-      "burning_in": "Altyazılar yakılıyor...",
-      "writing_output": "Çıktı dosyası yazılıyor...",
-      "complete": "Tamamlandı!"
-    }
+      "complete": "Tamamlandı!",
+      "checking_whisper": "Yerel Whisper motoru kontrol ediliyor...",
+      "preparing": "Hazırlanıyor..."
+    },
+    "select_video": "Video Dosyası Seç",
+    "toast_complete": "Altyazılar başarıyla oluşturuldu!",
+    "toast_error": "Altyazı hatası: {{error}}"
   },
   "settings": {
     "title": "Ayarlar",
@@ -299,12 +198,10 @@
       "connection": "Bağlantı",
       "converter": "Dönüştürücü",
       "sponsorblock": "SponsorBlock",
-      "binaries": "İkili Dosyalar",
-      "ai_providers": "Yapay Zeka Sağlayıcıları"
+      "binaries": "İkili Dosyalar"
     },
     "general": {
       "output_dir": "Varsayılan İndirme Klasörü",
-      "output_dir_hint": "Dosyaların varsayılan olarak kaydedileceği yer",
       "downloads_concurrency": "İndirmeler ve Eşzamanlılık",
       "max_concurrent": "Maksimum Eşzamanlı İndirme",
       "fragment_concurrency": "Parça Eşzamanlılığı (-N)",
@@ -321,7 +218,6 @@
       "switch_to_vertical": "Sol kenar çubuğuna geç",
       "language": "Dil",
       "filename_template": "Dosya Adı Şablonu",
-      "filename_hint": "yt-dlp çıktı şablonu",
       "prevent_suspend": "Uykuyu Önle",
       "prevent_suspend_hint": "İndirmeler devam ederken bilgisayarın uyku moduna geçmesini önle",
       "history_retention": "İndirme Geçmişi Süresi",
@@ -330,12 +226,6 @@
       "receive_preview_hint": "yt-dlp gibi bağımlılıkları beta sürümlerine güncelle"
     },
     "history_retention_options": {
-      "oneDay": "1 Gün",
-      "oneWeek": "1 Hafta",
-      "oneMonth": "1 Ay",
-      "threeMonths": "3 Ay",
-      "sixMonths": "6 Ay",
-      "oneYear": "1 Yıl",
       "forever": "Sonsuza Kadar"
     },
     "downloads": {
@@ -387,9 +277,7 @@
     },
     "network": {
       "proxy": "Proxy URL",
-      "proxy_placeholder": "http://host:port",
       "speed_limit": "Global Hız Sınırı",
-      "speed_limit_placeholder": "örn. 5M, 500K",
       "rate_limit": "İstekleri Hız Sınırla"
     },
     "binaries": {
@@ -399,21 +287,12 @@
       "whisper_path": "Whisper Yolu",
       "binary_hint": "Sistem PATH'ini kullanmak için boş bırakın",
       "check_versions": "Sürümleri Kontrol Et",
-      "update_ytdlp": "yt-dlp'yi Güncelle",
-      "version_ok": "✓ {{version}}",
       "version_not_found": "Bulunamadı",
-      "aria2c_path": "aria2c Yolu"
-    },
-    "ai_providers": {
-      "active_provider": "Aktif Sağlayıcı",
-      "gemini_key": "Google Gemini API Anahtarı",
-      "openai_key": "OpenAI API Anahtarı",
-      "anthropic_key": "Anthropic API Anahtarı",
-      "groq_key": "Groq API Anahtarı",
-      "ollama_endpoint": "Ollama Uç Noktası",
-      "ollama_model": "Ollama Modeli",
-      "key_hint": "API anahtarınız yerel olarak saklanır ve sunucularımıza gönderilmez",
-      "test_connection": "Bağlantıyı Test Et"
+      "aria2c_path": "aria2c Yolu",
+      "checking": "Kontrol ediliyor...",
+      "custom_paths": "Özel İkili Dosya Yolları",
+      "installed_components": "Yüklü Bileşenler",
+      "installed_components_hint": "Temel indirme ve medya işleme araçlarını yönetin"
     },
     "sponsorblock": {
       "description": "YouTube videolarındaki sponsorlu segmentleri otomatik olarak atlayın veya işaretleyin",
@@ -431,26 +310,21 @@
     },
     "saved": "Ayarlar kaydedildi"
   },
-  "errors": {
-    "invalid_url": "Geçersiz veya desteklenmeyen URL",
-    "fetch_failed": "Medya bilgisi alınamadı",
-    "download_failed": "İndirme başarısız",
-    "binary_not_found": "İkili dosya bulunamadı: {{binary}}",
-    "no_ai_provider": "Yapay zeka sağlayıcısı yapılandırılmadı",
-    "network_error": "Ağ hatası",
-    "file_not_found": "Dosya bulunamadı",
-    "unknown": "Bilinmeyen bir hata oluştu"
-  },
   "updates": {
     "available_title": "Bileşen Güncellemesi Mevcut",
     "update_now": "Şimdi Güncelle",
-    "later": "Sonra",
     "install": "Kur",
     "check_updates": "Güncellemeleri Kontrol Et",
     "all_up_to_date": "Tüm bileşenler güncel!",
     "setup_complete": "Temel bileşenler kuruldu ve hazır!",
     "update_success": "En son sürüme güncellendi!",
-    "updated_single": "{{name}} hazır!"
+    "updated_single": "{{name}} hazır!",
+    "check_failed": "Güncelleme kontrolü başarısız: {{error}}",
+    "install_failed": "{{name}} kurulamadı: {{error}}",
+    "installing_required": "Gerekli araçlar kuruluyor: {{names}}...",
+    "setup_warning": "Kurulum uyarısı: {{error}}",
+    "update_failed": "Güncelleme başarısız: {{error}}",
+    "updating": "Bileşenler güncelleniyor..."
   },
   "categories": {
     "all": "Tümü",
