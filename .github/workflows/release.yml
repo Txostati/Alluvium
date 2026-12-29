@@ -20,16 +20,15 @@ jobs:
 
       - uses: actions/checkout@v4
 
-      - name: Build & package Linux release artifacts
+      - name: Build & package Linux Portable (.tar.gz)
         run: |
           cargo build --release --manifest-path src-gtk/Cargo.toml
           VERSION="$(grep -m1 '^version = ' src-gtk/Cargo.toml | sed 's/version = "\(.*\)"/\1/')"
           mkdir -p dist-artifacts/Alluvium-Portable-Linux-x64
-          cp src-gtk/target/release/alluvium-gtk dist-artifacts/alluvium-${VERSION}-linux-x86_64
           cp src-gtk/target/release/alluvium-gtk dist-artifacts/Alluvium-Portable-Linux-x64/alluvium
           cp src-gtk/resources/app-icons/128x128.png dist-artifacts/Alluvium-Portable-Linux-x64/icon.png
           echo "Alluvium Portable Mode Enabled" > dist-artifacts/Alluvium-Portable-Linux-x64/portable.txt
-          tar -czf dist-artifacts/Alluvium_${VERSION}_linux_x64_portable.tar.gz -C dist-artifacts Alluvium-Portable-Linux-x64
+          tar -czf dist-artifacts/Alluvium-${VERSION}-linux-x64-portable.tar.gz -C dist-artifacts Alluvium-Portable-Linux-x64
           rm -rf dist-artifacts/Alluvium-Portable-Linux-x64
 
       - name: Upload Linux Artifacts
@@ -39,60 +38,70 @@ jobs:
           path: dist-artifacts/*
 
   build-macos:
-    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            arch: aarch64
+          - runner: macos-15-intel
+            arch: x64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install GTK4 & Libadwaita via Homebrew
-        run: brew install gtk4 libadwaita pkg-config
+      - name: Install GTK4, Libadwaita & runtime themes via Homebrew
+        run: |
+          brew update
+          brew install gtk4 libadwaita librsvg adwaita-icon-theme pkg-config
 
       - name: Install Rust stable
         uses: dtolnay/rust-toolchain@stable
 
-      - name: Build macOS .dmg and Portable bundle
+      - name: Build self-contained macOS .dmg
         run: ./scripts/build-macos.sh
 
-      - name: Upload macOS Artifacts
+      - name: Upload macOS DMG Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Alluvium-macos
-          path: |
-            releases/macos/*.dmg
-            releases/portable/*_portable.tar.gz
+          name: Alluvium-macos-${{ matrix.arch }}
+          path: releases/macos/*.dmg
 
   build-windows:
     runs-on: windows-latest
+    timeout-minutes: 45
     defaults:
       run:
         shell: msys2 {0}
     steps:
       - uses: actions/checkout@v4
 
-      - name: Setup MSYS2 (GTK4 + Libadwaita + Rust)
+      - name: Setup MSYS2 (GTK4 + Libadwaita + Rust + NSIS)
         uses: msys2/setup-msys2@v2
         with:
           msystem: UCRT64
           update: true
           install: >-
             mingw-w64-ucrt-x86_64-rust
+            mingw-w64-ucrt-x86_64-gcc
             mingw-w64-ucrt-x86_64-gtk4
             mingw-w64-ucrt-x86_64-libadwaita
+            mingw-w64-ucrt-x86_64-librsvg
+            mingw-w64-ucrt-x86_64-adwaita-icon-theme
             mingw-w64-ucrt-x86_64-pkgconf
+            mingw-w64-ucrt-x86_64-nsis
 
-      - name: Build Windows Portable (.zip)
-        run: |
-          cargo build --release --manifest-path src-gtk/Cargo.toml
-          VERSION="$(grep -m1 '^version = ' src-gtk/Cargo.toml | sed 's/version = "\(.*\)"/\1/')"
-          mkdir -p portable/Alluvium-Portable
-          cp src-gtk/target/release/alluvium-gtk.exe portable/Alluvium-Portable/Alluvium.exe
-          echo "Alluvium Portable Mode Enabled" > portable/Alluvium-Portable/portable.txt
-          powershell -Command "Compress-Archive -Path 'portable/Alluvium-Portable/*' -DestinationPath 'Alluvium_${VERSION}_windows_x64_portable.zip' -Force"
+      - name: Build self-contained Windows Portable (.zip) & NSIS Setup (.exe)
+        run: ./scripts/build-windows.sh
 
       - name: Upload Windows Artifacts
         uses: actions/upload-artifact@v4
         with:
           name: Alluvium-windows-x64
-          path: '*_portable.zip'
+          path: |
+            releases/windows/*.zip
+            releases/windows/*-setup.exe
 
   publish-release:
     if: startsWith(github.ref, 'refs/tags/v')
