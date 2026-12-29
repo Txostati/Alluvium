@@ -38,22 +38,17 @@ jobs:
           path: dist-artifacts/*
 
   build-macos:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - runner: macos-15
-            arch: aarch64
-          - runner: macos-15-intel
-            arch: x64
-    runs-on: ${{ matrix.runner }}
+    runs-on: macos-26
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
       - name: Install GTK4, Libadwaita & runtime themes via Homebrew
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: '1'
+          HOMEBREW_NO_INSTALL_CLEANUP: '1'
+          HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK: '1'
         run: |
-          brew update
           brew install gtk4 libadwaita librsvg adwaita-icon-theme pkg-config
 
       - name: Install Rust stable
@@ -65,7 +60,7 @@ jobs:
       - name: Upload macOS DMG Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Alluvium-macos-${{ matrix.arch }}
+          name: Alluvium-macos-aarch64
           path: releases/macos/*.dmg
 
   build-windows:
