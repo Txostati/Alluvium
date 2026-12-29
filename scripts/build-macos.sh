@@ -95,12 +95,18 @@ import os, shutil, subprocess, sys
 
 main_bin, fw_dir, res_lib_dir, brew_prefix = sys.argv[1:5]
 
+def otool_id(path):
+    out = subprocess.check_output(["otool", "-D", path], text=True)
+    lines = [l.strip() for l in out.splitlines()[1:] if l.strip()]
+    return lines[0] if lines else None
+
 def otool_deps(path):
+    self_id = otool_id(path)
     out = subprocess.check_output(["otool", "-L", path], text=True)
     deps = []
     for line in out.splitlines()[1:]:
         dep = line.strip().split(" (", 1)[0]
-        if dep:
+        if dep and dep != self_id:
             deps.append(dep)
     return deps
 
@@ -186,7 +192,7 @@ subprocess.run(
 # Rewrite IDs and dependency paths for every Mach-O binary/dylib/module
 for cur_path, _ in all_macho:
     base = os.path.basename(cur_path)
-    if cur_path.startswith(fw_dir):
+    if cur_path != main_bin:
         subprocess.run(
             ["install_name_tool", "-id", f"@rpath/{base}", cur_path],
             check=True,
@@ -203,9 +209,12 @@ for cur_path, _ in all_macho:
                 check=True,
             )
 
-# Verify zero lingering Homebrew references
+# Verify zero lingering Homebrew references (both LC_ID_DYLIB and LC_LOAD_DYLIB)
 leaks = []
 for cur_path, _ in all_macho:
+    cid = otool_id(cur_path)
+    if cid and ("/opt/homebrew" in cid or "/usr/local/" in cid):
+        leaks.append((cur_path, f"ID={cid}"))
     for dep in otool_deps(cur_path):
         if "/opt/homebrew" in dep or "/usr/local/" in dep:
             leaks.append((cur_path, dep))
