@@ -2,8 +2,6 @@ name: 'Build & Publish Alluvium (Linux, macOS & Windows)'
 
 on:
   push:
-    branches:
-      - main
     tags:
       - 'v*'
   workflow_dispatch:
@@ -28,6 +26,14 @@ jobs:
           cp src-gtk/target/release/alluvium-gtk dist-artifacts/Alluvium-Portable-Linux-x64/alluvium
           cp src-gtk/resources/app-icons/128x128.png dist-artifacts/Alluvium-Portable-Linux-x64/icon.png
           echo "Alluvium Portable Mode Enabled" > dist-artifacts/Alluvium-Portable-Linux-x64/portable.txt
+          cat > dist-artifacts/Alluvium-Portable-Linux-x64/run-alluvium.sh <<'EOF'
+          #!/usr/bin/env bash
+          DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+          export ALLUVIUM_PORTABLE=1
+          export ALLUVIUM_PORTABLE_DIR="${DIR}/portable_data"
+          exec "${DIR}/alluvium" "$@"
+          EOF
+          chmod +x dist-artifacts/Alluvium-Portable-Linux-x64/run-alluvium.sh
           tar -czf dist-artifacts/Alluvium-${VERSION}-linux-x64-portable.tar.gz -C dist-artifacts Alluvium-Portable-Linux-x64
           rm -rf dist-artifacts/Alluvium-Portable-Linux-x64
 

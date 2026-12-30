@@ -32,12 +32,15 @@ Grab the latest build from the [Releases](https://github.com/Txostati/Alluvium/r
 
 | Platform | Format | Install / Run |
 | :--- | :--- | :--- |
-| Arch / CachyOS | `.pkg.tar.zst` | `sudo pacman -U alluvium-0.2.0-1-x86_64.pkg.tar.zst` |
-| Debian / Ubuntu | `.deb` | `sudo apt install ./Alluvium_0.2.0_amd64.deb` |
-| Linux (Universal) | `.AppImage` | `chmod +x Alluvium_0.2.0_amd64.AppImage && ./Alluvium_0.2.0_amd64.AppImage` |
-| Linux (Portable) | `.tar.gz` | Extract archive and run `./run-alluvium.sh` |
-| Windows (Portable) | `.zip` | Extract archive and run `Alluvium.exe` |
-| macOS | `.dmg` / portable `.tar.gz` | Open `.dmg` and drag Alluvium to Applications |
+| Arch / CachyOS | `.pkg.tar.zst` | `sudo pacman -U Alluvium-0.2.0-linux-x86_64.pkg.tar.zst` |
+| Debian / Ubuntu | `.deb` | `sudo apt install ./Alluvium-0.2.0-linux-amd64.deb` |
+| Fedora / openSUSE | `.rpm` | `sudo dnf install ./Alluvium-0.2.0-linux-x86_64.rpm` |
+| Linux (Universal) | `.AppImage` | `chmod +x Alluvium-0.2.0-linux-x86_64.AppImage && ./Alluvium-0.2.0-linux-x86_64.AppImage` |
+| Linux (Portable) | `.tar.gz` | Extract `Alluvium-0.2.0-linux-x64-portable.tar.gz` and run `./run-alluvium.sh` |
+| Windows (x64) | `-setup.exe` / portable `.zip` | Run `Alluvium-0.2.0-windows-x64-setup.exe` or extract `Alluvium-0.2.0-windows-x64.zip` and run `Alluvium.exe` |
+| macOS (Apple Silicon) | `.dmg` | Open `Alluvium-0.2.0-macos-aarch64.dmg` and drag Alluvium to Applications |
+
+> Linux packages require GTK4 (≥ 4.14) and Libadwaita (≥ 1.7). Windows and macOS builds bundle the GTK4/Libadwaita runtime. On macOS (unsigned build), allow the app on first launch via **System Settings → Privacy & Security → Open Anyway** (or `xattr -cr /Applications/Alluvium.app`).
 
 ## Runtime Dependencies
 
@@ -81,8 +84,8 @@ Alluvium/
   # Debian / Ubuntu
   sudo apt install -y libgtk-4-dev libadwaita-1-dev build-essential pkg-config
   ```
-- **macOS:** Homebrew GTK4 & Libadwaita (`brew install gtk4 libadwaita pkg-config`) and Xcode Command Line Tools
-- **Windows:** [MSYS2](https://www.msys2.org/) (`UCRT64`) with `mingw-w64-ucrt-x86_64-gtk4`, `mingw-w64-ucrt-x86_64-libadwaita`, and `mingw-w64-ucrt-x86_64-pkgconf`
+- **macOS (Apple Silicon):** Homebrew GTK4 & Libadwaita (`brew install gtk4 libadwaita librsvg adwaita-icon-theme pkg-config`) and Xcode Command Line Tools
+- **Windows:** [MSYS2](https://www.msys2.org/) (`UCRT64`) with `mingw-w64-ucrt-x86_64-gtk4`, `mingw-w64-ucrt-x86_64-libadwaita`, `mingw-w64-ucrt-x86_64-librsvg`, `mingw-w64-ucrt-x86_64-adwaita-icon-theme`, and `mingw-w64-ucrt-x86_64-pkgconf`
 
 ### Development
 
@@ -98,8 +101,10 @@ cargo run --manifest-path src-gtk/Cargo.toml
 # Build native release binary
 cargo build --release --manifest-path src-gtk/Cargo.toml
 
-# Package Linux release bundles (.pkg.tar.zst, .deb, .AppImage, portable .tar.gz, standalone binary)
-./scripts/package-releases.sh
+# Package self-contained bundles per platform
+./scripts/package-releases.sh   # Linux
+./scripts/build-macos.sh        # macOS (Apple Silicon .dmg)
+./scripts/build-windows.sh      # Windows (MSYS2 UCRT64: -setup.exe & portable .zip)
 ```
 
 ## Tech Stack
